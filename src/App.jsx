@@ -1,13 +1,15 @@
 import { Routes, Route, Link } from "react-router-dom";
 
-import AdminPage from "./AdminPage.jsx";
-import DebateRoomPage from "./DebaterRoomPage.jsx";
-import LoginPage from "./LoginPage.jsx";
-import MainPage from "./MainPage.jsx";
-import MinigamePage from "./MinigamePage.jsx";
-import MyPage from "./MyPage.jsx";
-import SignupPage from "./SignupPage.jsx";
-import WaitingRoomPage from "./WaitingRoomPage.jsx";
+import SignupPage from "./pages/auth/SignupPage.jsx";
+import LoginPage from "./pages/auth/LoginPage.jsx";
+import MinigamePage from "./pages/minigame/MinigamePage.jsx";
+
+import MyPage from "./pages/mypage/MyPage.jsx";
+import MainPage from "./pages/main/MainPage.jsx";
+import WaitingRoomPage from "./pages/main/WaitingRoomPage.jsx";
+
+import DebaterRoomPage from "./pages/debate/DebaterRoomPage.jsx";
+import AdminPage from "./pages/admin/AdminPage.jsx";
 
 function App() {
   return (
@@ -31,7 +33,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/mypage" element={<MyPage />} />
         <Route path="/waiting-room" element={<WaitingRoomPage />} />
-        <Route path="/debate-room" element={<DebateRoomPage />} />
+        <Route path="/debate-room" element={<DebaterRoomPage />} />
         <Route path="/minigame" element={<MinigamePage />} />
         <Route path="/admin" element={<AdminPage />} />
       </Routes>
