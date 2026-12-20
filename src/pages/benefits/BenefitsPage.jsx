@@ -1,143 +1,248 @@
-import { useMemo, useState } from 'react';
-import SiteLayout from '../../components/layout/SiteLayout.jsx';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
+import { summary, todos, tabs, judgeInfo, policies, excluded, questions } from './benefitsData.js';
 import './BenefitsPage.css';
 
-const paths = {
-  shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-5"/></>,
-  cap: <><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c4 3 8 3 12 0v-5M22 9v7"/></>,
-  home: <><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></>,
-  bank: <><path d="m2 9 10-6 10 6H2ZM3 21h18M5 18h14M6 10v7m6-7v7m6-7v7"/></>,
-  heart: <path d="M20.8 8.5c0 4.5-8.8 11-8.8 11s-8.8-6.5-8.8-11a4.8 4.8 0 0 1 8.8-2.7 4.8 4.8 0 0 1 8.8 2.7Z"/>,
-  coin: <><path d="M4 9c0-3 3-5 7-5 5 0 9 3 9 7v5h-3l-1 4h-3l-1-3H8l-1 3H4l-1-6-2-2 3-3Z"/><path d="M9 8h5m3 3h.1"/></>,
-  search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
-  spark: <><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/><path d="m20 2 .8 2.2L23 5l-2.2.8L20 8l-.8-2.2L17 5l2.2-.8L20 2Z"/></>,
-  user: <><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></>,
-  menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
-  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18"/></>,
-  info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></>,
-  down: <path d="m6 9 6 6 6-6"/>,
-  close: <path d="m6 6 12 12M18 6 6 18"/>,
-};
+const categories = ['전체', ...new Set(policies.map(p => p.category))];
+const sorts = ['마감 가까운 순', '이름순'];
 
-function Icon({ name, size = 20 }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
-}
-
-const statuses = ['신청 가능성 높음', '확인 필요', '마감 임박', '중복 확인', '일부 조건 미충족'];
-const categories = ['전체', '장학금', '주거', '생활·금융', '일자리', '건강'];
-const types = ['현금·장학금', '바우처·이용권', '대출·금융', '상담·서비스'];
-const periods = ['지금 신청 가능', '7일 이내 마감', '신청 예정'];
-
-// 디자인 확인용 예시입니다. 날짜와 판정은 실제 정책 정보가 아닙니다.
-const benefits = [
-  ['국가장학금 (2027-1학기 1차)', '장학금', 1, '학자금 지원구간을 아직 몰라요', 33, '한국장학재단', '현금·장학금'],
-  ['청년 월세 지원 (예시)', '주거', 0, '나이 · 소득 · 독립 거주 조건 충족', 8, '복지로', '현금·장학금'],
-  ['청년 교통비 환급 (예시)', '생활·금융', 2, '나이 · 거주지 요건 충족', 5, '정부24', '현금·장학금'],
-  ['청년 마음건강 바우처 (예시)', '건강', 0, '나이 조건 충족 · 소득 구간', 26, '복지로', '바우처·이용권'],
-  ['지역 인재 장학금 (예시)', '장학금', 1, '거주 기간 조건 확인이 필요해요', 46, '한국장학재단', '현금·장학금'],
-  ['청년 자산형성 통장 (예시)', '생활·금융', 3, '비슷한 지원과 중복 수혜 확인 필요', 19, '정부24', '대출·금융'],
-  ['청년 취업 지원', '일자리', 0, '연령과 취업 상태 조건 충족', 12, '고용24', '상담·서비스'],
-  ['대학생 생활비 지원', '장학금', 0, '재학 조건 충족', 21, '한국장학재단', '현금·장학금'],
-  ['청년 주거 상담', '주거', 0, '거주지 조건 충족', 30, '복지로', '상담·서비스'],
-  ['청년 금융 상담', '생활·금융', 0, '연령 조건 충족', 18, '정부24', '상담·서비스'],
-  ['취업 준비 바우처', '일자리', 0, '취업 준비 조건 충족', 15, '고용24', '바우처·이용권'],
-  ['청년 건강 지원', '건강', 0, '연령 조건 충족', 24, '복지로', '바우처·이용권'],
-  ['학업 지원 장학금', '장학금', 0, '학업 조건 충족', 2, '한국장학재단', '현금·장학금'],
-  ['청년 주거비 지원', '주거', 2, '거주 조건 충족', 6, '정부24', '현금·장학금'],
-  ['대학생 지원금', '장학금', 1, '소득 구간 확인 필요', 4, '한국장학재단', '현금·장학금'],
-  ['청년 취업 상담', '일자리', 1, '취업 상태 확인 필요', 20, '고용24', '상담·서비스'],
-  ['청년 주거 바우처', '주거', 1, '거주 기간 확인 필요', 32, '복지로', '바우처·이용권'],
-  ['청년 금융 지원', '생활·금융', 2, '신청 기간 확인 필요', 3, '정부24', '대출·금융'],
-  ['지역 교육 지원', '장학금', 1, '학적 확인 필요', 29, '한국장학재단', '현금·장학금'],
-  ['청년 진로 지원', '일자리', 3, '참여 조건 확인 필요', 31, '고용24', '상담·서비스'],
-  ['지역 주거 지원', '주거', 4, '거주지 조건 미충족', 25, '정부24', '현금·장학금'],
-  ['청년 건강 상담', '건강', 4, '일부 연령 조건 미충족', 26, '복지로', '상담·서비스'],
-  ['지역 장학 지원', '장학금', 4, '재학 조건 미충족', 27, '한국장학재단', '현금·장학금'],
-  ['청년 금융 바우처', '생활·금융', 4, '지원 조건 미충족', 28, '정부24', '바우처·이용권'],
-  ['청년 취업 프로그램', '일자리', 4, '참여 조건 미충족', -3, '고용24', '상담·서비스'],
-  ['지역 건강 바우처', '건강', 4, '거주 조건 미충족', -4, '복지로', '바우처·이용권'],
-  ['대학생 지원 예정', '장학금', 0, '신청 시작 예정', -1, '한국장학재단', '현금·장학금'],
-  ['청년 주거 지원 예정', '주거', 0, '신청 시작 예정', -2, '복지로', '현금·장학금'],
-  ['청년 진로 상담 예정', '일자리', 0, '신청 시작 예정', -3, '고용24', '상담·서비스'],
-].map(([title, category, status, description, days, agency, type], index) => ({ id: index + 1, title, category, status, description, days, agency, type }));
-
-function matchesPeriod(item, period) {
-  return period === periods[0] ? item.days >= 0 : period === periods[1] ? item.days >= 0 && item.days <= 7 : item.days < 0;
+function HeartIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20.8 8.5c0 4.5-8.8 11-8.8 11s-8.8-6.5-8.8-11a4.8 4.8 0 0 1 8.8-2.7 4.8 4.8 0 0 1 8.8 2.7Z" />
+    </svg>
+  );
 }
 
 function BenefitsPage() {
-  const [selected, setSelected] = useState([]);
-  const [selectedTypes, setSelectedTypes] = useState([]);
-  const [selectedPeriods, setSelectedPeriods] = useState([]);
+  const [tab, setTab] = useState('all');
   const [category, setCategory] = useState('전체');
-  const [sort, setSort] = useState('추천순');
-  const [limit, setLimit] = useState(6);
-  const [search, setSearch] = useState('');
-  const [answer, setAnswer] = useState('');
+  const [sort, setSort] = useState(sorts[0]);
+  const [saved, setSaved] = useState({ 'national-scholarship-1': true, 'seoul-youth-rent': true });
+  const [alerts, setAlerts] = useState({});
   const [expanded, setExpanded] = useState(false);
-  const [dialog, setDialog] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [answers, setAnswers] = useState({});
+  const [answered, setAnswered] = useState(false);
+  const [toast, setToast] = useState('');
 
-  function toggle(value, setter) {
-    setter(previous => previous.includes(value)
-      ? previous.filter(item => item !== value)
-      : [...previous, value]);
-    setLimit(6);
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(''), 2400);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const count = key => (key === 'all' ? policies.length : policies.filter(p => p.judge === key).length);
+
+  const list = useMemo(() => {
+    const result = policies.filter(p => (tab === 'all' || p.judge === tab) && (category === '전체' || p.category === category));
+    if (sort === '이름순') return [...result].sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+    return [...result].sort((a, b) => (a.days ?? 999) - (b.days ?? 999));
+  }, [tab, category, sort]);
+
+  function toggleSave(p) {
+    const next = !saved[p.id];
+    setSaved(prev => ({ ...prev, [p.id]: next }));
+    setToast(next ? `'${p.title}'을 관심 정책에 담았어요` : '관심 정책에서 뺐어요');
   }
-  function reset() {
-    setSelected([]); setSelectedTypes([]); setSelectedPeriods([]);
-    setCategory('전체'); setSearch(''); setLimit(6); setSort('추천순');
+
+  function toggleAlert(p) {
+    const next = !alerts[p.id];
+    setAlerts(prev => ({ ...prev, [p.id]: next }));
+    setToast(next ? '모집이 시작되면 알려드릴게요' : '모집 알림을 껐어요');
   }
-  const eligible = benefits.filter(item => item.status !== 4 && item.days >= 0);
-  const results = useMemo(() => {
-    const list = benefits.filter(item =>
-      (selected.length ? selected.includes(item.status) : item.status !== 4) &&
-      (!selectedTypes.length || selectedTypes.includes(item.type)) &&
-      (selectedPeriods.length ? selectedPeriods.some(period => matchesPeriod(item, period)) : item.days >= 0 || item.status === 4) &&
-      (category === '전체' || item.category === category) &&
-      (!search || `${item.title} ${item.category} ${item.agency}`.toLowerCase().includes(search.toLowerCase()))
-    );
-    return sort === '마감 임박순' ? list.sort((a, b) => a.days - b.days) : list;
-  }, [selected, selectedTypes, selectedPeriods, category, search, sort]);
 
-  // 장학금 메뉴의 주소로 들어왔을 때도 카테고리를 선택합니다.
-  function openCategory(name) { setCategory(name); setLimit(6); }
+  function saveAnswers(e) {
+    e.preventDefault();
+    setAnswered(true);
+    setDialogOpen(false);
+    setToast('답변을 저장했어요. 다시 판정한 결과는 서비스 연결 후 보여드려요');
+  }
 
-  return <SiteLayout><div className="benefits-page">
+  function renderTodoAction(todo) {
+    const { action } = todo;
+    if (action.kind === 'questions') {
+      return answered
+        ? <span className="bp-done">답변 완료</span>
+        : <button type="button" className="sl-btn" onClick={() => setDialogOpen(true)}>{action.label}</button>;
+    }
+    return <Link className={action.primary ? 'sl-btn sl-btn-primary' : 'sl-btn'} to={action.to}>{action.label}</Link>;
+  }
 
-    <section className="bp-intro"><div className="bp-wide">
-      <div className="bp-crumb">홈 › 맞춤 혜택</div>
-      <div className="bp-title-row"><div><h1>김민지님께 맞는 혜택 {eligible.length}개 <small>(예시 데이터)</small></h1><p>2026.12.05 기준 · 입력한 정보 7개 항목과 각 정책의 공개된 지원 조건을 비교했어요</p></div><button className="sl-btn" onClick={() => setDialog('내 상황 수정')}>내 상황 수정</button></div>
-      <div className="bp-summary">{statuses.slice(0, 4).map((status, i) => <button key={status} className={`bp-summary-card bp-status-${i}`} onClick={() => { setSelected([i]); setCategory('전체'); setSelectedTypes([]); setSelectedPeriods([]); setLimit(6); }}>
-        <span><b>{status} <em>{eligible.filter(item => item.status === i).length}개</em></b><small>{['공개 조건을 모두 충족해요', '서류·기관 확인이 필요해요', '7일 안에 신청이 끝나요', '함께 받을 수 없을 수 있어요'][i]}</small></span>
-      </button>)}</div>
-      <p className="bp-disclaimer">※ ‘신청 가능성’은 공개된 조건과 입력 정보를 비교한 결과예요. 실제 지원 여부는 신청 후 각 기관의 심사로 확정돼요.</p>
-    </div></section>
+  function renderPolicyAction(p) {
+    if (p.judge === 'check') {
+      return <button type="button" className="sl-btn" onClick={() => setDialogOpen(true)}>정보 더 입력하기</button>;
+    }
+    if (p.judge === 'upcoming') {
+      return (
+        <button type="button" className="sl-btn" aria-pressed={!!alerts[p.id]} onClick={() => toggleAlert(p)}>
+          {alerts[p.id] ? '알림 받는 중' : '모집 알림 받기'}
+        </button>
+      );
+    }
+    return <Link className="sl-btn sl-btn-primary" to={`/benefits/${p.id}`}>신청 방법 보기</Link>;
+  }
 
-    <section className="bp-body"><div className="bp-wide bp-layout">
-      <aside className="bp-sidebar"><div className="bp-filter-title"><b>필터</b><button onClick={reset}>초기화</button></div>
-        {[[ '판정 상태', statuses.map((label, i) => [i, label, (i === 4 ? benefits : eligible).filter(item => item.status === i).length]), selected, setSelected ],
-          [ '지원 형태', types.map(type => [type, type, eligible.filter(item => item.type === type).length]), selectedTypes, setSelectedTypes ],
-          [ '신청 기간', periods.map(period => [period, period, benefits.filter(item => item.status !== 4 && matchesPeriod(item, period)).length]), selectedPeriods, setSelectedPeriods ]].map(([title, options, values, setter]) =>
-          <details key={title} open><summary>{title}<Icon name="down" size={15}/></summary><div>{options.map(([value, label, count]) => <label key={value} className="bp-check"><input type="checkbox" checked={values.includes(value)} onChange={() => toggle(value, setter)}/><span>{label}</span><small>{count}</small></label>)}</div></details>)}
-        <div className="bp-alert-box"><b>새 혜택이 생기면 알려드릴까요?</b><p>조건이 맞는 정책이 새로 올라오거나 마감이 다가오면 알림을 보내요.</p><button className="sl-btn" onClick={() => setDialog('알림 설정')}>알림 설정</button></div>
-      </aside>
-      <div className="bp-results">
-        <div className="bp-question"><div><b>{answer ? '답변을 저장했어요' : '한 가지만 더 답하면 ‘확인 필요’ 3개를 다시 판정할 수 있어요'}</b><p>{answer ? `선택한 답변: ${answer} · 예시 화면입니다.` : '지금 사는 집의 월세 계약을 본인 이름으로 했나요?'}</p></div><div className="bp-answers">{['예', '아니요', '잘 모르겠어요'].map(value => <button key={value} className={answer === value ? 'chosen' : ''} onClick={() => setAnswer(value)}>{value}</button>)}</div></div>
-        <div className="bp-toolbar"><div className="bp-chips">{categories.map(name => <button key={name} className={category === name ? 'chosen' : ''} onClick={() => openCategory(name)}>{name} <span>{name === '전체' ? eligible.length : eligible.filter(item => item.category === name).length}</span></button>)}</div>
-          <select aria-label="정렬" value={sort} onChange={event => setSort(event.target.value)}><option>추천순</option><option>마감 임박순</option></select></div>
-        <div className="bp-grid">{results.slice(0, limit).map(item => <article key={item.id} className={`bp-card bp-status-${item.status}`}>
-          <div className="bp-card-head"><span className="bp-badge sl-label">{item.status === 1 ? '추가 정보 확인 필요' : item.status === 3 ? '중복 수혜 확인 필요' : statuses[item.status]}</span><span className="bp-tag">{item.category} · {item.agency === '복지로' ? '지자체' : item.agency}</span></div>
-          <div className="bp-card-body"><h3>{item.title}</h3><p>{item.description}</p><div className="bp-meta">신청 기간 {item.days < 0 ? '신청 예정' : `~ ${new Date(Date.UTC(2026, 11, 5 + item.days)).toISOString().slice(0, 10).replaceAll('-', '.')} · D-${item.days}`}</div><small>{item.agency} · 2026.12.05 확인</small></div>
-        </article>)}</div>
-        {!results.length && <p className="bp-empty">조건에 맞는 혜택이 없어요. 필터를 초기화해 보세요.</p>}
-        <div className="bp-excluded"><b className="bp-excluded-title">일부 조건 미충족 6개</b><p>나이·거주지 등 1~2개 조건이 맞지 않는 정책이에요. 상황이 바뀌면 받을 수 있는지 미리 볼 수 있어요.</p><button onClick={() => setExpanded(!expanded)}>{expanded ? '접기' : '펼치기'} <Icon name="down" size={14}/></button></div>
-        {expanded && <div className="bp-excluded-list">{benefits.filter(item => item.status === 4).map(item => <p key={item.id}><b>{item.title}</b> · {item.description}</p>)}</div>}
-        {limit < results.length && <div className="bp-more"><button className="sl-btn" onClick={() => setLimit(value => value + 6)}>혜택 더 보기 ({results.length - limit}개 남음)</button></div>}
+  const high = count('high');
+  const check = count('check');
+
+  return (
+    <SiteLayout>
+      <div className="sl-wrap benefits-page">
+        <Breadcrumb items={[['맞춤 혜택']]} />
+        <div className="bp-title-row">
+          <div>
+            <h1>맞춤 혜택</h1>
+            <p className="bp-lead">
+              입력한 상황으로 정책 {summary.checkedCount.toLocaleString()}개를 확인했어요.{' '}
+              <b>바로 신청할 수 있는 정책이 {high}개</b>, 정보를 조금 더 알려주면 판단할 수 있는 정책이 {check}개예요.
+            </p>
+            <p className="bp-meta">
+              <span>{summary.judgedAt}</span>
+              <span>내 소득: {summary.incomeRatio} <Link to="/income-analysis">소득 분석 보기</Link></span>
+            </p>
+          </div>
+          <PageTools onShare={setToast} />
+        </div>
+
+        <section className="bp-section" aria-labelledby="bp-todo-title">
+          <h2 id="bp-todo-title">지금 할 일 {todos.length}가지</h2>
+          <ol className="bp-todos">
+            {todos.map(todo => (
+              <li key={todo.id} className={`bp-todo bp-todo-${todo.tone}`}>
+                <span className={`bp-todo-label bp-tone-${todo.tone}`}>{todo.label}</span>
+                <div className="bp-todo-text">
+                  <b>{todo.title}</b>
+                  <span>{todo.desc}</span>
+                </div>
+                <div className="bp-todo-action">{renderTodoAction(todo)}</div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="bp-section" aria-labelledby="bp-list-title">
+          <h2 id="bp-list-title">내게 맞는 정책</h2>
+          <div className="bp-list-head">
+            <div className="bp-tabs" role="tablist">
+              {tabs.map(([key, label]) => (
+                <button key={key} type="button" role="tab" aria-selected={tab === key}
+                  className={tab === key ? 'is-active' : ''} onClick={() => setTab(key)}>
+                  {label} <span>{count(key)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="bp-selects">
+              <label>
+                <span className="bp-hidden">분야</span>
+                <select value={category} onChange={e => setCategory(e.target.value)}>
+                  {categories.map(c => <option key={c} value={c}>분야: {c}</option>)}
+                </select>
+              </label>
+              <label>
+                <span className="bp-hidden">정렬</span>
+                <select value={sort} onChange={e => setSort(e.target.value)}>
+                  {sorts.map(s => <option key={s}>{s}</option>)}
+                </select>
+              </label>
+            </div>
+          </div>
+
+          {list.length === 0 ? (
+            <p className="bp-empty">조건에 맞는 정책이 없어요.</p>
+          ) : (
+            <ul className="bp-list">
+              {list.map(p => {
+                const [label, tone] = judgeInfo[p.judge];
+                return (
+                  <li key={p.id} className="bp-item">
+                    <div className="bp-item-status">
+                      <span className={`sl-label sl-label-${tone}`}>{label}</span>
+                      <span className={p.days !== null && p.days <= 7 ? 'bp-dday is-urgent' : 'bp-dday'}>
+                        {p.days !== null ? `D-${p.days}` : p.judge === 'upcoming' ? '예정' : '상시'}
+                      </span>
+                    </div>
+                    <div className="bp-item-main">
+                      <span className="bp-agency">{p.agency}</span>
+                      <Link to={`/benefits/${p.id}`} className="bp-item-title">{p.title}</Link>
+                      <ul className="bp-conds" aria-label="조건 확인 결과">
+                        {p.conds.map(([cond, ok]) => (
+                          <li key={cond} className={ok ? 'is-ok' : 'is-check'}>
+                            <span aria-hidden="true">{ok ? '✓' : '?'}</span>
+                            {cond}
+                            <span className="bp-hidden">{ok ? ' 충족' : ' 확인 필요'}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="bp-item-support">
+                      <b>{p.support}</b>
+                      <span>{p.period}</span>
+                    </div>
+                    <div className="bp-item-action">
+                      {renderPolicyAction(p)}
+                      <button type="button" className="bp-heart" aria-pressed={!!saved[p.id]}
+                        aria-label={saved[p.id] ? '관심 정책에서 빼기' : '관심 정책에 담기'} onClick={() => toggleSave(p)}>
+                        <HeartIcon />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <div className="bp-excluded">
+            <p>
+              <b>조건이 맞지 않는 정책 {excluded.length}개</b>
+              <span>{excluded.slice(0, 2).map(([t]) => t).join(', ')} 등 · 이유와 함께 볼 수 있어요</span>
+            </p>
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>
+              {expanded ? '접기' : '펼치기'} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
+            </button>
+          </div>
+          {expanded && (
+            <ul className="bp-excluded-list">
+              {excluded.map(([title, reason]) => (
+                <li key={title}><b>{title}</b><span>{reason}</span></li>
+              ))}
+            </ul>
+          )}
+          <p className="bp-notice">※ 최종 지원 여부는 담당 기관 심사로 결정됩니다. 현재 화면은 예시 데이터예요.</p>
+        </section>
+
+        <SatisfactionSurvey />
       </div>
-      <div className="bp-source"><div><b>정책 정보는 정부24, 복지로, 온통청년, 한국장학재단의 공공데이터를 바탕으로 안내해요. (최종 갱신 2026.12.05)</b><p>안내 결과는 신청 가능성이에요. 최종 지원 여부는 담당 기관의 심사로 결정됩니다. 현재 화면은 예시 데이터입니다.</p></div></div>
-    </div></section>
-    {dialog && <div className="bp-overlay" onClick={() => setDialog('')}><section role="dialog" aria-modal="true" aria-label={dialog} onClick={event => event.stopPropagation()}><h2>{dialog}</h2><p>이 기능은 서비스 연결 후 제공됩니다.</p><button className="sl-btn" onClick={() => setDialog('')}>닫기</button></section></div>}
-  </div></SiteLayout>;
+
+      {dialogOpen && (
+        <div className="bp-overlay" onClick={() => setDialogOpen(false)}>
+          <form role="dialog" aria-modal="true" aria-labelledby="bp-q-title" className="bp-dialog"
+            onClick={e => e.stopPropagation()} onSubmit={saveAnswers}>
+            <h2 id="bp-q-title">질문 {questions.length}개에 답하기</h2>
+            <p>답하면 &lsquo;추가 정보 확인 필요&rsquo; 정책을 다시 판정해요.</p>
+            {questions.map(([key, q, options]) => (
+              <fieldset key={key}>
+                <legend>{q}</legend>
+                {options.map(o => (
+                  <label key={o}>
+                    <input type="radio" name={key} value={o} checked={answers[key] === o}
+                      onChange={() => setAnswers(prev => ({ ...prev, [key]: o }))} />
+                    {o}
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+            <div className="bp-dialog-actions">
+              <button type="button" className="sl-btn" onClick={() => setDialogOpen(false)}>닫기</button>
+              <button type="submit" className="sl-btn sl-btn-dark" disabled={Object.keys(answers).length < questions.length}>저장하고 다시 판정</button>
+            </div>
+          </form>
+        </div>
+      )}
+      {toast && <div className="sl-toast" role="status">{toast}</div>}
+    </SiteLayout>
+  );
 }
 
 export default BenefitsPage;
