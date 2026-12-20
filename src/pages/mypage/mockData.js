@@ -16,57 +16,51 @@ export const STATUS = {
 };
 
 // M01 마이페이지 홈
-export const summary = [
-  { key: "interest", label: "관심 정책", value: 6, unit: "개", icon: "heart", tone: "blue" },
-  { key: "apply", label: "신청 진행", value: 2, unit: "건", icon: "clipboard", tone: "green" },
-  { key: "docs", label: "서류 준비", value: 60, unit: "%", icon: "fileCheck", tone: "orange" },
-  { key: "receive", label: "수령 중인 혜택", value: 1, unit: "건", icon: "wallet", tone: "gray" },
-];
-
+// 다음에 할 일 (badge: 왼쪽 작은 표시, primary: 파란 버튼으로 강조)
 export const todos = [
   {
     id: 1,
-    icon: "alertSquare",
+    badge: "D-5",
     tone: "red",
-    title: "학자금 대출 이자 지원 서류 2개 준비",
-    desc: "마감 12.24(목) · D-5",
-    action: "서류 보기",
+    title: "학자금 대출 이자 지원 서류 2개 준비하기",
+    desc: "12월 24일(목) 마감 · 학자금 대출 내역서, 재학증명서",
+    action: "서류 준비하기",
     to: "documents",
+    primary: true,
   },
   {
     id: 2,
-    icon: "helpCircle",
+    badge: "?",
     tone: "orange",
     title: "보완 질문 3개에 답하기",
-    desc: "확인 필요 정책 7개를 다시 판정해요",
-    action: "답하기",
+    desc: "‘확인 필요’ 정책 7개를 다시 판정해요",
+    action: "질문 답하기",
     to: "situation",
   },
   {
     id: 3,
-    icon: "send",
-    tone: "blue",
-    title: "국가장학금 신청 후 상태 바꾸기",
-    desc: "신청했다면 ‘신청 완료’로 기록하세요",
-    action: "상태 변경",
+    badge: "신청 후",
+    tone: "gray",
+    title: "국가장학금을 신청했다면 상태 바꾸기",
+    desc: "‘신청 완료’로 바꾸면 서류 마감일을 따로 알려드려요",
+    action: "상태 바꾸기",
     to: "applications",
   },
 ];
 
+// 최근 판정이 바뀐 정책 (type: match 새로 맞음 / unmatch 더 이상 맞지 않음)
 export const judgeChanges = [
   {
     id: 1,
-    tone: "green",
-    icon: "checkCircle",
-    title: "새로 신청 가능성 높음 2개",
-    desc: "12.18 내 상황 정보를 바꾼 뒤 다시 판정했어요.",
+    type: "match",
+    title: "청년 주거급여 분리지급 외 1개가 새로 맞아요",
+    desc: "12월 18일 주거 형태를 바꾼 뒤 다시 판정했어요",
   },
   {
     id: 2,
-    tone: "blue",
-    icon: "info",
-    title: "더 이상 해당하지 않음 1개",
-    desc: "청년 전세보증금 반환보증 보증료 지원 (주거 형태 변경)",
+    type: "unmatch",
+    title: "청년 전세보증금 반환보증 보증료 지원은 더 이상 맞지 않아요",
+    desc: "전세 거주자 대상이에요 (입력: 월세)",
   },
 ];
 
@@ -211,7 +205,7 @@ export const situation = [
 // M06 알림 설정 (NTF-02, NTF-03)
 export const notifyChannels = [
   { id: "email", title: "이메일", desc: user.email, on: true },
-  { id: "push", title: "앱 푸시", desc: "혜택나침반 앱 설치 기기 1대", on: true },
+  { id: "push", title: "앱 푸시", desc: "혜택바로 앱 설치 기기 1대", on: true },
   { id: "kakao", title: "카카오 알림톡", desc: "준비 중이에요", on: false, disabled: true },
 ];
 
@@ -246,7 +240,7 @@ export const socialAccounts = [
 
 export const devices = [
   { id: 1, kind: "desktop", name: "Windows · Chrome", desc: "서울 · 지금 사용 중", current: true },
-  { id: 2, kind: "phone", name: "iPhone · 혜택나침반 앱", desc: "서울 · 12.18 22:10", current: false },
+  { id: 2, kind: "phone", name: "iPhone · 혜택바로 앱", desc: "서울 · 12.18 22:10", current: false },
 ];
 
 // M09 회원 탈퇴

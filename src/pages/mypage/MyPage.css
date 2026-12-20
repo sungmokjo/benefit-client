@@ -452,38 +452,11 @@
   flex-shrink: 0;
 }
 
-/* ---------- 요약 숫자 (M01) ---------- */
+/* ---------- 4칸 카드 그리드 (M07 개인정보 관리) ---------- */
 .mp-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-}
-
-.mp-stat {
-  padding: 20px;
-}
-
-.mp-stat-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--mp-text-2);
-}
-
-.mp-stat-value {
-  margin-top: 14px;
-  font-size: 30px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-
-.mp-stat-value small {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--mp-text-3);
-  margin-left: 4px;
 }
 
 /* ---------- 리스트 ---------- */
@@ -545,12 +518,6 @@
   color: var(--mp-green);
   font-weight: 700;
   font-size: 13px;
-}
-
-.mp-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 16px;
 }
 
 .mp-stack {
@@ -1279,7 +1246,6 @@
     width: auto;
   }
 
-  .mp-split,
   .mp-grid-2 {
     grid-template-columns: 1fr;
   }
@@ -1306,5 +1272,100 @@
 
   .mp-progress {
     width: 100px;
+  }
+}
+
+/* ---------- M01 마이페이지 홈 ---------- */
+.mp-home-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mp-home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mp-home-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.mp-home-title small {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mp-text-3);
+}
+
+.mp-home-list {
+  padding: 0;
+  list-style: none;
+}
+
+.mp-home-list > li + li {
+  border-top: 1px solid var(--mp-line);
+}
+
+.mp-home-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+}
+
+.mp-home-row-tight {
+  padding: 14px 24px;
+}
+
+/* 왼쪽 표시 칸 (D-5 / ? / 신청 후, D-day) — 너비를 고정해 제목 줄을 맞춤 */
+.mp-home-dday {
+  flex-shrink: 0;
+  width: 64px;
+}
+
+.mp-home-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mp-home-action {
+  flex-shrink: 0;
+  min-width: 96px;
+}
+
+/* 판정 변화 동그라미 표시 */
+.mp-home-mark {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+@media (max-width: 560px) {
+  .mp-home-row,
+  .mp-home-row-tight {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .mp-home-action {
+    width: 100%;
+  }
+  /* 관심 정책: 정책명을 한 줄 전체로, 신청 가능성 배지는 아래 줄로 */
+  .mp-home-row-tight .mp-grow {
+    flex-basis: calc(100% - 80px);
+  }
+  .mp-home-row-tight .mp-status {
+    margin-left: 80px;
   }
 }
