@@ -1,0 +1,38 @@
+/* 공지사항 목록 (Figma U20): 공공 누리집 게시판 스타일 */
+.nt-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 20px; margin-bottom: 28px; border-bottom: 1px solid var(--sl-line); }
+.nt h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.nt-sub { margin: 4px 0 0; color: var(--sl-sub); }
+.nt .sl-label-danger { color: var(--sl-danger); }
+
+.nt-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+.nt-count { margin: 0; font-weight: 600; }
+.nt-count b { color: var(--sl-primary); }
+.nt-search { display: flex; gap: 6px; }
+.nt-search select { height: 40px; min-width: 110px; padding: 0 10px; border: 1px solid #b9bdc2; border-radius: 2px; background: #fff; font: inherit; font-size: 14px; }
+.nt-search-box { display: flex; width: 300px; border: 1px solid #b9bdc2; border-radius: 2px; }
+.nt-search-box:focus-within { outline: 2px solid var(--sl-primary); outline-offset: -1px; }
+.nt-search-box input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border: 0; font: inherit; font-size: 14px; outline: none; }
+.nt-search-box button { width: 40px; border: 0; background: none; color: var(--sl-text); }
+
+.nt-table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--sl-line-strong); font-size: 15px; table-layout: fixed; }
+.nt-table th { padding: 12px 10px; background: var(--sl-gray); border-bottom: 1px solid var(--sl-line); font-weight: 700; font-size: 14px; text-align: center; }
+.nt-table th:nth-child(2) { text-align: left; padding-left: 16px; }
+.nt-table td { padding: 14px 10px; border-bottom: 1px solid var(--sl-line); }
+.nt-center { text-align: center; }
+.nt-mute { color: var(--sl-sub); font-size: 14px; }
+.nt-subject { padding-left: 16px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-subject a:hover { text-decoration: underline; color: var(--sl-primary); }
+.nt-table tr.is-important .nt-subject { font-weight: 600; }
+.nt-empty { padding: 60px 10px !important; text-align: center; color: var(--sl-sub); }
+.nt-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.nt-pages { display: flex; justify-content: center; gap: 4px; margin-top: 28px; }
+.nt-pages button { min-width: 34px; height: 34px; padding: 0 6px; border: 1px solid transparent; border-radius: 2px; background: none; font-size: 14px; color: var(--sl-text); }
+.nt-pages button:hover:not(:disabled) { border-color: var(--sl-line); }
+.nt-pages button.is-active { background: var(--sl-navy); border-color: var(--sl-navy); color: #fff; font-weight: 700; }
+.nt-pages button:disabled { color: #b9bdc2; cursor: default; }
+
+@media (max-width: 760px) {
+  .nt-search, .nt-search-box { width: 100%; }
+  .nt-table col:nth-child(4), .nt-table th:nth-child(4), .nt-table td:nth-child(4) { display: none; }
+}
