@@ -15,7 +15,6 @@ const menus = [
 ];
 
 const icons = {
-  logo: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /><path d="M8 10.5h5M10.5 8v5" /></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
   bell: <><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
@@ -120,8 +119,7 @@ function SiteHeader() {
       </div>
       <div className="sl-wrap sl-main">
         <Link to="/" className="sl-logo">
-          <span className="sl-logo-mark"><SiteIcon name="logo" size={20} /></span>
-          <span><b>혜택바로</b><small>맞춤형 복지·장학금 통합 안내</small></span>
+          <b>혜택바로</b><small>맞춤형 복지·장학금 통합 안내</small>
         </Link>
         <nav className="sl-nav" aria-label="주요 메뉴">
           {menus.map(([label, to]) => (
@@ -129,7 +127,7 @@ function SiteHeader() {
           ))}
         </nav>
         <div className="sl-icons">
-          <button type="button" className="sl-bell"><SiteIcon name="bell" size={19} /><i>3</i><small>알림</small></button>
+          <button type="button" className="sl-bell"><SiteIcon name="bell" size={19} /><small>알림 <i>3</i></small></button>
           <button type="button"><SiteIcon name="search" size={19} /><small>검색</small></button>
           <button type="button"><SiteIcon name="menu" size={19} /><small>전체메뉴</small></button>
         </div>
@@ -146,7 +144,6 @@ function SiteFooter() {
           <b>개인정보 처리방침</b><span>이용약관</span><span>접근성 정책</span><span>데이터 출처 안내</span><span>공지사항</span><span>고객센터</span>
         </div>
         <div className="sl-foot-brand">
-          <span className="sl-logo-mark sl-logo-mark-sm"><SiteIcon name="logo" size={15} /></span>
           <b>혜택바로</b><span>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</span>
         </div>
         <p>고객센터 1:1 문의 (평일 09:00~18:00) · 답변은 알림함과 이메일로 드려요</p>

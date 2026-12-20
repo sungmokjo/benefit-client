@@ -5,13 +5,8 @@ import { rows, savedPolicies, initialCompareIds, MAX_COMPARE } from './compareDa
 import './ComparePage.css';
 
 const icons = {
-  heart: <path d="M20.8 8.5c0 4.5-8.8 11-8.8 11s-8.8-6.5-8.8-11a4.8 4.8 0 0 1 8.8-2.7 4.8 4.8 0 0 1 8.8 2.7Z" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
-  check: <path d="m6 12 4 4 8-8" />,
-  question: <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01" />,
-  warn: <><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4m0 3h.01" /></>,
-  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></>,
 };
 
 function Icon({ name, size = 16 }) {
@@ -22,20 +17,16 @@ function Icon({ name, size = 16 }) {
 }
 
 const statusInfo = {
-  eligible: '신청 가능성 높음',
-  check: '추가 정보 확인 필요',
+  eligible: ['신청 가능성 높음', 'ok'],
+  check: ['추가 정보 확인 필요', 'warn'],
 };
 
 function Cell({ value }) {
   const [text, judge] = value;
   return (
     <td>
-      {judge && (
-        <span className={`cp-mark cp-mark-${judge}`} aria-label={judge === 'ok' ? '충족' : '확인 필요'}>
-          <Icon name={judge === 'ok' ? 'check' : 'question'} size={11} />
-        </span>
-      )}
       {text}
+      {judge && <em className={`cp-judge cp-judge-${judge}`}>{judge === 'ok' ? '충족' : '확인 필요'}</em>}
     </td>
   );
 }
@@ -63,19 +54,19 @@ export default function ComparePage() {
             <h1>혜택 비교</h1>
             <p>관심 정책을 최대 {MAX_COMPARE}개까지 나란히 비교해요</p>
           </div>
-          <button type="button" className="cp-btn" onClick={() => setPicker(true)} disabled={!canAdd}>
-            <Icon name="heart" size={15} /> 관심 정책에서 추가
+          <button type="button" className="sl-btn" onClick={() => setPicker(true)} disabled={!canAdd}>
+            <Icon name="plus" size={14} /> 관심 정책에서 추가
           </button>
         </div>
 
         {selected.length === 0 ? (
-          <div className="cp-card cp-empty">
+          <div className="cp-empty">
             <b>비교할 정책이 없어요</b>
             <p>관심 정책에서 2개 이상 골라 지원 내용과 조건을 나란히 비교해 보세요.</p>
-            <button type="button" className="cp-btn cp-btn-primary" onClick={() => setPicker(true)}>관심 정책에서 추가</button>
+            <button type="button" className="sl-btn sl-btn-primary" onClick={() => setPicker(true)}>관심 정책에서 추가</button>
           </div>
         ) : (
-          <div className="cp-card cp-scroll">
+          <div className="cp-scroll">
             <table className="cp-table">
               <thead>
                 <tr>
@@ -84,7 +75,7 @@ export default function ComparePage() {
                     return (
                       <th key={p.id} scope="col">
                         <div className="cp-head">
-                          <span className={`cp-badge cp-badge-${p.status}`}>{statusInfo[p.status]}</span>
+                          <span className={`sl-label sl-label-${statusInfo[p.status][1]}`}>{statusInfo[p.status][0]}</span>
                           <button type="button" className="cp-remove" aria-label={`${p.title} 비교에서 빼기`}
                             onClick={() => setIds(list => list.filter(id => id !== p.id))}><Icon name="close" size={14} /></button>
                         </div>
@@ -96,7 +87,7 @@ export default function ComparePage() {
                   {canAdd && (
                     <th scope="col" className="cp-add-col">
                       <button type="button" className="cp-add" onClick={() => setPicker(true)}>
-                        <span><Icon name="plus" size={16} /></span>정책 추가<small>최대 {MAX_COMPARE}개</small>
+                        <Icon name="plus" size={16} />정책 추가<small>최대 {MAX_COMPARE}개</small>
                       </button>
                     </th>
                   )}
@@ -119,22 +110,15 @@ export default function ComparePage() {
         )}
 
         <div className="cp-notes">
-          <div className={`cp-note ${hasDuplicateWarning ? 'cp-note-red' : 'cp-note-warn'}`}>
-            <Icon name="warn" size={17} />
-            <div>
-              <b>{hasDuplicateWarning ? '함께 받을 수 없을 수 있는 조합이 있어요' : '중복 수혜 제한이 등록되지 않은 조합이에요'}</b>
-              <p>{hasDuplicateWarning
-                ? "'?' 표시된 중복 수혜 항목은 각 공고에서 함께 받을 수 있는지 꼭 확인해 주세요."
-                : '등록된 제한 정보가 없다고 함께 받을 수 있다는 뜻은 아니에요. 각 공고에서 확인해 주세요.'}</p>
-            </div>
-          </div>
-          <div className="cp-note cp-note-info">
-            <Icon name="info" size={17} />
-            <div>
-              <b>내 상황 기준 비교</b>
-              <p>'?'는 정보가 부족해 판단하지 못한 조건이에요. 보완 질문에 답하면 다시 계산해요.</p>
-            </div>
-          </div>
+          <h2>비교 결과 안내</h2>
+          <ul>
+            <li className={hasDuplicateWarning ? 'cp-notes-alert' : ''}>
+              {hasDuplicateWarning
+                ? '함께 받을 수 없을 수 있는 조합이 있어요. 중복 수혜에 "확인 필요"가 표시된 정책은 각 공고에서 함께 받을 수 있는지 꼭 확인해 주세요.'
+                : '중복 수혜 제한이 등록되지 않은 조합이에요. 등록된 제한 정보가 없다고 함께 받을 수 있다는 뜻은 아니니, 각 공고에서 확인해 주세요.'}
+            </li>
+            <li>내 상황을 기준으로 비교했어요. "확인 필요"는 정보가 부족해 판단하지 못한 조건이에요. 보완 질문에 답하면 다시 계산해요.</li>
+          </ul>
         </div>
 
         <SatisfactionSurvey />
@@ -155,7 +139,7 @@ export default function ComparePage() {
                 {candidates.map(p => (
                   <li key={p.id}>
                     <div><b>{p.title}</b><small>{p.agency} · {p.support[0]}</small></div>
-                    <button type="button" className="cp-btn" onClick={() => add(p.id)}>담기</button>
+                    <button type="button" className="sl-btn" onClick={() => add(p.id)}>담기</button>
                   </li>
                 ))}
               </ul>
