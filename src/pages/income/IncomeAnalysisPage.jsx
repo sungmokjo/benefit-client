@@ -21,14 +21,11 @@ const pct = (n) => (Math.round(n * 10) / 10).toFixed(1);
 
 function Icon({ name, size = 18 }) {
   const paths = {
-    brand: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /><path d="m8 10.5 2 2 3.5-4" /></>,
     share: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.6m-7.6 7 7.6 4.6" /></>,
     print: <><path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7Z" /></>,
     search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
     menu: <path d="M4 7h16M4 12h16M4 17h16" />,
     home: <><path d="m3 10 9-7 9 7v10H3Z" /><path d="M9 20v-7h6v7" /></>,
-    info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-9h.01" /></>,
-    calc: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11h2m3 0h3M8 15h2m3 0h3M8 18h2m3 0h3" /></>,
     bell: <><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
   };
   return (
@@ -86,11 +83,8 @@ function Header() {
       </div>
       <div className="ia-wide ia-gnb">
         <Link to="/" className="ia-brand">
-          <span><Icon name="brand" size={20} /></span>
-          <div>
-            혜택바로
-            <small>맞춤형 복지·장학금 통합 안내</small>
-          </div>
+          <strong>혜택바로</strong>
+          <small>맞춤형 복지·장학금 통합 안내</small>
         </Link>
         <nav className="ia-menu" aria-label="주 메뉴">
           {menus.map((m) =>
@@ -102,7 +96,7 @@ function Header() {
           )}
         </nav>
         <div className="ia-quick">
-          <button type="button" className="ia-bell"><Icon name="bell" size={20} /><span>알림</span><i>3</i></button>
+          <button type="button"><Icon name="bell" size={20} /><span>알림 3</span></button>
           <button type="button"><Icon name="search" size={20} /><span>검색</span></button>
           <button type="button"><Icon name="menu" size={20} /><span>전체메뉴</span></button>
         </div>
@@ -164,7 +158,6 @@ function Footer() {
           ))}
         </nav>
         <div className="ia-footer-brand">
-          <span><Icon name="brand" size={16} /></span>
           <strong>혜택바로</strong>
           <small>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</small>
         </div>
@@ -238,8 +231,8 @@ function IncomeAnalysisPage() {
             <p className="ia-subtitle">기준중위소득 대비 내 소득 위치와 정책별 소득 기준을 비교해요</p>
           </div>
           <div className="ia-tools">
-            <button type="button" aria-label="공유하기" onClick={share}><Icon name="share" size={18} /></button>
-            <button type="button" aria-label="인쇄하기" onClick={() => window.print()}><Icon name="print" size={18} /></button>
+            <button type="button" onClick={share}><Icon name="share" size={16} />공유</button>
+            <button type="button" onClick={() => window.print()}><Icon name="print" size={16} />인쇄</button>
           </div>
         </div>
 
@@ -286,7 +279,7 @@ function IncomeAnalysisPage() {
                 </label>
               )}
               <p className="ia-hint">
-                <Icon name="info" size={14} />
+                <span aria-hidden="true">※</span>
                 {mode === 'direct'
                   ? '가구원 전체의 월평균 소득을 합쳐서 입력해요.'
                   : '선택한 구간의 가운데 값으로 계산해요.'}
@@ -303,7 +296,6 @@ function IncomeAnalysisPage() {
             </fieldset>
 
             <button type="submit" className="ia-btn-primary">
-              <Icon name="calc" size={18} />
               다시 계산
             </button>
           </form>
@@ -312,7 +304,7 @@ function IncomeAnalysisPage() {
           <section className="ia-card ia-result" aria-live="polite">
             <div className="ia-result-head">
               <span>기준중위소득 대비</span>
-              <em className="ia-chip">{applied.year}년 기준</em>
+              <span className="ia-basis">({applied.year}년 기준)</span>
             </div>
             <div className="ia-result-main">
               <strong className="ia-ratio">{pct(ratio)}%</strong>
