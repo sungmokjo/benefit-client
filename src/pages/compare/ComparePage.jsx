@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import SiteLayout, { Breadcrumb } from '../../components/layout/SiteLayout.jsx';
+import SiteLayout, { Breadcrumb, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { rows, savedPolicies, initialCompareIds, MAX_COMPARE } from './compareData.js';
 import './ComparePage.css';
 
@@ -8,8 +8,8 @@ const icons = {
   heart: <path d="M20.8 8.5c0 4.5-8.8 11-8.8 11s-8.8-6.5-8.8-11a4.8 4.8 0 0 1 8.8-2.7 4.8 4.8 0 0 1 8.8 2.7Z" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
-  check: <><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></>,
-  question: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01" /></>,
+  check: <path d="m6 12 4 4 8-8" />,
+  question: <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01" />,
   warn: <><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4m0 3h.01" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></>,
 };
@@ -22,15 +22,20 @@ function Icon({ name, size = 16 }) {
 }
 
 const statusInfo = {
-  eligible: ['신청 가능성 높음', 'check'],
-  check: ['추가 정보 확인 필요', 'question'],
+  eligible: '신청 가능성 높음',
+  check: '추가 정보 확인 필요',
 };
 
 function Cell({ value }) {
   const [text, judge] = value;
   return (
-    <td className={judge ? `cp-${judge}` : ''}>
-      {text}{judge === 'ok' && ' ✓'}{judge === 'check' && ' ?'}
+    <td>
+      {judge && (
+        <span className={`cp-mark cp-mark-${judge}`} aria-label={judge === 'ok' ? '충족' : '확인 필요'}>
+          <Icon name={judge === 'ok' ? 'check' : 'question'} size={11} />
+        </span>
+      )}
+      {text}
     </td>
   );
 }
@@ -76,11 +81,10 @@ export default function ComparePage() {
                 <tr>
                   <th scope="col" className="cp-label">비교 항목</th>
                   {selected.map(p => {
-                    const [label, icon] = statusInfo[p.status];
                     return (
                       <th key={p.id} scope="col">
                         <div className="cp-head">
-                          <span className={`cp-badge cp-badge-${p.status}`}><Icon name={icon} size={12} />{label}</span>
+                          <span className={`cp-badge cp-badge-${p.status}`}>{statusInfo[p.status]}</span>
                           <button type="button" className="cp-remove" aria-label={`${p.title} 비교에서 빼기`}
                             onClick={() => setIds(list => list.filter(id => id !== p.id))}><Icon name="close" size={14} /></button>
                         </div>
@@ -104,7 +108,9 @@ export default function ComparePage() {
                   <tr key={key}>
                     <th scope="row" className="cp-label">{label}</th>
                     {selected.map(p => <Cell key={p.id} value={p[key]} />)}
-                    {Array.from({ length: MAX_COMPARE - selected.length }, (_, i) => <td key={`blank-${i}`} />)}
+                    {Array.from({ length: MAX_COMPARE - selected.length }, (_, i) => (
+                      <td key={`blank-${i}`} className={i === 0 ? 'cp-add-col' : ''} />
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -130,6 +136,8 @@ export default function ComparePage() {
             </div>
           </div>
         </div>
+
+        <SatisfactionSurvey />
       </div>
 
       {picker && (
