@@ -1,0 +1,113 @@
+// M03 관심 정책 (NTF-01) — 비교(CMP-01)·중복 수혜 분석(DUP-02)의 대상 선택
+import { useState } from "react";
+import Icon from "../components/Icon.jsx";
+import { PageHeader, StatusBadge, DdayBadge } from "../components/ui.jsx";
+import { interestPolicies } from "../mockData.js";
+
+const MAX_COMPARE = 4;
+
+function InterestSection() {
+  const [list, setList] = useState(interestPolicies);
+  const [selected, setSelected] = useState([]);
+
+  const toggleSelect = (id) =>
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= MAX_COMPARE ? prev : [...prev, id],
+    );
+
+  const remove = (id) => {
+    setList((prev) => prev.filter((p) => p.id !== id));
+    setSelected((prev) => prev.filter((x) => x !== id));
+  };
+
+  const canAnalyze = selected.length >= 2;
+
+  return (
+    <>
+      <PageHeader title="관심 정책" crumb="관심 정책" desc="저장한 정책의 마감일과 알림을 관리해요." />
+
+      <div className="mp-toolbar">
+        <p className="mp-toolbar-info">{list.length}개 · 마감 임박순</p>
+        <div className="mp-toolbar-actions">
+          <button type="button" className="mp-btn mp-btn-soft" disabled={!canAnalyze}>
+            <Icon name="columns" size={15} />
+            선택한 정책 비교 (최대 {MAX_COMPARE}개)
+          </button>
+          <button type="button" className="mp-btn mp-btn-outline" disabled={!canAnalyze}>
+            <Icon name="compare" size={15} />
+            중복 수혜 분석
+          </button>
+        </div>
+      </div>
+
+      <div className="mp-card mp-table-card">
+        <table className="mp-table">
+          <thead>
+            <tr>
+              <th className="mp-col-check" aria-label="선택" />
+              <th>정책</th>
+              <th>신청 가능성</th>
+              <th>마감</th>
+              <th>알림</th>
+              <th aria-label="관리" />
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((p) => (
+              <tr key={p.id} className={selected.includes(p.id) ? "is-selected" : ""}>
+                <td className="mp-col-check">
+                  <input
+                    type="checkbox"
+                    className="mp-checkbox"
+                    checked={selected.includes(p.id)}
+                    onChange={() => toggleSelect(p.id)}
+                    aria-label={`${p.name} 선택`}
+                  />
+                </td>
+                <td>
+                  <p className="mp-row-title">{p.name}</p>
+                  <p className="mp-row-sub">{p.org}</p>
+                </td>
+                <td>
+                  <StatusBadge status={p.status} />
+                </td>
+                <td>
+                  <DdayBadge value={p.dday} urgent={p.urgent} />
+                </td>
+                <td className="mp-muted">
+                  <span className="mp-inline-icon">
+                    <Icon name="bell" size={14} />
+                    {p.alarm}
+                  </span>
+                </td>
+                <td className="mp-col-actions">
+                  <button type="button" className="mp-btn mp-btn-outline mp-btn-xs">
+                    비교
+                  </button>
+                  <button
+                    type="button"
+                    className="mp-heart"
+                    onClick={() => remove(p.id)}
+                    aria-label={`${p.name} 관심 해제`}
+                    title="관심 해제"
+                  >
+                    <Icon name="heart" size={18} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {list.length === 0 && (
+              <tr>
+                <td colSpan={6} className="mp-empty">
+                  아직 저장한 관심 정책이 없어요.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+export default InterestSection;

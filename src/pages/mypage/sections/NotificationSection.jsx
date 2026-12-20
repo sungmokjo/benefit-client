@@ -1,0 +1,98 @@
+// M06 알림 설정 (NTF-02 신청 일정 알림, NTF-03 신규 맞춤 정책 알림)
+import { useState } from "react";
+import { PageHeader, Card, Toggle } from "../components/ui.jsx";
+import { notifyChannels, notifyTypes } from "../mockData.js";
+
+// "21:00" → "밤 9시", "08:30" → "아침 8시 30분"
+function toKoreanTime(value) {
+  const [h, m] = value.split(":").map(Number);
+  const period = h < 6 ? "새벽" : h < 12 ? "아침" : h < 18 ? "오후" : "밤";
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${period} ${hour}시${m ? ` ${m}분` : ""}`;
+}
+
+function ToggleRow({ item, onChange }) {
+  return (
+    <li className="mp-list-row">
+      <div className="mp-grow">
+        <p className="mp-row-title">{item.title}</p>
+        <p className="mp-row-sub">{item.desc}</p>
+      </div>
+      <Toggle checked={item.on} disabled={item.disabled} onChange={onChange} label={item.title} />
+    </li>
+  );
+}
+
+function NotificationSection() {
+  const [channels, setChannels] = useState(notifyChannels);
+  const [types, setTypes] = useState(notifyTypes);
+  const [quiet, setQuiet] = useState({ on: true, from: "21:00", to: "08:00" });
+  const [saved, setSaved] = useState(false);
+
+  const flip = (setter) => (id, on) => {
+    setter((prev) => prev.map((x) => (x.id === id ? { ...x, on } : x)));
+    setSaved(false);
+  };
+
+  return (
+    <>
+      <PageHeader title="알림 설정" crumb="알림 설정" desc="어떤 알림을 어디로 받을지 정해요." />
+
+      <Card title="받는 방법">
+        <ul className="mp-list">
+          {channels.map((c) => (
+            <ToggleRow key={c.id} item={c} onChange={(on) => flip(setChannels)(c.id, on)} />
+          ))}
+        </ul>
+      </Card>
+
+      <Card title="알림 종류">
+        <ul className="mp-list">
+          {types.map((t) => (
+            <ToggleRow key={t.id} item={t} onChange={(on) => flip(setTypes)(t.id, on)} />
+          ))}
+        </ul>
+      </Card>
+
+      <Card>
+        <div className="mp-list-row mp-list-row-flat">
+          <div className="mp-grow">
+            <h2 className="mp-card-title">방해 금지 시간</h2>
+            <p className="mp-row-sub mp-mt-6">
+              {toKoreanTime(quiet.from)} ~ {toKoreanTime(quiet.to)}에는 보내지 않아요
+            </p>
+          </div>
+          <Toggle checked={quiet.on} onChange={(on) => setQuiet({ ...quiet, on })} label="방해 금지 시간" />
+        </div>
+        <div className="mp-time-row">
+          <input
+            type="time"
+            className="mp-input mp-input-time"
+            value={quiet.from}
+            disabled={!quiet.on}
+            onChange={(e) => setQuiet({ ...quiet, from: e.target.value })}
+            aria-label="시작 시간"
+          />
+          <span>~</span>
+          <input
+            type="time"
+            className="mp-input mp-input-time"
+            value={quiet.to}
+            disabled={!quiet.on}
+            onChange={(e) => setQuiet({ ...quiet, to: e.target.value })}
+            aria-label="종료 시간"
+          />
+        </div>
+      </Card>
+
+      <div className="mp-actions-end">
+        {saved && <span className="mp-text-green">저장했어요</span>}
+        <button type="button" className="mp-btn mp-btn-primary mp-btn-lg" onClick={() => setSaved(true)}>
+          저장
+        </button>
+      </div>
+    </>
+  );
+}
+
+export default NotificationSection;
