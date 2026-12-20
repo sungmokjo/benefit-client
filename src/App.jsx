@@ -10,6 +10,7 @@ import WaitingRoomPage from "./pages/main/WaitingRoomPage.jsx";
 
 import DebaterRoomPage from "./pages/debate/DebaterRoomPage.jsx";
 import AdminPage from "./pages/admin/AdminPage.jsx";
+import SchedulePage from "./pages/schedule/SchedulePage.jsx";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
         <Link to="/debate-room">토론방</Link>
         <Link to="/minigame">미니게임</Link>
         <Link to="/admin">관리자</Link>
+        <Link to="/application-schedule">신청 일정</Link>
       </nav>
 
       {/* 페이지 라우팅 */}
@@ -36,6 +38,7 @@ function App() {
         <Route path="/debate-room" element={<DebaterRoomPage />} />
         <Route path="/minigame" element={<MinigamePage />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/application-schedule" element={<SchedulePage />} />
       </Routes>
     </div>
   );
