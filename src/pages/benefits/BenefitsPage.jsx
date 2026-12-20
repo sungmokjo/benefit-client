@@ -111,7 +111,11 @@ function BenefitsPage() {
           <ol className="bp-todos">
             {todos.map(todo => (
               <li key={todo.id} className={`bp-todo bp-todo-${todo.tone}`}>
-                <span className={`bp-todo-label bp-tone-${todo.tone}`}>{todo.label}</span>
+                <span className="bp-todo-label">
+                  {todo.tone === 'warn'
+                    ? <><span className="bp-badge bp-badge-warn bp-badge-q" aria-hidden="true">?</span><span className="bp-tone-warn">{todo.label}</span></>
+                    : <span className={`bp-badge bp-badge-${todo.tone === 'danger' ? 'danger' : 'navy'}`}>{todo.label}</span>}
+                </span>
                 <div className="bp-todo-text">
                   <b>{todo.title}</b>
                   <span>{todo.desc}</span>
@@ -149,6 +153,7 @@ function BenefitsPage() {
             </div>
           </div>
 
+          <div className="bp-box">
           {list.length === 0 ? (
             <p className="bp-empty">조건에 맞는 정책이 없어요.</p>
           ) : (
@@ -158,8 +163,8 @@ function BenefitsPage() {
                 return (
                   <li key={p.id} className="bp-item">
                     <div className="bp-item-status">
-                      <span className={`sl-label sl-label-${tone}`}>{label}</span>
-                      <span className={p.days !== null && p.days <= 7 ? 'bp-dday is-urgent' : 'bp-dday'}>
+                      <span className={`bp-badge bp-badge-${tone}`}>{label}</span>
+                      <span className={p.days !== null && p.days <= 7 ? 'bp-badge bp-badge-danger' : 'bp-badge bp-badge-navy'}>
                         {p.days !== null ? `D-${p.days}` : p.judge === 'upcoming' ? '예정' : '상시'}
                       </span>
                     </div>
@@ -169,7 +174,7 @@ function BenefitsPage() {
                       <ul className="bp-conds" aria-label="조건 확인 결과">
                         {p.conds.map(([cond, ok]) => (
                           <li key={cond} className={ok ? 'is-ok' : 'is-check'}>
-                            <span aria-hidden="true">{ok ? '✓' : '?'}</span>
+                            <span className="bp-cond-icon" aria-hidden="true">{ok ? '✓' : '?'}</span>
                             {cond}
                             <span className="bp-hidden">{ok ? ' 충족' : ' 확인 필요'}</span>
                           </li>
@@ -195,6 +200,7 @@ function BenefitsPage() {
 
           <div className="bp-excluded">
             <p>
+              <span className="bp-x" aria-hidden="true">✕</span>
               <b>조건이 맞지 않는 정책 {excluded.length}개</b>
               <span>{excluded.slice(0, 2).map(([t]) => t).join(', ')} 등 · 이유와 함께 볼 수 있어요</span>
             </p>
@@ -209,7 +215,8 @@ function BenefitsPage() {
               ))}
             </ul>
           )}
-          <p className="bp-notice">※ 최종 지원 여부는 담당 기관 심사로 결정됩니다. 현재 화면은 예시 데이터예요.</p>
+          </div>
+          <p className="bp-notice"><span aria-hidden="true">ⓘ</span> 최종 지원 여부는 담당 기관 심사로 결정됩니다. 현재 화면은 예시 데이터예요.</p>
         </section>
 
         <SatisfactionSurvey />
