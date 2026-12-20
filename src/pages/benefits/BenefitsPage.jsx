@@ -113,11 +113,11 @@ function BenefitsPage() {
     <header className="bp-header">
       {banner && <div className="bp-announcement"><Icon name="cap" size={17}/><span>2027학년도 1학기 국가장학금 1차 신청 중　<strong>~ 2027.1.7(목) 18:00까지</strong></span><button onClick={() => setBanner(false)} aria-label="안내 닫기"><Icon name="close" size={15}/></button></div>}
       <div className="bp-audience"><div className="bp-wide bp-audience-inner">
-        <div>{['혜택나침반', '대학생', '취업준비생', '사회초년생', '신혼부부', '중장년'].map((name, i) => <button key={name} className={i === 0 ? 'chosen' : ''} onClick={() => i === 0 ? openCategory('전체') : setDialog(name)}>{name}</button>)}</div>
+        <div>{['혜택바로', '대학생', '취업준비생', '사회초년생', '신혼부부', '중장년'].map((name, i) => <button key={name} className={i === 0 ? 'chosen' : ''} onClick={() => i === 0 ? openCategory('전체') : setDialog(name)}>{name}</button>)}</div>
         <div className="bp-account"><button onClick={() => setDialog('김민지님')}>김민지님</button><button onClick={() => setDialog('로그아웃')}>로그아웃</button><button onClick={() => setDialog('알림 설정')}>알림 설정</button><button onClick={() => setDialog('고객센터')}>고객센터</button></div>
       </div></div>
       <div className="bp-wide bp-search-row">
-        <Link className="bp-brand" to="/benefits"><span><Icon name="shield" size={19}/></span>혜택나침반</Link>
+        <Link className="bp-brand" to="/benefits"><span><Icon name="shield" size={19}/></span>혜택바로</Link>
         <form className="bp-search" onSubmit={event => { event.preventDefault(); setSearch(query.trim()); setLimit(6); }}>
           <select aria-label="검색 범위" defaultValue="통합검색"><option>통합검색</option></select>
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="‘청년 월세’처럼 정책 이름이나 내 상황으로 찾아보세요" aria-label="혜택 검색"/>
@@ -167,7 +167,7 @@ function BenefitsPage() {
       </div>
       <div className="bp-source"><Icon name="shield" size={20}/><div><b>정책 정보는 정부24, 복지로, 온통청년, 한국장학재단의 공공데이터를 바탕으로 안내해요. (최종 갱신 2026.12.05)</b><p>안내 결과는 신청 가능성이에요. 최종 지원 여부는 담당 기관의 심사로 결정됩니다. 현재 화면은 예시 데이터입니다.</p></div></div>
     </div></section>
-    <footer className="bp-footer"><div className="bp-wide"><div className="bp-footer-row"><span className="bp-brand"><span><Icon name="shield" size={18}/></span>혜택나침반</span><div>{['개인정보처리방침', '이용약관', '접근성 정책', '데이터 출처 안내', '오류 신고'].map(name => <button key={name} onClick={() => setDialog(name)}>{name}</button>)}</div></div><p>혜택나침반은 공공데이터를 활용해 복지·장학금 정보를 안내하는 서비스예요. 실제 신청은 각 기관의 공식 사이트에서 진행합니다.</p><small>© 2026 혜택나침반</small></div></footer>
+    <footer className="bp-footer"><div className="bp-wide"><div className="bp-footer-row"><span className="bp-brand"><span><Icon name="shield" size={18}/></span>혜택바로</span><div>{['개인정보처리방침', '이용약관', '접근성 정책', '데이터 출처 안내', '오류 신고'].map(name => <button key={name} onClick={() => setDialog(name)}>{name}</button>)}</div></div><p>혜택바로은 공공데이터를 활용해 복지·장학금 정보를 안내하는 서비스예요. 실제 신청은 각 기관의 공식 사이트에서 진행합니다.</p><small>© 2026 혜택바로</small></div></footer>
     {dialog && <div className="bp-overlay" onClick={() => setDialog('')}><section role="dialog" aria-modal="true" aria-label={dialog} onClick={event => event.stopPropagation()}><h2>{dialog}</h2><p>이 기능은 서비스 연결 후 제공됩니다.</p><button className="bp-outline" onClick={() => setDialog('')}>닫기</button></section></div>}
   </main>;
 }
