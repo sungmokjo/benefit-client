@@ -4,25 +4,21 @@ import { scheduleEvents, eventTypes } from './schedulePageData.js';
 import './SchedulePage.css';
 
 const paths = {
-  shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-5" /></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
-  heart: <path d="M20.8 8.5c0 4.5-8.8 11-8.8 11s-8.8-6.5-8.8-11a4.8 4.8 0 0 1 8.8-2.7 4.8 4.8 0 0 1 8.8 2.7Z" />,
   bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
   bellOff: <><path d="M8.7 3A6 6 0 0 1 18 8c0 2.8.5 4.6 1.1 5.8M17 17H3s3-1 3-8c0-.6.1-1.2.3-1.8" /><path d="M10 20a2 2 0 0 0 4 0M3 3l18 18" /></>,
-  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-5 3-8 8-8s8 3 8 8" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   left: <path d="m15 6-6 6 6 6" />,
   right: <path d="m9 6 6 6-6 6" />,
   gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></>,
-  headset: <><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></>,
   home: <><path d="m3 10 9-7 9 7v10H3Z" /><path d="M9 20v-7h6v7" /></>,
-  cap: <><path d="m2 9 10-5 10 5-10 5L2 9Z" /><path d="M6 11v5c4 3 8 3 12 0v-5" /></>,
 };
 
 function Icon({ name, size = 20 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
+const ratings = ['매우 만족', '만족', '보통', '불만족', '매우 불만족'];
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -61,6 +57,15 @@ function SchedulePage() {
   const [events, setEvents] = useState(scheduleEvents);
   const [selectedKey, setSelectedKey] = useState(null);
   const [dialog, setDialog] = useState('');
+  const [rating, setRating] = useState('만족');
+  const [opinion, setOpinion] = useState('');
+  const [surveySent, setSurveySent] = useState(false);
+
+  function submitSurvey(event) {
+    event.preventDefault();
+    setSurveySent(true);
+    setOpinion('');
+  }
 
   const byDate = useMemo(() => {
     const map = {};
@@ -113,31 +118,23 @@ function SchedulePage() {
 
   return <main className="schedule-page">
     <header className="sp-header">
-      <div className="sp-announcement"><Icon name="cap" size={16} /><span>2027학년도 1학기 국가장학금 1차 신청 중 <strong>~ 2027.1.7(목) 18:00까지</strong></span></div>
-      <div className="sp-audience"><div className="sp-wide sp-audience-inner">
-        <div>{['혜택나침반', '대학생', '취업준비생', '사회초년생', '신혼부부', '중장년'].map((name, i) => <button key={name} className={i === 0 ? 'chosen' : ''} onClick={() => i !== 0 && setDialog(name)}>{name}</button>)}</div>
-        <div className="sp-account"><button onClick={() => setDialog('내 정보')}>이지원님</button><button onClick={() => setDialog('로그아웃')}>로그아웃</button><button onClick={() => setDialog('고객센터')}>고객센터</button></div>
+      <div className="sp-util"><div className="sp-wide sp-util-inner">
+        <span>공공데이터로 모든 복지·장학금 정보를 내 상황에 맞춰 안내해요</span>
+        <div className="sp-account"><b>이지원님</b><button onClick={() => setDialog('로그아웃')}>로그아웃</button><button onClick={() => setDialog('마이페이지')}>마이페이지</button><button onClick={() => setDialog('고객센터')}>고객센터</button></div>
       </div></div>
-      <div className="sp-wide sp-search-row">
-        <Link className="sp-brand" to="/benefits"><span><Icon name="shield" size={19} /></span><div>혜택나침반<small>맞춤형 복지·장학금 통합 플랫폼</small></div></Link>
-        <form className="sp-search" onSubmit={event => { event.preventDefault(); setDialog('통합검색'); }}>
-          <select aria-label="검색 범위" defaultValue="통합검색"><option>통합검색</option></select>
-          <input placeholder="어떤 혜택을 찾으세요? 예: 국가장학금, 청년 월세" aria-label="혜택 검색" />
-          <button aria-label="검색"><Icon name="search" size={18} /></button>
-        </form>
+      <div className="sp-wide sp-main-row">
+        <Link className="sp-brand" to="/benefits"><span><Icon name="search" size={18} /></span><div>혜택바로<small>맞춤형 복지·장학금 통합 안내</small></div></Link>
+        <nav className="sp-nav" aria-label="주 메뉴">
+          {nav.map(([name, url]) => url
+            ? <Link key={name} to={url} className={url === '/application-schedule' ? 'current' : ''} aria-current={url === '/application-schedule' ? 'page' : undefined}>{name}</Link>
+            : <button key={name} onClick={() => setDialog(name)}>{name}</button>)}
+        </nav>
         <div className="sp-user-actions">
-          <button onClick={() => setDialog('관심 정책')}><Icon name="heart" size={22} /><small>관심 정책</small></button>
-          <button className="sp-bell" onClick={() => setDialog('알림')}><Icon name="bell" size={22} /><i>3</i><small>알림</small></button>
-          <button className="sp-avatar" aria-label="내 정보" onClick={() => setDialog('내 정보')}><Icon name="user" size={20} /></button>
+          <button className="sp-bell" onClick={() => setDialog('알림')}><Icon name="bell" size={21} /><i>3</i><small>알림</small></button>
+          <button onClick={() => setDialog('검색')}><Icon name="search" size={21} /><small>검색</small></button>
+          <button onClick={() => setDialog('전체메뉴')}><Icon name="menu" size={21} /><small>전체메뉴</small></button>
         </div>
       </div>
-      <div className="sp-nav-wrap"><nav className="sp-wide sp-nav">
-        <button className="sp-menu" aria-label="전체 메뉴" onClick={() => setDialog('전체 메뉴')}><Icon name="menu" size={18} /></button>
-        {nav.map(([name, url]) => url
-          ? <Link key={name} to={url} className={url === '/application-schedule' ? 'current' : ''}>{name}</Link>
-          : <button key={name} onClick={() => setDialog(name)}>{name}</button>)}
-        <div className="sp-nav-extra"><button onClick={() => setDialog('공지사항')}>공지사항</button><button onClick={() => setDialog('고객센터')}>고객센터</button></div>
-      </nav></div>
     </header>
 
     <section className="sp-wide sp-intro">
@@ -208,20 +205,31 @@ function SchedulePage() {
           <h3>표시</h3>
           <ul className="sp-legend">{Object.entries(eventTypes).map(([type, label]) => <li key={type}><span className={`sp-dot ${type}`} />{label}</li>)}</ul>
         </div>
-        <p className="sp-note">현재 화면은 예시 데이터예요. 정확한 일정은 각 기관 공고를 확인해 주세요.</p>
       </aside>
     </section>
 
+    <section className="sp-wide sp-survey-wrap">
+      <form className="sp-survey" onSubmit={submitSurvey}>
+        <div className="sp-survey-head">
+          <div><h3>이 페이지에서 제공하는 정보에 만족하셨나요?</h3><p>보내 주신 의견은 서비스 개선에만 써요.</p></div>
+          <div className="sp-rating" role="radiogroup" aria-label="만족도">{ratings.map(label => <label key={label}><input type="radio" name="rating" value={label} checked={rating === label} onChange={() => setRating(label)} />{label}</label>)}</div>
+        </div>
+        <div className="sp-survey-row">
+          <input value={opinion} onChange={event => setOpinion(event.target.value)} placeholder="의견을 남겨 주세요 (선택)" aria-label="의견" />
+          <button className="sp-primary" type="submit">평가하기</button>
+        </div>
+        <small>{surveySent ? '평가해 주셔서 고마워요. (예시 화면이라 저장되지 않아요)' : '정보 제공: 혜택바로 운영팀 · 최종 수정일 2026.12.19'}</small>
+      </form>
+    </section>
+
     <footer className="sp-footer">
-      <div className="sp-wide sp-help">
-        <div><Icon name="headset" size={20} /><b>고객센터</b><small>1:1 문의 · 평일 09:00~18:00</small></div>
-        <div><button className="sp-outline" onClick={() => setDialog('자주 묻는 질문')}>자주 묻는 질문</button><button className="sp-primary" onClick={() => setDialog('1:1 문의하기')}>1:1 문의하기 →</button></div>
-      </div>
-      <div className="sp-wide sp-footer-body">
-        <div className="sp-footer-links">{['이용약관', '개인정보처리방침', '데이터 출처 안내', '오류 신고'].map(name => <button key={name} onClick={() => setDialog(name)}>{name}</button>)}</div>
-        <p>혜택나침반 · 맞춤형 복지·장학금 통합 플랫폼. 정책 정보 출처: 공공데이터포털, 복지로, 한국장학재단.</p>
-        <p>신청 가능성은 입력한 정보를 바탕으로 한 안내이며, 최종 지원 여부는 각 기관의 심사로 결정돼요.</p>
-        <small>© 2026 혜택나침반</small>
+      <div className="sp-wide">
+        <div className="sp-footer-links">{['개인정보 처리방침', '이용약관', '접근성 정책', '데이터 출처 안내', '공지사항', '고객센터'].map((name, i) => <button key={name} className={i === 0 ? 'strong' : ''} onClick={() => setDialog(name)}>{name}</button>)}</div>
+        <div className="sp-footer-brand"><span><Icon name="search" size={13} /></span><b>혜택바로</b><small>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</small></div>
+        <p>고객센터 1:1 문의 (평일 09:00~18:00) · 답변은 알림함과 이메일로 드려요</p>
+        <p>정책 정보 출처: 공공데이터포털 오픈API(행정안전부, 한국사회보장정보원, 한국고용정보원, 한국장학재단) · 기준중위소득: 보건복지부 고시</p>
+        <p>신청 가능성은 입력한 정보로 계산한 참고 결과이며, 최종 지원 여부는 담당 기관 심사로 결정됩니다.</p>
+        <small>© 2026 혜택바로</small>
       </div>
     </footer>
 
