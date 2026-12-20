@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import SiteLayout, { Breadcrumb } from '../../components/layout/SiteLayout.jsx';
+import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { tabs, missedBenefits } from './missedData.js';
 import './MissedPage.css';
 
@@ -11,7 +11,6 @@ const icons = {
   retro: <><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v4h-4M8 12h8M12 8v8" /></>,
   bell: <><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
   bellOn: <><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0M3 5l2 2m16-2-2 2" /></>,
-  ended: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
 };
 
 function Icon({ name, size = 16 }) {
@@ -22,9 +21,9 @@ function Icon({ name, size = 16 }) {
 }
 
 const typeInfo = {
-  upcoming: ['모집 예정', 'calendar'],
-  closed: ['신청 기간 종료', 'ended'],
-  retro: ['과거 신청 가능', 'retro'],
+  upcoming: '모집 예정',
+  closed: '신청 기간 종료',
+  retro: '과거 신청 가능',
 };
 const listIcon = { upcoming: 'calendar', closed: 'clock', retro: 'retro' };
 
@@ -67,8 +66,13 @@ export default function MissedPage() {
     <SiteLayout>
       <div className="sl-wrap ms">
         <Breadcrumb items={[['놓친 혜택']]} />
-        <h1>놓친 혜택 · 모집 예정</h1>
-        <p className="ms-sub">아직 모집 전이거나 이미 끝난 정책과 다음 일정을 모아 봤어요</p>
+        <div className="ms-title-row">
+          <div>
+            <h1>놓친 혜택 · 모집 예정</h1>
+            <p className="ms-sub">아직 모집 전이거나 이미 끝난 정책과 다음 일정을 모아 봤어요</p>
+          </div>
+          <PageTools onShare={setToast} />
+        </div>
 
         <div className="ms-tabs" role="tablist">
           {tabs.map(([key, label]) => (
@@ -89,13 +93,13 @@ export default function MissedPage() {
         ) : (
           <ul className="ms-list">
             {list.map(item => {
-              const [badge, badgeIcon] = typeInfo[item.type];
+              const badge = typeInfo[item.type];
               return (
                 <li key={item.id} className="ms-item">
                   <span className={`ms-icon ms-icon-${item.type}`}><Icon name={listIcon[item.type]} size={20} /></span>
                   <div className="ms-main">
                     <div className="ms-meta">
-                      <span className={`ms-badge ms-badge-${item.type}`}><Icon name={badgeIcon} size={11} />{badge}</span>
+                      <span className={`ms-badge ms-badge-${item.type}`}>{badge}</span>
                       <span>{item.agency}</span>
                     </div>
                     <b>{item.title}</b>
@@ -108,6 +112,8 @@ export default function MissedPage() {
             })}
           </ul>
         )}
+
+        <SatisfactionSurvey />
       </div>
       {toast && <div className="ms-toast" role="status">{toast}</div>}
     </SiteLayout>
