@@ -6,14 +6,9 @@ import './SchedulePage.css';
 const paths = {
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
   bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
-  bellRing: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0M2 6.5A9 9 0 0 1 4.5 3M22 6.5A9 9 0 0 0 19.5 3" /></>,
-  brand: <><circle cx="10.5" cy="11.5" r="6" /><path d="m15 16 5 5" /><path d="m18 2 .7 1.8L20.5 4.5l-1.8.7L18 7l-.7-1.8-1.8-.7 1.8-.7L18 2Z" /></>,
-  bellOff: <><path d="M8.7 3A6 6 0 0 1 18 8c0 2.8.5 4.6 1.1 5.8M17 17H3s3-1 3-8c0-.6.1-1.2.3-1.8" /><path d="M10 20a2 2 0 0 0 4 0M3 3l18 18" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   left: <path d="m15 6-6 6 6 6" />,
   right: <path d="m9 6 6 6-6 6" />,
-  gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></>,
-  home: <><path d="m3 10 9-7 9 7v10H3Z" /><path d="M9 20v-7h6v7" /></>,
 };
 
 function Icon({ name, size = 20 }) {
@@ -125,25 +120,25 @@ function SchedulePage() {
         <div className="sp-account"><b>이지원님</b><button onClick={() => setDialog('로그아웃')}>로그아웃</button><button onClick={() => setDialog('마이페이지')}>마이페이지</button><button onClick={() => setDialog('고객센터')}>고객센터</button></div>
       </div></div>
       <div className="sp-wide sp-main-row">
-        <Link className="sp-brand" to="/benefits"><span><Icon name="brand" size={24} /></span><div>혜택바로<small>맞춤형 복지·장학금 통합 안내</small></div></Link>
+        <Link className="sp-brand" to="/benefits">혜택바로<small>맞춤형 복지·장학금 통합 안내</small></Link>
         <nav className="sp-nav" aria-label="주 메뉴">
           {nav.map(([name, url]) => url
             ? <Link key={name} to={url} className={url === '/application-schedule' ? 'current' : ''} aria-current={url === '/application-schedule' ? 'page' : undefined}>{name}</Link>
             : <button key={name} onClick={() => setDialog(name)}>{name}</button>)}
         </nav>
         <div className="sp-user-actions">
-          <button className="sp-bell" onClick={() => setDialog('알림')}><Icon name="bell" size={21} /><i>3</i><small>알림</small></button>
-          <button onClick={() => setDialog('검색')}><Icon name="search" size={21} /><small>검색</small></button>
-          <button onClick={() => setDialog('전체메뉴')}><Icon name="menu" size={21} /><small>전체메뉴</small></button>
+          <button onClick={() => setDialog('알림')}><Icon name="bell" size={20} /><small>알림 <em>3</em></small></button>
+          <button onClick={() => setDialog('검색')}><Icon name="search" size={20} /><small>검색</small></button>
+          <button onClick={() => setDialog('전체메뉴')}><Icon name="menu" size={20} /><small>전체메뉴</small></button>
         </div>
       </div>
     </header>
 
     <section className="sp-wide sp-intro">
-      <div className="sp-crumb"><Icon name="home" size={13} /> › 신청 일정</div>
+      <div className="sp-crumb"><Link to="/benefits">홈</Link><span aria-hidden="true">&gt;</span>신청 일정</div>
       <div className="sp-title-row">
         <div><h1>신청 일정</h1><p>관심 정책의 시작일과 마감일을 한눈에 봐요. 마감이 여러 개인 정책은 각각 표시돼요.</p></div>
-        <button className="sp-outline" onClick={() => setDialog('알림 설정')}><Icon name="gear" size={15} /> 알림 설정</button>
+        <button className="sp-outline" onClick={() => setDialog('알림 설정')}>알림 설정</button>
       </div>
     </section>
 
@@ -187,7 +182,7 @@ function SchedulePage() {
         </> : <div className="sp-list">
           {monthEvents.length ? monthEvents.map(event => <div key={event.id} className="sp-list-row">
             <span className="sp-list-date">{shortDate(event.date)}</span>
-            <span className={`sp-chip ${event.type}`}>{eventTypes[event.type]}</span>
+            <span className={`sp-label ${event.type}`}>{eventTypes[event.type]}</span>
             <span className="sp-list-title">{event.title}{event.time && <small> · {event.time}</small>}</span>
             <small className="sp-list-agency">{event.agency}</small>
           </div>) : <p className="sp-empty">이번 달에는 등록된 일정이 없어요.</p>}
@@ -200,7 +195,7 @@ function SchedulePage() {
           {upcoming.length ? <ul className="sp-upcoming">{upcoming.map(event => <li key={event.id}>
             <span className={`sp-dday ${urgency(event.date)}`}>{dDay(event.date)}</span>
             <div><b>{event.title}</b><small>{shortDate(event.date)}{event.time && ` ${event.time}`}</small></div>
-            <button className={`sp-notify${event.notify ? ' on' : ''}`} aria-pressed={event.notify} aria-label={`${event.title} 알림 ${event.notify ? '끄기' : '켜기'}`} onClick={() => toggleNotify(event.id)}><Icon name={event.notify ? 'bellRing' : 'bellOff'} size={18} /></button>
+            <button className={`sp-notify${event.notify ? ' on' : ''}`} aria-pressed={event.notify} aria-label={`${event.title} 알림 ${event.notify ? '끄기' : '켜기'}`} onClick={() => toggleNotify(event.id)}>{event.notify ? '알림 켬' : '알림 끔'}</button>
           </li>)}</ul> : <p className="sp-empty">다가오는 일정이 없어요.</p>}
         </div>
         <div className="sp-side-card">
@@ -227,7 +222,7 @@ function SchedulePage() {
     <footer className="sp-footer">
       <div className="sp-wide">
         <div className="sp-footer-links">{['개인정보 처리방침', '이용약관', '접근성 정책', '데이터 출처 안내', '공지사항', '고객센터'].map((name, i) => <button key={name} className={i === 0 ? 'strong' : ''} onClick={() => setDialog(name)}>{name}</button>)}</div>
-        <div className="sp-footer-brand"><span><Icon name="brand" size={16} /></span><b>혜택바로</b><small>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</small></div>
+        <div className="sp-footer-brand"><b>혜택바로</b><small>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</small></div>
         <p>고객센터 1:1 문의 (평일 09:00~18:00) · 답변은 알림함과 이메일로 드려요</p>
         <p>정책 정보 출처: 공공데이터포털 오픈API(행정안전부, 한국사회보장정보원, 한국고용정보원, 한국장학재단) · 기준중위소득: 보건복지부 고시</p>
         <p>신청 가능성은 입력한 정보로 계산한 참고 결과이며, 최종 지원 여부는 담당 기관 심사로 결정됩니다.</p>
