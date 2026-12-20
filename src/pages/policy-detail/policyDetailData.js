@@ -12,10 +12,10 @@ export const policies = {
     dday: 19,
     tags: ['장학금', '온라인 신청'],
     summary: [
-      { icon: 'wallet', label: '지원 내용', value: '등록금 범위 내 차등 지원', note: '학자금 지원구간에 따라 금액이 달라져요' },
-      { icon: 'calendar', label: '학생 신청', value: '2026.11.24 09:00 ~ 2027.1.7 18:00' },
-      { icon: 'doc', label: '서류·가구원 동의 마감', value: '2027.1.14(목) 18:00', note: '학생 신청과 마감이 달라요' },
-      { icon: 'building', label: '신청처', value: '한국장학재단 누리집', note: '온라인 신청' },
+      { label: '지원 내용', value: '등록금 범위 내 차등 지원', note: '학자금 지원구간에 따라 금액이 달라져요' },
+      { label: '학생 신청', value: '2026.11.24 09:00 ~ 2027.1.7 18:00' },
+      { label: '서류·가구원 동의 마감', value: '2027.1.14(목) 18:00', note: '학생 신청과 마감이 달라요' },
+      { label: '신청처', value: '한국장학재단 누리집', note: '온라인 신청' },
     ],
     nextAction: {
       title: '학자금 지원구간만 확인되면 신청할 수 있어요',
