@@ -6,6 +6,7 @@ import { interestPolicies } from "../mockData.js";
 
 const MAX_COMPARE = 4;
 
+// TODO(API) 목록: API-048 GET /api/v1/me/favorites (항목은 PolicyCard: policyId, name, organization, status, dDay, deadlineSoon …)
 function InterestSection() {
   const [list, setList] = useState(interestPolicies);
   const [selected, setSelected] = useState([]);
@@ -15,11 +16,13 @@ function InterestSection() {
       prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= MAX_COMPARE ? prev : [...prev, id],
     );
 
+  // TODO(API) 관심 해제: API-050 DELETE /api/v1/me/favorites/{policyId}
   const remove = (id) => {
     setList((prev) => prev.filter((p) => p.id !== id));
     setSelected((prev) => prev.filter((x) => x !== id));
   };
 
+  // TODO(API) 비교 버튼: API-057 GET /api/v1/me/comparisons, 중복 수혜 분석 버튼: API-058 GET /api/v1/me/duplicate-analysis (S08 화면으로 policyId 넘기기)
   const canAnalyze = selected.length >= 2;
 
   return (

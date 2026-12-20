@@ -3,6 +3,7 @@ import Icon from "../components/Icon.jsx";
 import { PageHeader, Card, StatusBadge, DdayBadge, IconBubble } from "../components/ui.jsx";
 import { summary, todos, judgeChanges, interestPolicies } from "../mockData.js";
 
+// TODO(API) 화면 전체 데이터(summary·todos·관심 정책 미리보기·판정 변화): API-059 GET /api/v1/me/dashboard
 function HomeSection({ go }) {
   // 홈 미리보기에 보여줄 관심 정책 3개 (서버 연결 시 '홈 노출' 기준으로 교체)
   const topInterest = interestPolicies.filter((p) => [2, 4, 5].includes(p.id));

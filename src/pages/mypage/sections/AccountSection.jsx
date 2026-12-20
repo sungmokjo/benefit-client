@@ -26,6 +26,10 @@ function PasswordField({ label, value, onChange, state, hint }) {
   );
 }
 
+// TODO(API) 계정 정보: API-112 GET /api/v1/me/account
+// TODO(API) 비밀번호 변경 버튼: API-111 PUT /api/v1/me/password
+// TODO(API) 소셜 연결: API-113 POST /api/v1/me/social-links/{provider}, 연결 해제: API-114 DELETE /api/v1/me/social-links/{provider}
+// TODO(API) 로그인 기기 목록·기기 로그아웃: 명세서에 API 없음 → 백엔드 확인 필요
 function AccountSection() {
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [socials, setSocials] = useState(socialAccounts);

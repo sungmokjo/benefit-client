@@ -4,10 +4,12 @@ import Icon from "../components/Icon.jsx";
 import { PageHeader, DdayBadge } from "../components/ui.jsx";
 import { documentGroups } from "../mockData.js";
 
+// TODO(API) 서류 준비 현황(정책별 묶음): API-044 GET /api/v1/me/documents  (구분 enum: REQUIRED 필수 / OPTIONAL 선택 / CONDITIONAL 조건부)
 function DocumentSection() {
   const [filter, setFilter] = useState("all");
   const [groups, setGroups] = useState(documentGroups);
 
+  // TODO(API) 체크: API-043 PUT /api/v1/me/policies/{policyId}/documents/{documentId}
   const toggleDoc = (groupId, docId) =>
     setGroups((prev) =>
       prev.map((g) =>

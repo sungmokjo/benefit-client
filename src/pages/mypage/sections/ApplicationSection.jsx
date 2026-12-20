@@ -26,6 +26,8 @@ function Stepper({ step }) {
   );
 }
 
+// TODO(API) 목록: API-060 GET /api/v1/me/applications
+//   진행 단계는 서버 enum ApplicationStatus: PREPARING · APPLIED · UNDER_REVIEW · SELECTED · NOT_SELECTED(미선정 탭) · PAID
 function ApplicationSection() {
   const [tab, setTab] = useState("progress");
   const [items, setItems] = useState(applications);
@@ -34,6 +36,7 @@ function ApplicationSection() {
   const visible = items.filter((a) => a.group === tab);
   const count = (key) => items.filter((a) => a.group === key).length;
 
+  // TODO(API) 상태 변경: API-062 PATCH /api/v1/me/applications/{applicationId} { status }
   const changeStep = (id, step) => {
     setItems((prev) =>
       prev.map((a) => (a.id === id ? { ...a, step, group: step === APPLY_STEPS.length - 1 ? "done" : "progress" } : a)),

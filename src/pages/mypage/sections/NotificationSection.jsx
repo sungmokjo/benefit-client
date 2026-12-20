@@ -23,6 +23,10 @@ function ToggleRow({ item, onChange }) {
   );
 }
 
+// TODO(API) 조회: API-052 GET /api/v1/me/notification-settings
+// TODO(API) 저장 버튼: API-053 PUT /api/v1/me/notification-settings
+//   채널 PUSH·EMAIL (카카오 알림톡은 MVP 이후라 비활성 유지)
+//   알림 종류 enum: APPLY_START, DEADLINE, EXTRA_DEADLINE, DOCUMENT_REMINDER, NEW_MATCH, POLICY_CHANGED, RESULT_ANNOUNCEMENT, REAPPLY
 function NotificationSection() {
   const [channels, setChannels] = useState(notifyChannels);
   const [types, setTypes] = useState(notifyTypes);

@@ -1,6 +1,7 @@
 // 마이페이지 화면용 임시 데이터 (서버 연결 전까지 사용)
 // 실제 API가 준비되면 이 파일 대신 서버 응답으로 바꾸면 됩니다.
 
+// TODO(API) 프로필 카드: API-112 GET /api/v1/me/account + API-027 GET /api/v1/me/segments
 export const user = {
   name: "이지원",
   email: "jiwon.lee@example.com",

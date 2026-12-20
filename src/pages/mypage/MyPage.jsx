@@ -42,6 +42,10 @@ const MENU = [
 
 const ALL_ITEMS = MENU.flatMap((g) => g.items);
 
+// TODO(API) 공통: Base URL /api/v1, Authorization: Bearer {accessToken}
+//   성공 응답 { data, meta } / 실패 응답 { error: { code, message, fieldErrors }, traceId }
+//   error.message 는 그대로 화면에 보여줘도 됨. 401 TOKEN_EXPIRED → API-007 토큰 재발급 후 다시 요청
+// TODO(API) 프로필 카드(user): API-112 GET /me/account, API-027 GET /me/segments
 function MyPage() {
   const [params, setParams] = useSearchParams();
   const current = ALL_ITEMS.find((i) => i.key === params.get("tab")) ?? ALL_ITEMS[0];

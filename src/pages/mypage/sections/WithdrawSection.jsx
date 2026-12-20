@@ -4,6 +4,8 @@ import Icon from "../components/Icon.jsx";
 import { PageHeader, Card } from "../components/ui.jsx";
 import { deletedItems, leaveReasons } from "../mockData.js";
 
+// TODO(API) 탈퇴하기 버튼: ① API-009 POST /api/v1/auth/reauthenticate (비밀번호 재인증 → reauthToken, 5분 유효)
+//   ② API-026 DELETE /api/v1/me  헤더 X-Reauth-Token: {reauthToken}  → 성공 시 토큰 지우고 메인으로 이동
 function WithdrawSection({ go }) {
   const [reason, setReason] = useState(leaveReasons[0]);
   const [etc, setEtc] = useState("");

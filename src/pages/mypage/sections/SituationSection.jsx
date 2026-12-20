@@ -3,6 +3,9 @@ import Icon from "../components/Icon.jsx";
 import { PageHeader, Card } from "../components/ui.jsx";
 import { situation } from "../mockData.js";
 
+// TODO(API) 조회: API-018 GET /api/v1/me/profile
+// TODO(API) 수정 버튼 → 상황 입력 화면(S03) 해당 단계로 이동 → 저장: API-019 PATCH /api/v1/me/profile (바뀐 필드만, 영향받는 정책 재판정)
+// '모름' / '응답 안 함' 은 서버 값 UNKNOWN / DECLINED, 금액은 AmountAnswer { mode: AMOUNT|RANGE|UNKNOWN|DECLINED }
 function SituationSection() {
   return (
     <>

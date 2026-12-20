@@ -3,6 +3,10 @@ import { useState } from "react";
 import { PageHeader, Card, Toggle, IconBubble } from "../components/ui.jsx";
 import { consents as initialConsents, privacyLogs } from "../mockData.js";
 
+// TODO(API) 열람하기: API-022 GET /api/v1/me/privacy
+// TODO(API) 파일 요청: API-023 POST /api/v1/me/privacy/exports (202 + exportId) → API-024 GET /api/v1/me/privacy/exports/{exportId} 로 상태 확인·다운로드
+// TODO(API) 항목별 삭제: API-025 DELETE /api/v1/me/profile/items/{itemKey}
+// TODO(API) 처리 정지 요청: 명세서에 API 없음 → 백엔드 확인 필요
 const ACTIONS = [
   { icon: "eye", tone: "blue", title: "내 정보 열람", desc: "저장된 개인정보와 판정 기록을 한 화면에서 확인해요", button: "열람하기" },
   { icon: "download", tone: "blue", title: "내보내기", desc: "내 정보를 JSON·CSV 파일로 내려받아요", button: "파일 요청" },
@@ -10,6 +14,8 @@ const ACTIONS = [
   { icon: "ban", tone: "red", title: "처리 정지 요청", desc: "판정에 내 정보를 쓰지 않도록 멈춰요", button: "요청하기", danger: true },
 ];
 
+// TODO(API) 동의 조회: API-011 GET /api/v1/me/consents, 동의·철회 저장: API-012 PUT /api/v1/me/consents
+//   ConsentType: PRIVACY_REQUIRED(필수) · SENSITIVE · DOCUMENT_UPLOAD · NOTIFICATION
 function PrivacySection({ go }) {
   const [consents, setConsents] = useState(initialConsents);
 
