@@ -10,6 +10,7 @@ import WaitingRoomPage from "./pages/main/WaitingRoomPage.jsx";
 
 import DebaterRoomPage from "./pages/debate/DebaterRoomPage.jsx";
 import AdminPage from "./pages/admin/AdminPage.jsx";
+import NoticeListPage from "./pages/notice/NoticeListPage.jsx";
 import NoticeDetailPage from "./pages/notice/NoticeDetailPage.jsx";
 
 // 임시 텍스트 내비게이션은 기존 스켈레톤 화면에서만 보여 줘요.
@@ -32,6 +33,7 @@ function App() {
           <Link to="/debate-room">토론방</Link>
           <Link to="/minigame">미니게임</Link>
           <Link to="/admin">관리자</Link>
+          <Link to="/notices">공지사항</Link>
           <Link to="/notices/24">공지 상세</Link>
         </nav>
       )}
@@ -46,6 +48,7 @@ function App() {
         <Route path="/debate-room" element={<DebaterRoomPage />} />
         <Route path="/minigame" element={<MinigamePage />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/notices" element={<NoticeListPage />} />
         <Route path="/notices/:id" element={<NoticeDetailPage />} />
       </Routes>
     </div>
