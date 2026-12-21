@@ -39,7 +39,7 @@ export const savedPolicies = [
     duplicate: ['등록된 제한 정보 없음'],
   },
   {
-    id: 'youth-savings',
+    id: 'youth-tomorrow-account',
     title: '청년내일저축계좌',
     agency: '보건복지부',
     status: 'NEEDS_INFO',
@@ -52,10 +52,10 @@ export const savedPolicies = [
     duplicate: ['등록된 제한 정보 없음'],
   },
   {
-    id: 'youth-mental-health',
+    id: 'youth-mind-health',
     title: '청년 마음건강 지원',
     agency: '보건복지부',
-    status: 'LIKELY',
+    status: 'UPCOMING',
     support: ['상담 바우처 최대 10회'],
     period: ['2027년 3월 예정'],
     age: ['만 19~34세', 'ok'],
@@ -65,7 +65,7 @@ export const savedPolicies = [
     duplicate: ['등록된 제한 정보 없음'],
   },
   {
-    id: 'youth-transport',
+    id: 'k-pass',
     title: 'K-패스 청년 교통비 환급',
     agency: '국토교통부',
     status: 'LIKELY',
@@ -77,7 +77,22 @@ export const savedPolicies = [
     method: ['K-패스 누리집'],
     duplicate: ['지자체 교통비 지원과 중복 확인 필요', 'check'],
   },
+  {
+    id: 'work-scholarship-1',
+    title: '국가근로장학금',
+    agency: '한국장학재단',
+    status: 'LIKELY',
+    support: ['교내·교외 근로 시간당 장학금'],
+    period: ['~ 2027.1.7(목) 18:00'],
+    age: ['나이 제한 없음', 'ok'],
+    income: ['지원구간 9구간 이하 우선', 'check'],
+    documents: ['1~2종'],
+    method: ['한국장학재단 온라인'],
+    duplicate: ['국가장학금과 함께 받을 수 있음'],
+  },
 ];
 
-export const initialCompareIds = ['seoul-youth-rent', 'national-scholarship-1', 'youth-savings'];
+// id는 정책 상세(/benefits/:id)와 같은 값이에요.
+// /compare?ids=a,b 처럼 주소에 ids가 없을 때만 이 기본 목록을 보여 줘요.
+export const initialCompareIds = ['seoul-youth-rent', 'national-scholarship-1', 'youth-tomorrow-account'];
 export const MAX_COMPARE = 4;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { rows, savedPolicies, initialCompareIds, MAX_COMPARE } from './compareData.js';
 import './ComparePage.css';
@@ -38,7 +38,13 @@ function Cell({ value }) {
 }
 
 export default function ComparePage() {
-  const [ids, setIds] = useState(initialCompareIds);
+  // 비교 목록은 주소(/compare?ids=a,b)에 담아요. 정책 상세의 "비교 담기"가 이 주소로 보내 줘요.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const idsParam = searchParams.get('ids');
+  const ids = idsParam === null
+    ? initialCompareIds
+    : [...new Set(idsParam.split(',').filter(id => savedPolicies.some(p => p.id === id)))].slice(0, MAX_COMPARE);
+  const setIds = update => setSearchParams({ ids: update(ids).join(',') }, { replace: true });
   const [picker, setPicker] = useState(false);
 
   const selected = ids.map(id => savedPolicies.find(p => p.id === id)).filter(Boolean);
@@ -86,7 +92,7 @@ export default function ComparePage() {
                           <button type="button" className="cp-remove" aria-label={`${p.title} 비교에서 빼기`}
                             onClick={() => setIds(list => list.filter(id => id !== p.id))}><Icon name="close" size={14} /></button>
                         </div>
-                        <Link to={`/benefits/${p.id}`} className="cp-name">{p.title}</Link>
+                        <Link to={`/benefits/${p.id}?compare=${ids.join(',')}`} className="cp-name">{p.title}</Link>
                         <small>{p.agency}</small>
                       </th>
                     );
