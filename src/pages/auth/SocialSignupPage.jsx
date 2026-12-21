@@ -11,8 +11,8 @@ import { providers, isNickname, ageFrom, MIN_AGE } from './authUtils.js';
 // 소셜 로그인(OAuth) 연동 전이라 provider와 이메일은 예시 값이에요.
 
 const marks = {
-  kakao: <Icon name="kakao" size={16} />,
-  naver: <NaverMark size={12} />,
+  kakao: <Icon name="kakao" size={20} />,
+  naver: <NaverMark size={14} />,
 };
 
 export default function SocialSignupPage() {
@@ -67,7 +67,7 @@ export default function SocialSignupPage() {
               autoComplete="nickname" placeholder="2~10자"
               status={nickError ? 'error' : ''}
               message={nickError || '화면에 표시되는 이름이에요. 2~10자'}
-              trailing={nickOk ? <Icon name="checkCircle" size={18} className="au-check-mark" /> : null} />
+              trailing={nickOk ? <Icon name="checkCircle" size={22} className="au-check-mark" /> : null} />
 
             <BirthField year={year} month={month} onYear={setYear} onMonth={setMonth}
               error={birthError} hint="생년월은 만 나이 계산에만 써요." />
