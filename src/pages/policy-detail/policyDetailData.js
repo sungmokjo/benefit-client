@@ -55,6 +55,139 @@ export const policies = {
     applyLabel: '한국장학재단에서 신청하기',
     source: { name: '정부24 공공서비스(혜택) 정보', updated: '2026.11.20', collected: '12.19', reviewed: '12.18' },
   },
+  // 다른 페이지(맞춤 혜택·전체 정책·혜택 비교)에서 링크되는 예시 정책
+  'work-scholarship-1': {
+    id: 'work-scholarship-1',
+    title: '2027년 1학기 근로장학금',
+    agency: '한국장학재단',
+    category: '장학금',
+    path: [['맞춤 혜택', '/benefits'], ['장학금', '/benefits'], ['정책 상세']],
+    status: 'eligible',
+    dday: 19,
+    tags: ['장학금', '온라인 신청'],
+    summary: [
+      { label: '지원 내용', value: '교내·교외 근로 시간당 장학금 지급' },
+      { label: '학생 신청', value: '2026.11.24 09:00 ~ 2027.1.7 18:00' },
+      { label: '신청처', value: '한국장학재단 누리집', note: '온라인 신청' },
+    ],
+    nextAction: {
+      title: '조건을 모두 충족해요. 마감 전에 신청하세요',
+      steps: [
+        { title: '1월 7일(목) 18시까지 신청', desc: '한국장학재단 누리집' },
+        { title: '학교에서 근로지 배정', desc: '학교별로 안내해요' },
+      ],
+    },
+    aiSummary: [
+      '학교 안팎 기관에서 일하고 근로 시간만큼 장학금을 받는 제도예요.',
+      '국가장학금과 함께 신청할 수 있고, 선발과 근로지 배정은 학교에서 해요.',
+    ],
+    criteria: [
+      { result: 'pass', title: '국내 대학 재학생', input: '입력: 4년제 대학 3학년 재학' },
+      { result: 'pass', title: '직전 학기 성적 기준 충족', input: '입력: 80점(B0) 이상' },
+    ],
+    criteriaSource: '원문: "국내 대학 재학생 중 직전학기 성적 기준 충족자" — 2027-1 근로장학금 공고',
+    steps: [
+      { title: '누리집 로그인', desc: '한국장학재단 회원가입·로그인' },
+      { title: '근로장학금 신청', desc: '1.7(목) 18:00까지' },
+      { title: '학교 선발·근로지 배정', desc: '학교 공지 확인' },
+    ],
+    documents: [
+      { name: '재학증명서', done: true },
+      { name: '가구원 정보제공 동의', done: false },
+    ],
+    schedule: [
+      { dday: 19, title: '학생 신청 마감', date: '2027.1.7(목) 18:00' },
+    ],
+    applyLabel: '한국장학재단에서 신청하기',
+    source: { name: '정부24 공공서비스(혜택) 정보', updated: '2026.11.20', collected: '12.19', reviewed: '12.18' },
+  },
+  'seoul-youth-rent': {
+    id: 'seoul-youth-rent',
+    title: '서울시 청년월세 지원',
+    agency: '서울특별시',
+    category: '주거',
+    path: [['맞춤 혜택', '/benefits'], ['주거', '/benefits'], ['정책 상세']],
+    status: 'eligible',
+    dday: 26,
+    tags: ['주거', '온라인 신청'],
+    summary: [
+      { label: '지원 내용', value: '월 최대 20만 원 · 최대 12개월' },
+      { label: '신청 기간', value: '2026.12.1 ~ 2027.1.14' },
+      { label: '신청처', value: '서울주거포털', note: '온라인 신청' },
+    ],
+    nextAction: {
+      title: '나이·지역·주거 조건을 모두 충족해요',
+      steps: [
+        { title: '1월 14일(목)까지 신청', desc: '서울주거포털' },
+        { title: '소득·재산 조사', desc: '서울시가 확인해요' },
+      ],
+    },
+    aiSummary: [
+      '서울에 사는 무주택 청년의 월세를 매달 최대 20만 원씩 최대 12개월 지원해요.',
+      '신청자가 많으면 소득이 낮은 순으로 선정해요.',
+    ],
+    criteria: [
+      { result: 'pass', title: '만 19~39세', input: '입력: 만 22세' },
+      { result: 'pass', title: '서울 거주', input: '입력: 서울 마포구' },
+      { result: 'pass', title: '무주택 월세 거주', input: '입력: 월세' },
+    ],
+    criteriaSource: '원문: "서울시 거주 만 19~39세 무주택 청년 1인 가구" — 2027 서울시 청년월세 지원 공고',
+    steps: [
+      { title: '서울주거포털 로그인', desc: '본인 인증' },
+      { title: '온라인 신청', desc: '1.14(목)까지' },
+      { title: '선정 결과 확인', desc: '문자로 안내' },
+    ],
+    documents: [
+      { name: '임대차계약서', done: true },
+      { name: '월세 이체 내역', done: false },
+    ],
+    schedule: [
+      { dday: 26, title: '신청 마감', date: '2027.1.14(목)' },
+    ],
+    applyLabel: '서울주거포털에서 신청하기',
+    source: { name: '서울시 청년 정책 정보', updated: '2026.11.28', collected: '12.19', reviewed: '12.18' },
+  },
+  'k-pass': {
+    id: 'k-pass',
+    title: 'K-패스 청년 대중교통비 환급',
+    agency: '국토교통부',
+    category: '교통',
+    path: [['맞춤 혜택', '/benefits'], ['교통', '/benefits'], ['정책 상세']],
+    status: 'eligible',
+    dday: null,
+    tags: ['교통', '상시 신청'],
+    summary: [
+      { label: '지원 내용', value: '대중교통비 30% 환급', note: '월 15회 이상 이용 시' },
+      { label: '신청 기간', value: '상시 신청' },
+      { label: '신청처', value: 'K-패스 누리집·카드사' },
+    ],
+    nextAction: {
+      title: '언제든 신청할 수 있어요',
+      steps: [
+        { title: 'K-패스 카드 발급', desc: '참여 카드사' },
+        { title: '누리집에서 회원가입', desc: '카드 등록' },
+      ],
+    },
+    aiSummary: [
+      '버스·지하철을 한 달에 15번 이상 타면 이용 금액의 일부를 돌려받아요.',
+      '청년(만 19~34세)은 30%를 환급받아요.',
+    ],
+    criteria: [
+      { result: 'pass', title: '만 19~34세', input: '입력: 만 22세' },
+      { result: 'pass', title: '대중교통 이용', input: '입력: 대중교통으로 통학' },
+    ],
+    criteriaSource: '원문: "만 19~34세 청년 환급률 30%" — K-패스 안내',
+    steps: [
+      { title: '카드 발급', desc: '참여 카드사' },
+      { title: '누리집 회원가입·카드 등록', desc: '상시' },
+    ],
+    documents: [],
+    schedule: [
+      { dday: null, title: '상시 신청', date: '마감 없음' },
+    ],
+    applyLabel: 'K-패스 누리집에서 신청하기',
+    source: { name: '정부24 공공서비스(혜택) 정보', updated: '2026.10.02', collected: '12.19', reviewed: '12.18' },
+  },
 };
 
 export const defaultPolicyId = 'national-scholarship-1';

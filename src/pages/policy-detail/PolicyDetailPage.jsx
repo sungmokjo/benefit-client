@@ -36,13 +36,20 @@ const tabs = [
   ['source', '원문·출처', 'pd-source'],
 ];
 
+// 마감일이 없는 상시 정책은 dday가 null이에요.
+const ddayText = dday => (dday == null ? '상시' : `D-${dday}`);
+
 function StatusLabel({ status }) {
   return <span className={`sl-label sl-label-${statusClass[status]}`}>{statusLabel[status]}</span>;
 }
 
+// 정책 id가 바뀌면(예: /benefits/a → /benefits/b) 화면 상태를 새로 시작해요.
 export default function PolicyDetailPage() {
-  const { id } = useParams();
-  const policy = policies[id ?? defaultPolicyId];
+  const { id = defaultPolicyId } = useParams();
+  return <PolicyDetail key={id} policy={policies[id]} />;
+}
+
+function PolicyDetail({ policy }) {
 
   const [saved, setSaved] = useState(false);
   const [inCompare, setInCompare] = useState(false);
@@ -84,7 +91,7 @@ export default function PolicyDetailPage() {
         <Breadcrumb items={policy.path} />
         <div className="pd-chips">
           <StatusLabel status={policy.status} />
-          <span className="sl-label sl-label-info">마감 D-{policy.dday}</span>
+          <span className="sl-label sl-label-info">{policy.dday == null ? '상시 신청' : `마감 D-${policy.dday}`}</span>
           <span className="pd-tags">{policy.tags.join(' · ')}</span>
         </div>
 
@@ -178,7 +185,7 @@ export default function PolicyDetailPage() {
               <h3>신청 일정</h3>
               <ul className="pd-schedule">
                 {policy.schedule.map(item => (
-                  <li key={item.title}><div><b>{item.title}</b><small>{item.date}</small></div><span>D-{item.dday}</span></li>
+                  <li key={item.title}><div><b>{item.title}</b><small>{item.date}</small></div><span>{ddayText(item.dday)}</span></li>
                 ))}
               </ul>
               <p className="pd-remind">관심 정책으로 저장하면 시작일, 7일 전, 1일 전에 알려드려요</p>
@@ -189,7 +196,7 @@ export default function PolicyDetailPage() {
 
             <section id="pd-docs" className="pd-box">
               <div className="pd-docs-head"><h3>서류 준비</h3><span>{doneCount} / {docs.length}</span></div>
-              <div className="pd-progress"><i style={{ width: `${(doneCount / docs.length) * 100}%` }} /></div>
+              <div className="pd-progress"><i style={{ width: `${docs.length ? (doneCount / docs.length) * 100 : 0}%` }} /></div>
               {docs.map((doc, i) => (
                 <label key={doc.name} className="pd-check">
                   <input type="checkbox" checked={doc.done}
@@ -197,7 +204,7 @@ export default function PolicyDetailPage() {
                   {doc.name}
                 </label>
               ))}
-              <button type="button" className="sl-btn pd-apply" onClick={() => notify('서류 체크리스트 화면은 준비 중이에요')}>서류 체크리스트 열기</button>
+              <Link className="sl-btn pd-apply" to="/mypage?tab=documents">서류 체크리스트 열기</Link>
             </section>
 
             <p className="pd-note">※ 최종 지원 여부는 담당 기관 심사로 결정됩니다.</p>
