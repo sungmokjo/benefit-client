@@ -5,14 +5,14 @@ import { useSyncExternalStore } from 'react';
 // 받은 사용자 정보를 저장하도록 바꾸면 됩니다. 화면 쪽 코드는 그대로 둬도 돼요.
 
 const KEY = 'hb-session';
-const SIGNUP_KEY = 'hb-signup-draft';
+const MEMBERS_KEY = 'hb-members';
 const listeners = new Set();
 
 let cachedRaw;
 let cachedUser = null;
 
 function read() {
-  let raw = null;
+  let raw;
   try {
     raw = window.localStorage.getItem(KEY);
   } catch {
@@ -48,7 +48,7 @@ export function getUser() {
   return read();
 }
 
-// user: { email, name, provider? }
+// user: { email, name, provider }
 export function login(user) {
   window.localStorage.setItem(KEY, JSON.stringify(user));
   emit();
@@ -64,24 +64,20 @@ export function useUser() {
   return useSyncExternalStore(subscribe, read, () => null);
 }
 
-// 가입 중인 정보(이메일·생년월 등)는 단계를 넘어가는 동안만 sessionStorage에 둡니다.
-export function saveSignupDraft(draft) {
-  window.sessionStorage.setItem(SIGNUP_KEY, JSON.stringify(draft));
-}
-
-export function readSignupDraft() {
+// 가입을 마친 소셜 계정을 기억해 두고, 다음에는 추가 정보 없이 바로 로그인시킵니다.
+// 가입 여부는 원래 서버가 알려 줘야 해요. 소셜 로그인 API가 생기면 이 두 함수는 지우세요(임시).
+function readMembers() {
   try {
-    return JSON.parse(window.sessionStorage.getItem(SIGNUP_KEY)) || null;
+    return JSON.parse(window.localStorage.getItem(MEMBERS_KEY)) || {};
   } catch {
-    return null;
+    return {};
   }
 }
 
-export function clearSignupDraft() {
-  window.sessionStorage.removeItem(SIGNUP_KEY);
+export function findMember(provider) {
+  return readMembers()[provider] || null;
 }
 
-// 이메일 앞부분을 화면에 보일 이름으로 씁니다. (서버가 이름을 주면 그걸 쓰세요)
-export function nameFromEmail(email = '') {
-  return email.split('@')[0] || '회원';
+export function saveMember(user) {
+  window.localStorage.setItem(MEMBERS_KEY, JSON.stringify({ ...readMembers(), [user.provider]: user }));
 }

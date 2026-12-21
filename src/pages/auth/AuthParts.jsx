@@ -1,9 +1,9 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import Icon, { NaverMark } from '../../components/common/Icon.jsx';
-import { signupSteps, yearOptions, monthOptions } from './authUtils.js';
+import { yearOptions, monthOptions } from './authUtils.js';
 import './Auth.css';
 
-// 로그인·회원가입 화면에서 같이 쓰는 조각들 (입력칸, 생년월 선택, 단계 표시, 소셜 버튼)
+// 로그인·소셜 가입 화면에서 같이 쓰는 조각들 (입력칸, 생년월 선택, 소셜 버튼)
 
 // status: '' | 'error' | 'ok' | 'focus'
 // message: 입력칸 아래 안내/오류 문구
@@ -32,20 +32,6 @@ export function TextField({
         </p>
       )}
     </div>
-  );
-}
-
-// 비밀번호 입력칸 + 보기/숨기기 버튼
-export function PasswordField(props) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <TextField {...props} icon="lock" type={visible ? 'text' : 'password'}
-      trailing={(
-        <button type="button" className="au-eye" onClick={() => setVisible(v => !v)}
-          aria-label={visible ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={visible}>
-          <Icon name={visible ? 'eye' : 'eyeOff'} size={18} />
-        </button>
-      )} />
   );
 }
 
@@ -79,25 +65,9 @@ export function BirthField({ year, month, onYear, onMonth, error, hint }) {
   );
 }
 
-// 가입 4단계 표시줄. current: 0부터 셈
-export function SignupSteps({ current }) {
-  return (
-    <ol className="fl-steps au-steps" aria-label="가입 단계">
-      {signupSteps.map((label, i) => (
-        <li key={label}
-          className={i < current ? 'is-done' : i === current ? 'is-current' : ''}
-          aria-current={i === current ? 'step' : undefined}>
-          {i + 1}. {label}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 const socialButtons = [
   { key: 'kakao', label: '카카오로 시작하기', mark: <Icon name="kakao" size={18} /> },
   { key: 'naver', label: '네이버로 시작하기', mark: <NaverMark size={13} /> },
-  { key: 'apple', label: 'Apple로 시작하기', mark: <Icon name="apple" size={18} /> },
 ];
 
 export function SocialButtons({ onSelect }) {

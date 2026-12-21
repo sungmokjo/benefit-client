@@ -1,4 +1,4 @@
-/* 로그인·회원가입·비밀번호 찾기 (Figma U02~U07 v6). 공통 변수(--sl-*)는 SiteLayout.css */
+/* 로그인·소셜 가입 (Figma U02, U05 v7-5). 공통 변수(--sl-*)는 SiteLayout.css */
 .au {
   --au-blue: #2f6fe8;
   --au-blue-dark: #2460d4;
@@ -14,31 +14,27 @@
 }
 .au-card { width: min(520px, 100%); padding: 40px 36px 32px; border: 1px solid var(--au-line); border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .04); }
 .au-card-wide { width: min(600px, 100%); }
+.au-card-login { padding: 48px 48px 40px; }
+.au-card-login .au-social { gap: 12px; }
+.au .au-card-login .au-social-btn { height: 60px; }
 .au-card h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
 .au-center { text-align: center; }
 .au-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .au-sub { margin: 6px 0 28px; color: var(--sl-sub); font-size: 15px; }
 
 /* 버튼 */
-.au-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 52px; padding: 0 20px; border: 1px solid #c9cdd2; border-radius: 6px; background: #fff; color: var(--sl-text) !important; font-size: 16px; font-weight: 700; }
-.au-btn:hover { background: #f6f8fb; }
-.au-btn-primary { border-color: var(--au-blue); background: var(--au-blue); color: #fff !important; }
-.au-btn-primary:hover { background: var(--au-blue-dark); }
-.au-btn:disabled, .au-btn[aria-disabled='true'] { border-color: #e5e7eb; background: #e9ebee; color: #9aa0a6 !important; cursor: not-allowed; }
-.au-link { color: var(--au-blue) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.au-text-btn { padding: 0; border: 0; background: none; font-size: inherit; }
-.au-foot { margin: 20px 0 0; text-align: center; font-size: 14px; color: var(--sl-sub); }
-.au-foot a, .au-foot .au-text-btn { margin-left: 4px; }
+.au .au-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 52px; padding: 0 20px; border: 1px solid #c9cdd2; border-radius: 6px; background: #fff; color: var(--sl-text) !important; font-size: 16px; font-weight: 700; }
+.au .au-btn:hover { background: #f6f8fb; }
+.au .au-btn-primary { border-color: var(--au-blue); background: var(--au-blue); color: #fff !important; }
+.au .au-btn-primary:hover { background: var(--au-blue-dark); }
+.au .au-btn:disabled, .au .au-btn[aria-disabled='true'] { border-color: #e5e7eb; background: #e9ebee; color: #9aa0a6 !important; cursor: not-allowed; }
 
 /* 소셜 */
 .au-social { display: grid; gap: 10px; }
-.au-social-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border: 0; border-radius: 6px; font-size: 16px; font-weight: 700; }
+.au .au-social-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border: 0; border-radius: 6px; font-size: 16px; font-weight: 700; }
 .au-kakao { background: #fee500; color: #191919 !important; }
 .au-naver { background: #03c75a; color: #fff !important; }
-.au-apple { background: #000; color: #fff !important; }
 .au-social-btn:hover, .au-circle:hover { filter: brightness(.96); }
-.au-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; font-size: 13px; color: var(--sl-sub); }
-.au-divider::before, .au-divider::after { content: ''; flex: 1; height: 1px; background: var(--au-line); }
 .au-social-circles { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
 .au-circle { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; }
 
@@ -53,8 +49,6 @@
 .au-input input { flex: 1; min-width: 0; height: 100%; padding: 0 14px 0 10px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 15px; color: var(--sl-text); }
 .au-input input:focus { outline: none; }
 .au-input input::placeholder { color: #9aa0a6; }
-.au-eye { display: grid; place-items: center; width: 44px; height: 100%; border: 0; background: none; color: #6b7280; }
-.au-eye:hover { color: var(--sl-text); }
 .au-check-mark { margin-right: 14px; color: var(--au-ok); }
 .au-field.is-error .au-input, .au-field.is-error .au-select select { border-color: var(--au-danger); background: #fff6f6; }
 .au-field.is-error .au-input:focus-within { box-shadow: 0 0 0 3px rgba(217, 58, 58, .15); }
@@ -64,49 +58,16 @@
 .au-field.is-ok .au-msg { color: var(--au-ok); }
 .au-msg-hint, .au-field:not(.is-error):not(.is-ok) .au-msg { color: var(--sl-sub); }
 
-.au-rules { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; color: #9aa0a6; }
-.au-rules li { display: inline-flex; align-items: center; gap: 3px; }
-.au-rules li.is-ok { color: var(--au-ok); font-weight: 600; }
-
 .au-birth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .au-select { position: relative; }
 .au-select select { width: 100%; height: 52px; padding: 0 40px 0 14px; border: 1px solid var(--au-input-line); border-radius: 6px; background: #fff; font: inherit; font-size: 15px; color: var(--sl-text); appearance: none; cursor: pointer; }
 .au-select select:focus { outline: none; border-color: var(--au-blue); box-shadow: 0 0 0 3px rgba(47, 111, 232, .15); }
 .au-select svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #6b7280; pointer-events: none; }
 
-.au-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
-.au-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.au-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--au-blue); cursor: pointer; }
-.au-row a:hover { color: var(--au-blue); text-decoration: underline; }
-.au-error-box { display: flex; gap: 6px; margin: 0; padding: 12px 14px; border-radius: 6px; background: #fff6f6; color: var(--au-danger); font-size: 14px; }
-.au-error-box svg { flex-shrink: 0; margin-top: 2px; }
-.au-ok-box { display: flex; gap: 6px; margin: 0 0 20px; padding: 12px 14px; border-radius: 6px; background: #eef8f2; color: var(--au-ok); font-size: 14px; }
-
 /* 주민등록번호 안내 */
 .au-privacy { width: min(520px, 100%); margin-top: 28px; color: var(--au-blue); }
 .au-privacy b { display: block; margin-top: 6px; color: var(--sl-text); font-size: 16px; }
 .au-privacy p { margin: 4px 0 0; color: var(--sl-sub); font-size: 14px; }
-
-/* 단계 표시줄 (FlowLayout.css의 fl-steps를 시안 모양으로) */
-.au-steps { grid-template-columns: repeat(4, 1fr); margin-bottom: 28px; }
-.au-steps li { border-top-width: 3px; font-size: 13px; }
-.au-steps li.is-done { border-top-color: var(--au-blue); color: var(--sl-text); }
-.au-steps li.is-current { border-top-color: var(--au-blue); color: var(--au-blue); }
-
-/* 이메일 인증 (U04) */
-.au-badge-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; background: #f1f3f5; color: #45494e; }
-.au-badge-icon.is-blue { background: #e8eef9; color: var(--au-blue); }
-.au-badge-icon.is-red { background: #fdeceb; color: var(--au-danger); }
-.au-verify-desc { margin: 10px 0 28px; color: var(--sl-sub); font-size: 15px; }
-.au-verify-desc b { color: var(--sl-text); }
-.au-code { display: flex; justify-content: center; gap: 10px; }
-.au-code input { width: 52px; height: 60px; border: 1px solid var(--au-input-line); border-radius: 8px; background: #fff; text-align: center; font: inherit; font-size: 22px; font-weight: 700; color: var(--sl-text); }
-.au-code input:focus { outline: none; border: 2px solid var(--au-blue); }
-.au-code.is-error input { border-color: var(--au-danger); background: #fff6f6; }
-.au-timer { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 14px 0 24px; font-size: 14px; color: var(--au-danger); font-variant-numeric: tabular-nums; }
-.au-timer.is-expired { font-weight: 700; }
-.au-small { margin: 6px 0 0; font-size: 13px; color: var(--sl-sub); text-align: center; }
-.au-left { display: flex; align-items: center; gap: 4px; margin-top: 16px; text-align: left; }
 
 /* 소셜 가입 (U05) */
 .au-provider { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding: 14px 16px; border-radius: 8px; background: #f4f5f7; }
@@ -114,22 +75,7 @@
 .au-provider b { display: block; font-size: 15px; }
 .au-provider small { display: block; color: var(--sl-sub); font-size: 13px; }
 
-/* 비밀번호 찾기·재설정 (U06, U07) */
-.au-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; gap: 24px; align-items: start; width: 100%; }
-.au-pair .au-card { width: 100%; padding: 36px 32px 28px; }
-.au-pair h1 { font-size: 26px; }
-.au-result { text-align: center; }
-.au-result h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
-.au-result p { margin: 10px 0 24px; color: var(--sl-sub); font-size: 15px; }
-.au-result p b { color: var(--sl-text); }
-
-@media (max-width: 900px) {
-  .au-pair { grid-template-columns: minmax(0, 520px); }
-}
 @media (max-width: 560px) {
-  .au-card, .au-pair .au-card { padding: 28px 20px 24px; }
+  .au-card { padding: 28px 20px 24px; }
   .au-card h1 { font-size: 24px; }
-  .au-code { gap: 6px; }
-  .au-code input { width: 44px; height: 54px; font-size: 20px; }
-  .au-steps li { font-size: 12px; }
 }
