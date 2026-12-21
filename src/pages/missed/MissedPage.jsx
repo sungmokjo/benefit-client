@@ -93,7 +93,7 @@ export default function MissedPage() {
                       <span className={`sl-label sl-label-${tone}`}>{badge}</span>
                       <span>{item.agency}</span>
                     </div>
-                    <b>{item.title}</b>
+                    <Link to={`/benefits/${item.nextId ?? item.id}`} className="ms-title">{item.title}</Link>
                     <p>{item.desc}</p>
                   </div>
                   <dl className="ms-date"><dt>{item.dateLabel}</dt><dd>{item.date}</dd></dl>
