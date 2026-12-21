@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import './IncomeAnalysisPage.css';
 import {
   MEDIAN_INCOME,
@@ -18,22 +18,6 @@ const BAR_TICKS = [30, 50, 60, 100];
 
 const won = (n) => Math.round(n).toLocaleString('ko-KR');
 const pct = (n) => (Math.round(n * 10) / 10).toFixed(1);
-
-function Icon({ name, size = 18 }) {
-  const paths = {
-    share: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.6m-7.6 7 7.6 4.6" /></>,
-    print: <><path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7Z" /></>,
-    search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
-    menu: <path d="M4 7h16M4 12h16M4 17h16" />,
-    home: <><path d="m3 10 9-7 9 7v10H3Z" /><path d="M9 20v-7h6v7" /></>,
-    bell: <><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
-  };
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name]}
-    </svg>
-  );
-}
 
 function ratioOf(income, year, size) {
   return (income / MEDIAN_INCOME[year][size - 1]) * 100;
@@ -59,119 +43,6 @@ function judge(policy, ratio, scholarshipLevel) {
 
 const STATUS_LABEL = { ok: '충족', check: '추가 정보 확인 필요', no: '미충족' };
 
-function Header() {
-  const menus = [
-    { label: '맞춤 혜택', to: '/benefits' },
-    { label: '전체 정책' },
-    { label: '소득 분석', to: '/income-analysis', active: true },
-    { label: '신청 일정' },
-    { label: '혜택 비교' },
-    { label: '놓친 혜택' },
-  ];
-  return (
-    <header className="ia-header">
-      <div className="ia-utility">
-        <div className="ia-wide ia-utility-inner">
-          <p>공공데이터로 모은 복지·장학금 정보를 내 상황에 맞춰 안내해요</p>
-          <div className="ia-account">
-            <strong>이지원님</strong>
-            <button type="button">로그아웃</button>
-            <Link to="/mypage">마이페이지</Link>
-            <button type="button">고객센터</button>
-          </div>
-        </div>
-      </div>
-      <div className="ia-wide ia-gnb">
-        <Link to="/" className="ia-brand">
-          <strong>혜택바로</strong>
-          <small>맞춤형 복지·장학금 통합 안내</small>
-        </Link>
-        <nav className="ia-menu" aria-label="주 메뉴">
-          {menus.map((m) =>
-            m.to ? (
-              <Link key={m.label} to={m.to} className={m.active ? 'active' : ''} aria-current={m.active ? 'page' : undefined}>{m.label}</Link>
-            ) : (
-              <a key={m.label} href="#" onClick={(e) => e.preventDefault()}>{m.label}</a>
-            ),
-          )}
-        </nav>
-        <div className="ia-quick">
-          <button type="button"><Icon name="bell" size={20} /><span>알림 3</span></button>
-          <button type="button"><Icon name="search" size={20} /><span>검색</span></button>
-          <button type="button"><Icon name="menu" size={20} /><span>전체메뉴</span></button>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-const SATISFACTION = ['매우 만족', '만족', '보통', '불만족', '매우 불만족'];
-
-function Feedback() {
-  const [score, setScore] = useState('만족');
-  const [comment, setComment] = useState('');
-  const [sent, setSent] = useState(false);
-  const submit = (e) => {
-    e.preventDefault();
-    // TODO: 의견 저장 API가 생기면 연결
-    setSent(true);
-    setComment('');
-  };
-  return (
-    <section className="ia-card ia-section ia-feedback">
-      <form onSubmit={submit}>
-        <div className="ia-feedback-head">
-          <div>
-            <h2>이 페이지에서 제공하는 정보에 만족하셨나요?</h2>
-            <p className="ia-section-desc">보내 주신 의견은 서비스 개선에만 써요.</p>
-          </div>
-          <fieldset className="ia-radios">
-            <legend className="ia-sr-only">만족도</legend>
-            {SATISFACTION.map((v) => (
-              <label key={v}>
-                <input type="radio" name="satisfaction" value={v} checked={score === v} onChange={() => setScore(v)} />
-                <span>{v}</span>
-              </label>
-            ))}
-          </fieldset>
-        </div>
-        <div className="ia-feedback-row">
-          <input value={comment} onChange={(e) => { setComment(e.target.value); setSent(false); }} placeholder="의견을 남겨 주세요 (선택)" aria-label="의견" maxLength={500} />
-          <button type="submit" className="ia-btn-navy">평가하기</button>
-        </div>
-        <p className="ia-feedback-meta">
-          {sent ? '의견이 접수됐어요. 고마워요!' : '정보 제공: 혜택바로 운영팀 · 최종 수정일 2026.12.19'}
-        </p>
-      </form>
-    </section>
-  );
-}
-
-function Footer() {
-  const links = ['개인정보 처리방침', '이용약관', '접근성 정책', '데이터 출처 안내', '공지사항', '고객센터'];
-  return (
-    <footer className="ia-footer">
-      <div className="ia-wide">
-        <nav className="ia-footer-links" aria-label="정책 링크">
-          {links.map((l, i) => (
-            <a key={l} href="#" onClick={(e) => e.preventDefault()} className={i === 0 ? 'strong' : ''}>{l}</a>
-          ))}
-        </nav>
-        <div className="ia-footer-brand">
-          <strong>혜택바로</strong>
-          <small>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</small>
-        </div>
-        <div className="ia-footer-info">
-          <p>고객센터 1:1 문의 (평일 09:00~18:00) · 답변은 알림함과 이메일로 드려요</p>
-          <p>정책 정보 출처: 공공데이터포털 오픈API(행정안전부, 한국사회보장정보원, 한국고용정보원, 한국장학재단) · 기준중위소득: 보건복지부 고시</p>
-          <p>신청 가능성은 입력한 정보로 계산한 참고 결과이며, 최종 지원 여부는 담당 기관 심사로 결정됩니다.</p>
-          <p className="ia-copy">© 2026 혜택바로</p>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 function IncomeAnalysisPage() {
   // 입력 중인 값 (왼쪽 '내 정보' 카드)
   const [size, setSize] = useState(4);
@@ -181,16 +52,21 @@ function IncomeAnalysisPage() {
   const [year, setYear] = useState(2027);
   const [scholarshipLevel, setScholarshipLevel] = useState(0);
 
+  const range = INCOME_RANGES[rangeIndex];
+  const openRange = range.max == null;
+  // 직접 입력이 비어 있으면 0원으로 계산하지 않고 계산 버튼을 막습니다.
+  const incomeMissing = mode === 'direct' && incomeText === '';
   const draftIncome =
     mode === 'direct'
-      ? Number(incomeText.replace(/[^\d]/g, '')) || 0
-      : (INCOME_RANGES[rangeIndex].min + INCOME_RANGES[rangeIndex].max) / 2;
+      ? Number(incomeText.replace(/[^\d]/g, ''))
+      : openRange ? range.min : (range.min + range.max) / 2;
 
   // '다시 계산'을 눌렀을 때 반영되는 값
   const [applied, setApplied] = useState({ size: 4, income: 3200000, year: 2027 });
 
   const recalc = (e) => {
     e.preventDefault();
+    if (incomeMissing) return;
     setApplied({ size, income: draftIncome, year });
   };
 
@@ -200,15 +76,13 @@ function IncomeAnalysisPage() {
   const otherRatio = ratioOf(applied.income, otherYear, applied.size);
   const barWidth = Math.min(ratio, BAR_MAX) / BAR_MAX * 100;
 
-  const share = async () => {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: '소득 분석', url });
-      else await navigator.clipboard.writeText(url);
-    } catch {
-      // 사용자가 공유를 취소한 경우 등은 무시
-    }
-  };
+  // 공유 버튼 결과 안내 (잠깐 보였다가 사라짐)
+  const [toast, setToast] = useState('');
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(''), 2500);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   const onIncomeChange = (e) => {
     const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 10);
@@ -216,24 +90,15 @@ function IncomeAnalysisPage() {
   };
 
   return (
-    <div className="income-page">
-      <Header />
-
-      <main className="ia-wide ia-main">
-        <nav className="ia-breadcrumb" aria-label="현재 위치">
-          <Link to="/" aria-label="홈"><Icon name="home" size={14} /></Link>
-          <span>›</span>
-          <span>소득 분석</span>
-        </nav>
+    <SiteLayout>
+      <div className="sl-wrap income-page">
+        <Breadcrumb items={[['소득 분석']]} />
         <div className="ia-title-row">
           <div>
             <h1 className="ia-title">소득 분석</h1>
             <p className="ia-subtitle">기준중위소득 대비 내 소득 위치와 정책별 소득 기준을 비교해요</p>
           </div>
-          <div className="ia-tools">
-            <button type="button" onClick={share}><Icon name="share" size={16} />공유</button>
-            <button type="button" onClick={() => window.print()}><Icon name="print" size={16} />인쇄</button>
-          </div>
+          <PageTools onShare={setToast} />
         </div>
 
         <div className="ia-top">
@@ -266,7 +131,7 @@ function IncomeAnalysisPage() {
               </div>
               {mode === 'direct' ? (
                 <label className="ia-input">
-                  <input inputMode="numeric" value={incomeText} onChange={onIncomeChange} aria-label="가구 월소득" />
+                  <input inputMode="numeric" value={incomeText} onChange={onIncomeChange} aria-label="가구 월소득" aria-invalid={incomeMissing} aria-describedby="ia-income-msg" />
                   <span>원</span>
                 </label>
               ) : (
@@ -278,12 +143,21 @@ function IncomeAnalysisPage() {
                   </select>
                 </label>
               )}
-              <p className="ia-hint">
-                <span aria-hidden="true">※</span>
-                {mode === 'direct'
-                  ? '가구원 전체의 월평균 소득을 합쳐서 입력해요.'
-                  : '선택한 구간의 가운데 값으로 계산해요.'}
-              </p>
+              {incomeMissing ? (
+                <p className="ia-hint ia-hint-error" id="ia-income-msg" role="alert">
+                  <span aria-hidden="true">※</span>
+                  월소득을 입력해 주세요. 소득이 없으면 0을 입력해요.
+                </p>
+              ) : (
+                <p className="ia-hint" id="ia-income-msg">
+                  <span aria-hidden="true">※</span>
+                  {mode === 'direct'
+                    ? '가구원 전체의 월평균 소득을 합쳐서 입력해요.'
+                    : openRange
+                      ? `상한이 없는 구간이라 ${won(range.min)}원으로 계산해요. 정확히 보려면 직접 입력을 이용하세요.`
+                      : '선택한 구간의 가운데 값으로 계산해요.'}
+                </p>
+              )}
             </fieldset>
 
             <fieldset>
@@ -295,7 +169,7 @@ function IncomeAnalysisPage() {
               </div>
             </fieldset>
 
-            <button type="submit" className="ia-btn-primary">
+            <button type="submit" className="ia-btn-primary" disabled={incomeMissing}>
               다시 계산
             </button>
           </form>
@@ -411,11 +285,10 @@ function IncomeAnalysisPage() {
             </table>
           </div>
         </section>
-        <Feedback />
-      </main>
-
-      <Footer />
-    </div>
+        <SatisfactionSurvey />
+      </div>
+      {toast && <div className="sl-toast" role="status">{toast}</div>}
+    </SiteLayout>
   );
 }
 
