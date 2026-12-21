@@ -204,18 +204,17 @@ export const situation = [
 
 // M06 알림 설정 (NTF-02, NTF-03)
 export const notifyChannels = [
-  { id: "email", title: "이메일", desc: user.email, on: true },
   { id: "push", title: "앱 푸시", desc: "혜택바로 앱 설치 기기 1대", on: true },
   { id: "kakao", title: "카카오 알림톡", desc: "준비 중이에요", on: false, disabled: true },
 ];
 
-// 화면 알림 분류 5개 → 서버 NotificationType (제안, 백엔드와 확정 필요)
+// 화면 알림 분류 5개 — id는 API-052/053 categories 키와 같음 (알림함 항목의 category는 서버가 계산해서 줌)
 export const notifyTypes = [
-  { id: "schedule", title: "신청 일정", desc: "관심 정책의 시작일, 마감 7일 전, 1일 전", on: true }, // APPLY_START, DEADLINE, RESULT_ANNOUNCEMENT, REAPPLY
-  { id: "extra", title: "정책별 추가 마감", desc: "서류 제출·가구원 동의처럼 마감이 여러 개인 경우 각각", on: true }, // EXTRA_DEADLINE, DOCUMENT_REMINDER
-  { id: "new", title: "새 맞춤 정책", desc: "새로 신청 가능성이 높아진 정책을 하루 한 번 묶어서", on: true }, // NEW_MATCH
-  { id: "change", title: "정책 내용 변경", desc: "관심 정책의 기간·조건이 바뀌었을 때", on: true }, // POLICY_CHANGED
-  { id: "answer", title: "문의 답변", desc: "1:1 문의에 답변이 등록됐을 때", on: true }, // INQUIRY_ANSWERED
+  { id: "applicationSchedule", title: "신청 일정", desc: "관심 정책의 시작일, 마감 7일 전, 1일 전", on: true }, // APPLICATION_SCHEDULE
+  { id: "extraDeadline", title: "정책별 추가 마감", desc: "서류 제출·가구원 동의처럼 마감이 여러 개인 경우 각각", on: true }, // EXTRA_DEADLINE
+  { id: "newMatch", title: "새 맞춤 정책", desc: "새로 신청 가능성이 높아진 정책을 하루 한 번 묶어서", on: true }, // NEW_MATCH
+  { id: "policyChanged", title: "정책 내용 변경", desc: "관심 정책의 기간·조건이 바뀌었을 때", on: true }, // POLICY_CHANGED
+  { id: "inquiryAnswered", title: "문의 답변", desc: "1:1 문의에 답변이 등록됐을 때", on: true }, // INQUIRY_ANSWERED
 ];
 
 // M07 개인정보 관리 (ONB-02, PRF-02)

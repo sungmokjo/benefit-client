@@ -23,14 +23,15 @@ function ToggleRow({ item, onChange }) {
   );
 }
 
-// TODO(API) 필드: benefit-server docs/api-fields-idawon.md 4장 (명세서보다 이 문서가 정확)
+// TODO(API) 필드: benefit-server docs/api-fields-idawon.md 4장 + 최종 API 정리 (명세서보다 이게 정확)
 // TODO(API) 조회: API-052 GET /api/v1/me/notification-settings
 //   { channels: { push }, quietHours: { enabled, start, end }, deadlineAlerts: { enabled, offsets: [7,3,1] },
-//     documentReminder, newPolicyDigest: INSTANT|DAILY|WEEKLY|OFF, notificationConsent }
-// TODO(API) 저장 버튼: API-053 PUT /api/v1/me/notification-settings (통째로 저장, 시작=끝 시각이면 400)
-//   서버는 앱 푸시만 지원(이메일 채널 없음) → 화면의 이메일 채널은 피그마 확인 필요
-//   알림 종류 enum(NotificationType): APPLY_START, DEADLINE, EXTRA_DEADLINE, DOCUMENT_REMINDER, NEW_MATCH,
-//     POLICY_CHANGED, RESULT_ANNOUNCEMENT, REAPPLY, INQUIRY_ANSWERED  (화면 5개 분류와의 매핑은 mockData.notifyTypes 참고)
+//     documentReminder, newPolicyDigest: INSTANT|DAILY|WEEKLY|OFF, notificationConsent,
+//     categories: { applicationSchedule, extraDeadline, newMatch, policyChanged, inquiryAnswered } }
+//   → categories[key]를 "알림 종류" 토글(notifyTypes의 id와 같은 키)에 그대로 연결
+// TODO(API) 저장 버튼: API-053 PUT /api/v1/me/notification-settings
+//   통째로 저장, categories는 5개 모두 보내야 함. 끈 분류는 알림함에도 안 쌓임. 시작=끝 시각이면 400
+//   받는 방법은 앱 푸시만(channels.push). 이메일 채널 없음, 카카오 알림톡은 MVP 이후라 비활성 유지
 function NotificationSection() {
   const [channels, setChannels] = useState(notifyChannels);
   const [types, setTypes] = useState(notifyTypes);
