@@ -1,5 +1,14 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "daisyui" {
+  /* 라이트 테마만 사용: PC가 다크 모드여도 화면이 검게 바뀌지 않게 */
+  themes: light --default;
+  /* .alert는 신청 일정(sch-dot alert 등) 클래스와 겹쳐서 제외 */
+  exclude: alert;
+}
+
+/* Tailwind 기본 스타일 초기화(preflight)로 제목이 얇아지지 않게 */
+@layer base {
+  h1, h2, h3, h4 { font-weight: 700; }
+}
 
 /* 팀원분들은 이 아래에 원하는 스타일을 자유롭게 추가하시면 됩니다. */
