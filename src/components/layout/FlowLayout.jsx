@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SiteFooter } from './SiteLayout.jsx';
+import { LogoMark, SiteFooter } from './SiteLayout.jsx';
 import './SiteLayout.css';
 import './FlowLayout.css';
 
@@ -9,7 +9,7 @@ import './FlowLayout.css';
 // 푸터는 SiteLayout의 SiteFooter를 같이 씁니다.
 
 const icons = {
-  home: <><path d="m3 10 9-7 9 7v10H3Z" /><path d="M9 20v-7h6v7" /></>,
+  home: <><path d="M4 10.5 12 3.5l8 7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z" /><path d="M9.5 20.5v-6h5v6" /></>,
   save: <><path d="M5 3h11l3 3v15H5Z" /><path d="M8 3v5h7V3M8 21v-7h8v7" /></>,
   close: <path d="M6 6l12 12M18 6 6 18" />,
 };
@@ -32,7 +32,8 @@ export default function FlowLayout({ actions = <HomeLink />, children }) {
       <header className="fl-header">
         <div className="sl-wrap fl-head">
           <Link to="/" className="sl-logo">
-            <b>혜택바로</b><small>맞춤형 복지·장학금 통합 안내</small>
+            <LogoMark />
+            <b>혜택바로</b>
           </Link>
           <div className="fl-actions">{actions}</div>
         </div>

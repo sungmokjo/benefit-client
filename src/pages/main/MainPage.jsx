@@ -137,7 +137,7 @@ export default function MainPage() {
               {quickServices.map(s => (
                 <li key={s.label}>
                   <Link to={s.to}>
-                    <span className="hm-quick-icon"><Icon name={s.icon} size={20} /></span>
+                    <span className="hm-quick-icon"><Icon name={s.icon} size={24} /></span>
                     {s.label}
                   </Link>
                 </li>
@@ -157,17 +157,17 @@ export default function MainPage() {
               <ul className="hm-list">
                 {closingThisWeek.map(item => <PolicyRow key={item.title} item={item} />)}
               </ul>
+              {!user && (
+                <p className="hm-login-tip">
+                  <Icon name="list" size={16} />
+                  <span><Link to="/login">로그인</Link>하고 내 상황을 입력하면, 정책마다 조건을 맞춰 보고 신청 가능성을 알려드려요.</span>
+                </p>
+              )}
             </section>
 
             <PeerPolicies />
           </div>
 
-          {!user && (
-            <p className="hm-login-tip">
-              <Icon name="list" size={14} />
-              <span><Link to="/login">로그인</Link>하고 내 상황을 입력하면, 정책마다 조건을 맞춰 보고 신청 가능성을 알려드려요.</span>
-            </p>
-          )}
 
           <section className="hm-section" aria-labelledby="hm-cat-title">
             <h2 id="hm-cat-title">분야별 바로가기</h2>
@@ -175,7 +175,7 @@ export default function MainPage() {
               {categories.map(c => (
                 <li key={c.label}>
                   <Link to={`/policies?category=${encodeURIComponent(c.label)}`}>
-                    <Icon name={c.icon} size={20} />
+                    <Icon name={c.icon} size={24} />
                     <b>{c.label}</b>
                     <small>{c.count}개</small>
                   </Link>

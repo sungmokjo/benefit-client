@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useUser, logout } from '../../auth/session.js';
 import './SiteLayout.css';
 
-// Figma "00 컴포넌트 (헤더·푸터·메뉴)" v6 디자인을 옮긴 공통 레이아웃입니다.
+// Figma "00 컴포넌트 (헤더·푸터·메뉴)" v8.1 디자인을 옮긴 공통 레이아웃입니다.
 // 혜택 관련 페이지(정책 상세, 혜택 비교, 놓친 혜택)가 같이 씁니다.
 
 const menus = [
@@ -17,10 +17,10 @@ const menus = [
 
 const icons = {
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
-  bell: <><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
+  bell: <><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 4 2.5 5.5 2.5 7.5H4c0-2 2.5-3.5 2.5-7.5Z" /><path d="M10.5 20.5a2 2 0 0 0 3 0" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   chevron: <path d="m9 6 6 6-6 6" />,
-  home: <><path d="m3 10 9-7 9 7v10H3Z" /><path d="M9 20v-7h6v7" /></>,
+  home: <><path d="M4 10.5 12 3.5l8 7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z" /><path d="M9.5 20.5v-6h5v6" /></>,
   share: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4m-7.6 6.8 7.6 4.4" /></>,
   print: <><path d="M7 8V3h10v5" /><rect x="3" y="8" width="18" height="9" rx="2" /><path d="M7 14h10v7H7Z" /></>,
 };
@@ -31,6 +31,20 @@ export function SiteIcon({ name, size = 18 }) {
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {icons[name]}
     </svg>
+  );
+}
+
+// 로고 그림 (돋보기 + 체크 + 반짝임). 머리글은 파랑, 푸터는 회색 배경에 흰색으로 써요.
+export function LogoMark() {
+  return (
+    <span className="sl-mark">
+      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="19" cy="21" r="8.5" strokeWidth="3" />
+        <path d="m26 28.5 6 6" strokeWidth="3.6" />
+        <path d="m15 21.2 3 3 5.2-5.6" strokeWidth="2.6" />
+        <path d="M31.7 9.6q.6 3.2 3.8 3.8-3.2.6-3.8 3.8-.6-3.2-3.8-3.8 3.2-.6 3.8-3.8Z" fill="currentColor" stroke="none" opacity=".75" />
+      </svg>
+    </span>
   );
 }
 
@@ -151,7 +165,8 @@ function SiteHeader() {
       </div>
       <div className="sl-wrap sl-main">
         <Link to="/" className="sl-logo">
-          <b>혜택바로</b><small>맞춤형 복지·장학금 통합 안내</small>
+          <LogoMark />
+          <span><b>혜택바로</b><small>맞춤형 복지·장학금 통합 안내</small></span>
         </Link>
         <nav className="sl-nav" aria-label="주요 메뉴">
           {menus.map(([label, to]) => (
@@ -160,11 +175,13 @@ function SiteHeader() {
         </nav>
         <div className="sl-icons">
           {user && (
-            <Link to="/notifications" className="sl-bell" aria-label="알림 3건"><SiteIcon name="bell" size={19} /><small>알림 <i>3</i></small></Link>
+            <Link to="/notifications" className="sl-bell" aria-label="알림 3건">
+              <span className="sl-bell-icon"><SiteIcon name="bell" size={24} /><i>3</i></span><small>알림</small>
+            </Link>
           )}
-          <Link to="/policies"><SiteIcon name="search" size={19} /><small>검색</small></Link>
+          <Link to="/policies"><SiteIcon name="search" size={24} /><small>검색</small></Link>
           <button type="button" aria-expanded={menuOpen} aria-controls="sl-allmenu" onClick={() => setMenuOpen(v => !v)}>
-            <SiteIcon name="menu" size={19} /><small>전체메뉴</small>
+            <SiteIcon name="menu" size={24} /><small>전체메뉴</small>
           </button>
         </div>
       </div>
@@ -189,7 +206,7 @@ export function SiteFooter() {
           <Link to="/terms" className="sl-links-strong">개인정보 처리방침</Link><Link to="/terms">이용약관</Link><span>접근성 정책</span><span>데이터 출처 안내</span><Link to="/notices">공지사항</Link><Link to="/support">고객센터</Link>
         </div>
         <div className="sl-foot-brand">
-          <b>혜택바로</b><span>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</span>
+          <LogoMark /><b>혜택바로</b><span>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</span>
         </div>
         <p>고객센터 1:1 문의 (평일 09:00~18:00) · 답변은 알림함과 이메일로 드려요</p>
         <p>정책 정보 출처: 공공데이터포털 오픈API(행정안전부, 한국사회보장정보원, 한국고용정보원, 한국장학재단) · 기준중위소득: 보건복지부 고시</p>
