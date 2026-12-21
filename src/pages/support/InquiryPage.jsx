@@ -14,6 +14,7 @@ const types = [
 const TITLE_MAX = 50;
 const BODY_MAX = 1000; // Figma에 글자 수 제한이 없어서 임시로 정했어요.
 const FILE_MAX = 3;
+const FILE_SIZE_MAX = 10 * 1024 * 1024; // 파일당 10MB (서류 사전 검토 화면과 같은 기준)
 const USER_EMAIL = 'jiwon.lee@example.com'; // 로그인 사용자 목업
 
 export default function InquiryPage() {
@@ -41,11 +42,19 @@ export default function InquiryPage() {
   function addFiles(event) {
     const picked = Array.from(event.target.files ?? []);
     event.target.value = '';
-    const allowed = picked.filter(f => f.type.startsWith('image/') || f.type === 'application/pdf');
+    const typeOk = picked.filter(f => f.type.startsWith('image/') || f.type === 'application/pdf');
+    const allowed = typeOk.filter(f => f.size <= FILE_SIZE_MAX);
     const next = [...files, ...allowed].slice(0, FILE_MAX);
     setFiles(next);
-    if (allowed.length < picked.length) setToast('이미지와 PDF 파일만 올릴 수 있어요');
+    if (typeOk.length < picked.length) setToast('이미지와 PDF 파일만 올릴 수 있어요');
+    else if (allowed.length < typeOk.length) setToast('파일 하나는 10MB까지 올릴 수 있어요');
     else if (files.length + allowed.length > FILE_MAX) setToast(`파일은 ${FILE_MAX}개까지 올릴 수 있어요`);
+  }
+
+  function cancel() {
+    const dirty = title.trim() || body.trim() || files.length > 0;
+    if (dirty && !window.confirm('작성 중인 내용이 사라져요. 그래도 나갈까요?')) return;
+    navigate('/support');
   }
 
   function submit(event) {
@@ -69,7 +78,7 @@ export default function InquiryPage() {
         <div className="iq-title-row">
           <div>
             <h1>1:1 문의하기</h1>
-            <p className="iq-sub">답변은 평일 기준 2일 안에 드려요. 정책 정보 오류는 정책 상세에서 신고해 주세요.</p>
+            <p className="iq-sub">답변은 평일 기준 2일 안에 드려요. 정책 정보가 틀렸다면 문의 유형에서 ‘정책 정보 오류’를 골라 주세요.</p>
           </div>
           <PageTools onShare={setToast} />
         </div>
@@ -77,7 +86,7 @@ export default function InquiryPage() {
         {done ? (
           <section className="iq-form iq-done" aria-live="polite">
             <h2>문의를 등록했어요</h2>
-            <p>답변은 평일 기준 2일 안에 알림함{byEmail ? `과 이메일(${USER_EMAIL})` : ''}로 알려드려요.</p>
+            <p>답변은 평일 기준 2일 안에 {byEmail ? `알림함과 이메일(${USER_EMAIL})로` : '알림함으로'} 알려드려요.</p>
             <dl>
               <div><dt>문의 유형</dt><dd>{typeLabel}</dd></div>
               <div><dt>제목</dt><dd>{title}</dd></div>
@@ -128,7 +137,7 @@ export default function InquiryPage() {
               <div className="iq-file-row">
                 <button type="button" className="sl-btn" onClick={() => fileInput.current?.click()} disabled={files.length >= FILE_MAX}
                   aria-describedby="iq-file-help">파일 선택</button>
-                <small id="iq-file-help">이미지·PDF {FILE_MAX}개까지, 개인정보가 보이지 않게 가려 주세요.</small>
+                <small id="iq-file-help">이미지·PDF {FILE_MAX}개까지(파일당 10MB), 개인정보가 보이지 않게 가려 주세요.</small>
                 <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={addFiles} aria-labelledby="iq-file-label" />
               </div>
               {files.length > 0 && (
@@ -150,7 +159,7 @@ export default function InquiryPage() {
             </label>
 
             <div className="iq-actions">
-              <button type="button" className="sl-btn" onClick={() => navigate('/support')}>취소</button>
+              <button type="button" className="sl-btn" onClick={cancel}>취소</button>
               <button type="submit" className="sl-btn sl-btn-primary">문의 등록</button>
             </div>
           </form>
