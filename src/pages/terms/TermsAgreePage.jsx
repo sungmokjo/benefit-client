@@ -1,0 +1,139 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import FlowLayout from '../../components/layout/FlowLayout.jsx';
+import { signupSteps, termItems, termDocs, termsMeta } from './termsAgreeData.js';
+import './TermsAgreePage.css';
+
+// Figma "U08 약관 동의" (02 사용자 — 약관·상황 입력·분류 결과)
+// 왼쪽: 동의 항목, 오른쪽: '보기'를 누른 약관 내용 (처음에는 개인정보 수집·이용 동의)
+
+const CURRENT_STEP = 2; // 0부터 셈: 3. 약관 동의
+
+function TermDoc({ doc }) {
+  return (
+    <section className="ta-doc" aria-live="polite">
+      <h2>
+        {doc.title}
+        <span className={`sl-label ${doc.required ? 'sl-label-info' : 'sl-label-mute'}`}>{doc.required ? '필수' : '선택'}</span>
+      </h2>
+      <p className="ta-doc-lead">{doc.lead}</p>
+
+      {doc.table && (
+        <table className="ta-table">
+          <thead>
+            <tr>{doc.table.head.map(h => <th key={h} scope="col">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {doc.table.rows.map(row => (
+              <tr key={row[0]}>{row.map((cell, i) => <td key={doc.table.head[i]}>{cell}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {doc.sections && (
+        <dl className="ta-sections">
+          {doc.sections.map(([head, body]) => (
+            <div key={head}><dt>{head}</dt><dd>{body}</dd></div>
+          ))}
+        </dl>
+      )}
+
+      {doc.notice && (
+        <div className="fl-note ta-notice">
+          <b>※ {doc.notice.title}</b>
+          <p>{doc.notice.body}</p>
+        </div>
+      )}
+
+      <p className="ta-meta">{termsMeta}</p>
+    </section>
+  );
+}
+
+export default function TermsAgreePage() {
+  const navigate = useNavigate();
+  // 동의 항목은 처음에 모두 비워 둡니다(미리 체크해 두지 않음).
+  const [checked, setChecked] = useState(() => Object.fromEntries(termItems.map(t => [t.id, false])));
+  const [docKey, setDocKey] = useState('privacy');
+  const [tried, setTried] = useState(false);
+
+  const allChecked = termItems.every(t => checked[t.id]);
+  const missing = termItems.filter(t => t.required && !checked[t.id]);
+
+  function toggleAll(value) {
+    setChecked(Object.fromEntries(termItems.map(t => [t.id, value])));
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (missing.length) {
+      setTried(true);
+      return;
+    }
+    // 동의 내용 저장 API가 생기면 여기서 보냅니다.
+    navigate('/situation');
+  }
+
+  return (
+    <FlowLayout>
+      <div className="sl-wrap ta">
+        <form className="ta-form" onSubmit={submit} noValidate>
+          <ol className="fl-steps ta-steps" aria-label="가입 단계">
+            {signupSteps.map((label, i) => (
+              <li key={label}
+                className={i < CURRENT_STEP ? 'is-done' : i === CURRENT_STEP ? 'is-current' : ''}
+                aria-current={i === CURRENT_STEP ? 'step' : undefined}>
+                {i + 1}. {label}
+              </li>
+            ))}
+          </ol>
+
+          <h1>약관에 동의해 주세요</h1>
+          <p className="ta-sub">필수 항목에 동의해야 다음 단계로 갈 수 있어요.</p>
+
+          <label className="ta-all">
+            <input type="checkbox" checked={allChecked} onChange={e => toggleAll(e.target.checked)} />
+            <span>
+              <b>전체 동의하기</b>
+              <small>선택 항목을 포함해 모두 동의합니다. 선택 항목은 동의하지 않아도 가입할 수 있어요.</small>
+            </span>
+          </label>
+
+          <ul className="ta-list">
+            {termItems.map(item => (
+              <li key={item.id} className={tried && item.required && !checked[item.id] ? 'is-error' : ''}>
+                <label>
+                  <input type="checkbox" checked={checked[item.id]}
+                    onChange={e => setChecked(prev => ({ ...prev, [item.id]: e.target.checked }))} />
+                  <span>
+                    <span className="ta-item-title">
+                      <em className={item.required ? 'is-required' : ''}>[{item.required ? '필수' : '선택'}]</em> {item.title}
+                    </span>
+                    {item.desc && <small>{item.desc}</small>}
+                  </span>
+                </label>
+                {item.doc && (
+                  <button type="button" className="ta-view" aria-pressed={docKey === item.doc}
+                    onClick={() => setDocKey(item.doc)}>
+                    보기
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {tried && missing.length > 0 && (
+            <p className="ta-error" role="alert">필수 항목({missing.map(m => m.title).join(', ')})에 동의해 주세요.</p>
+          )}
+
+          <button type="submit" className="sl-btn sl-btn-primary ta-submit">동의하고 계속하기</button>
+        </form>
+
+        <aside className="ta-aside">
+          <TermDoc doc={termDocs[docKey]} />
+        </aside>
+      </div>
+    </FlowLayout>
+  );
+}
