@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useUser, logout } from '../../auth/session.js';
 import './SiteLayout.css';
 
 // Figma "00 컴포넌트 (헤더·푸터·메뉴)" v6 디자인을 옮긴 공통 레이아웃입니다.
@@ -108,14 +109,36 @@ export function SatisfactionSurvey({ updated = '2026.12.19' }) {
   );
 }
 
+// 로그인 전: 로그인 · 회원가입 · 고객센터 · 사이트맵 (Figma U01)
+// 로그인 후: ○○님 · 로그아웃 · 마이페이지 · 고객센터 + 알림 아이콘 (Figma E01)
 function SiteHeader() {
+  const user = useUser();
+  const navigate = useNavigate();
+
+  function signOut() {
+    logout();
+    navigate('/');
+  }
+
   return (
     <header className="sl-header">
       <div className="sl-wrap sl-top">
         <span>공공데이터로 모은 복지·장학금 정보를 내 상황에 맞춰 안내해요</span>
-        <div className="sl-account">
-          <b>이지원님</b><span>로그아웃</span><span>마이페이지</span><span>고객센터</span>
-        </div>
+        {user ? (
+          <div className="sl-account">
+            <b>{user.name}님</b>
+            <button type="button" className="sl-account-btn" onClick={signOut}>로그아웃</button>
+            <Link to="/mypage">마이페이지</Link>
+            <Link to="/support">고객센터</Link>
+          </div>
+        ) : (
+          <div className="sl-account">
+            <Link to="/login">로그인</Link>
+            <Link to="/register">회원가입</Link>
+            <Link to="/support">고객센터</Link>
+            <Link to="/sitemap">사이트맵</Link>
+          </div>
+        )}
       </div>
       <div className="sl-wrap sl-main">
         <Link to="/" className="sl-logo">
@@ -127,7 +150,9 @@ function SiteHeader() {
           ))}
         </nav>
         <div className="sl-icons">
-          <button type="button" className="sl-bell"><SiteIcon name="bell" size={19} /><small>알림 <i>3</i></small></button>
+          {user && (
+            <Link to="/notifications" className="sl-bell"><SiteIcon name="bell" size={19} /><small>알림 <i>3</i></small></Link>
+          )}
           <button type="button"><SiteIcon name="search" size={19} /><small>검색</small></button>
           <button type="button"><SiteIcon name="menu" size={19} /><small>전체메뉴</small></button>
         </div>
