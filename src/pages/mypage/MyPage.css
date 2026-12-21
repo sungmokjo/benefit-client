@@ -73,6 +73,13 @@
 }
 
 /* ---------- 레이아웃 ---------- */
+/* 탭마다 내용 길이가 달라 세로 스크롤바가 생겼다 없어지면 가운데 정렬된 화면이 좌우로 움직여요.
+   마이페이지에 있는 동안만 세로 스크롤바를 항상 보여 줘서 흔들리지 않게 해요.
+   (scrollbar-gutter: stable은 브라우저에 따라 화면 전체에는 적용되지 않아서 overflow-y를 써요) */
+html:has(.mp-root) {
+  overflow-y: scroll;
+}
+
 .mp-container {
   max-width: 1280px;
   margin: 0 auto;
@@ -213,6 +220,18 @@
   font-size: 12px;
   color: var(--mp-text-3);
   margin-bottom: 8px;
+}
+
+.mp-crumb a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mp-crumb a:hover {
+  color: var(--mp-text);
+  text-decoration: underline;
 }
 
 .mp-page-title-row {

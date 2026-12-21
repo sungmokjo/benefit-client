@@ -1,4 +1,5 @@
 // 마이페이지 여러 화면에서 같이 쓰는 작은 UI 조각들
+import { Link } from "react-router-dom";
 import Icon from "./Icon.jsx";
 import { STATUS } from "../mockData.js";
 
@@ -7,13 +8,15 @@ export function PageHeader({ title, crumb, desc, action }) {
   return (
     <div className="mp-page-header">
       <nav className="mp-crumb" aria-label="현재 위치">
-        <Icon name="home" size={14} />
+        <Link to="/" aria-label="홈으로">
+          <Icon name="home" size={14} />
+        </Link>
         <Icon name="chevronRight" size={12} />
-        <span>마이페이지</span>
+        {crumb ? <Link to="/mypage">마이페이지</Link> : <span aria-current="page">마이페이지</span>}
         {crumb && (
           <>
             <Icon name="chevronRight" size={12} />
-            <span>{crumb}</span>
+            <span aria-current="page">{crumb}</span>
           </>
         )}
       </nav>
