@@ -3,13 +3,17 @@ import SiteLayout, { Breadcrumb, SatisfactionSurvey } from '../../components/lay
 import { BASE_DATE, scheduleEvents, eventTypes } from './schedulePageData.js';
 import './SchedulePage.css';
 
+// 아이콘은 Figma U16 화면에 쓰인 것과 같은 모양이에요 (선 굵기 1.6).
 const paths = {
-  left: <path d="m15 6-6 6 6 6" />,
-  right: <path d="m9 6 6 6-6 6" />,
+  left: <path d="m15 18-6-6 6-6" />,
+  right: <path d="m9 18 6-6-6-6" />,
+  settings: <><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></>,
+  bellOn: <><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M22 8c0-2.3-.8-4.3-2-6" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /><path d="M4 2C2.8 3.7 2 5.7 2 8" /></>,
+  bellOff: <><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /><path d="m2 2 20 20" /><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" /></>,
 };
 
 function Icon({ name, size = 20 }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
@@ -101,20 +105,20 @@ function SchedulePage() {
     <div className="sl-wrap sch">
       <Breadcrumb items={[['신청 일정']]} />
       <div className="sch-title-row">
-        <div><h1>신청 일정</h1><p>관심 정책의 시작일과 마감일을 한눈에 봐요. 마감이 여러 개인 정책은 각각 표시돼요.</p></div>
-        <button className="sch-outline" onClick={() => setDialog('알림 설정')}>알림 설정</button>
+        <div><h1>신청 일정</h1><p>관심 정책의 시작일과 마감일을 한눈에 봐요. 마감이 여러 개인 정책은 각각 표시해요.</p></div>
+        <button className="sch-btn sch-btn-lg" onClick={() => setDialog('알림 설정')}><Icon name="settings" size={18} />알림 설정</button>
       </div>
 
       <div className="sch-layout">
         <section className="sch-calendar" aria-label="신청 일정 달력">
           <div className="sch-cal-toolbar">
             <div className="sch-month-nav">
-              <button className="sch-square" aria-label="이전 달" onClick={() => moveMonth(-1)}><Icon name="left" size={16} /></button>
+              <button className="sch-round" aria-label="이전 달" onClick={() => moveMonth(-1)}><Icon name="left" /></button>
               <h2>{cursor.year}년 {cursor.month + 1}월</h2>
-              <button className="sch-square" aria-label="다음 달" onClick={() => moveMonth(1)}><Icon name="right" size={16} /></button>
+              <button className="sch-round" aria-label="다음 달" onClick={() => moveMonth(1)}><Icon name="right" /></button>
             </div>
             <div className="sch-view-tools">
-              <button className="sch-today" onClick={goToday}>오늘</button>
+              <button className="sch-btn" onClick={goToday}>오늘</button>
               <div className="sch-toggle" role="group" aria-label="보기 방식">
                 <button className={view === 'month' ? 'chosen' : ''} aria-pressed={view === 'month'} onClick={() => setView('month')}>월</button>
                 <button className={view === 'list' ? 'chosen' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>목록</button>
@@ -131,7 +135,7 @@ function SchedulePage() {
                 const list = byDate[key] || [];
                 const classes = ['sch-day', outside && 'outside', date.getDay() === 0 && 'sun', key === todayKey && 'today', key === selectedKey && 'selected'].filter(Boolean).join(' ');
                 return <button key={key} className={classes} onClick={() => setSelectedKey(key === selectedKey ? null : key)} aria-label={`${date.getMonth() + 1}월 ${date.getDate()}일${list.length ? `, 일정 ${list.length}개` : ''}`}>
-                  <span className="sch-date">{date.getDate()}</span>
+                  <span className="sch-date" aria-hidden="true">{date.getDate()}</span>
                   {list.map(event => <span key={event.id} className={`sch-chip ${event.type}`} title={event.title}>{event.short}</span>)}
                 </button>;
               })}
@@ -153,15 +157,15 @@ function SchedulePage() {
         </section>
 
         <aside className="sch-side">
-          <section>
+          <section className="sch-card">
             <h3>다가오는 일정</h3>
             {upcoming.length ? <ul className="sch-upcoming">{upcoming.map(event => <li key={event.id}>
               <span className={`sch-dday ${urgency(event.date)}`}>{dDay(event.date)}</span>
               <div><b>{event.title}</b><small>{shortDate(event.date)}{event.time && ` ${event.time}`}</small></div>
-              <button className={`sch-notify${event.notify ? ' on' : ''}`} aria-pressed={event.notify} aria-label={`${event.title} 알림 ${event.notify ? '끄기' : '켜기'}`} onClick={() => toggleNotify(event.id)}>{event.notify ? '알림 켬' : '알림 끔'}</button>
+              <button className={`sch-notify${event.notify ? ' on' : ''}`} aria-pressed={event.notify} aria-label={`${event.title} 알림 ${event.notify ? '끄기' : '켜기'}`} title={event.notify ? '알림 켜짐' : '알림 꺼짐'} onClick={() => toggleNotify(event.id)}><Icon name={event.notify ? 'bellOn' : 'bellOff'} size={18} /></button>
             </li>)}</ul> : <p className="sch-empty">다가오는 일정이 없어요.</p>}
           </section>
-          <section>
+          <section className="sch-card sch-legend-card">
             <h3>표시</h3>
             <ul className="sch-legend">{Object.entries(eventTypes).map(([type, label]) => <li key={type}><span className={`sch-dot ${type}`} />{label}</li>)}</ul>
           </section>
@@ -172,7 +176,7 @@ function SchedulePage() {
     </div>
 
     {dialog && <div className="sch-overlay" onClick={() => setDialog('')}><section role="dialog" aria-modal="true" aria-label={dialog} onClick={event => event.stopPropagation()}>
-      <h2>{dialog}</h2><p>이 기능은 서비스 연결 후 제공됩니다.</p><button className="sch-outline" onClick={() => setDialog('')}>닫기</button>
+      <h2>{dialog}</h2><p>이 기능은 서비스 연결 후 제공됩니다.</p><button className="sch-btn" onClick={() => setDialog('')}>닫기</button>
     </section></div>}
   </SiteLayout>;
 }
