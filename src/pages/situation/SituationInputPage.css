@@ -57,3 +57,11 @@
   .si-steps li { font-size: 0; }
   .si-steps li.is-current { font-size: 12px; }
 }
+
+/* 나가기 확인 */
+.si-exit { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px; padding: 16px 20px; border: 1px solid var(--sl-line); border-top: 2px solid var(--sl-danger); background: var(--sl-gray); }
+.si-exit p { margin: 0; font-size: 14px; color: var(--sl-sub); }
+.si-exit p b { display: block; color: var(--sl-text); font-size: 15px; }
+.si-exit div { display: flex; gap: 6px; flex-shrink: 0; }
+@media (max-width: 640px) { .si-exit { flex-direction: column; align-items: flex-start; } }
+.si-skipped { margin-bottom: 12px; }

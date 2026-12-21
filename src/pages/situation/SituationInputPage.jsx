@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import FlowLayout, { FlowIcon } from '../../components/layout/FlowLayout.jsx';
 import { steps, regions, savedAnswers, TODAY } from './situationData.js';
 import './SituationInputPage.css';
@@ -23,7 +23,7 @@ function summaryRows(a) {
   if (a.schoolStatus) rows.push(['학업', [a.schoolStatus, a.schoolType, a.grade].filter(Boolean).join(' · '), 2]);
   if (a.jobStatus) rows.push(['일자리', a.jobStatus, 3]);
   if (a.houseType) rows.push(['주거', [a.houseType, a.ownHouse].filter(Boolean).join(' · '), 4]);
-  if (a.incomeBand) rows.push(['소득', `월 ${a.incomeBand}`, 5]);
+  if (a.incomeBand) rows.push(['소득', a.incomeBand.includes('모름') ? a.incomeBand : `월 ${a.incomeBand}`, 5]);
   return rows;
 }
 
@@ -31,6 +31,34 @@ function isAnswered(q, a) {
   if (q.type === 'select') return q.fields.every(f => a[f.name]);
   if (q.multiple) return (a[q.id] || []).length > 0;
   return !!a[q.id];
+}
+
+// 저장 API가 생기기 전까지는 이 브라우저 탭(sessionStorage)에 임시로 저장해요.
+const DRAFT_KEY = 'hyetaek-situation-draft';
+
+function loadDraft() {
+  try {
+    const draft = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY));
+    if (draft?.answers) return { answers: draft.answers, savedAt: new Date(draft.savedAt) };
+  } catch {
+    // 저장된 내용이 깨졌으면 처음부터 시작해요.
+  }
+  return { answers: savedAnswers, savedAt: new Date() };
+}
+
+function saveDraft(answers) {
+  const savedAt = new Date();
+  try {
+    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ answers, savedAt }));
+  } catch {
+    // 저장 공간을 못 쓰는 환경이면 화면 상태로만 유지해요.
+  }
+  return savedAt;
+}
+
+// 필수 답이 비어 있는 첫 단계 (없으면 -1)
+function firstIncompleteStep(a) {
+  return steps.findIndex(s => s.questions.some(q => !q.skipIf?.(a) && !q.optional && !isAnswered(q, a)));
 }
 
 function hhmm(date) {
@@ -100,15 +128,26 @@ function Question({ q, index, answers, setAnswer, showError }) {
 
 export default function SituationInputPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
   const stepNo = Math.min(Math.max(Number(params.get('step')) || 1, 1), steps.length);
   const stepIndex = stepNo - 1;
   const step = steps[stepIndex];
 
-  const [answers, setAnswers] = useState(savedAnswers);
-  const [savedAt, setSavedAt] = useState(() => new Date());
+  const [draft] = useState(loadDraft);
+  const [answers, setAnswers] = useState(draft.answers);
+  const [savedAt, setSavedAt] = useState(draft.savedAt);
   const [tried, setTried] = useState(false);
   const [toast, setToast] = useState('');
+  const [confirmExit, setConfirmExit] = useState(false);
+
+  // 주소에 ?step=7 처럼 넣어 앞 단계를 건너뛰면, 답이 빈 첫 단계로 돌려보내요.
+  const blockedAt = firstIncompleteStep(answers);
+  useEffect(() => {
+    if (blockedAt !== -1 && stepIndex > blockedAt) {
+      setParams({ step: String(blockedAt + 1) }, { replace: true, state: { skipped: true } });
+    }
+  }, [blockedAt, stepIndex, setParams]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -121,12 +160,10 @@ export default function SituationInputPage() {
   const remainMin = Math.max(1, Math.ceil((steps.length - stepNo) * 0.5));
 
   function setAnswer(name, value) {
-    setAnswers(prev => {
-      const next = { ...prev, [name]: value };
-      if (name === 'sido') next.sigungu = '';
-      return next;
-    });
-    setSavedAt(new Date()); // 자동 저장 API가 생기면 여기서 보냅니다.
+    const next = { ...answers, [name]: value };
+    if (name === 'sido') next.sigungu = '';
+    setAnswers(next);
+    setSavedAt(saveDraft(next)); // 자동 저장 API가 생기면 여기서 보냅니다.
   }
 
   function goTo(index) {
@@ -140,16 +177,17 @@ export default function SituationInputPage() {
       setTried(true);
       return;
     }
-    if (stepIndex === steps.length - 1) navigate('/situation/result');
-    else goTo(stepIndex + 1);
+    if (stepIndex < steps.length - 1) goTo(stepIndex + 1);
+    else if (blockedAt !== -1) goTo(blockedAt);
+    else navigate('/situation/result');
   }
 
   const actions = (
     <>
-      <button type="button" className="fl-action" onClick={() => { setSavedAt(new Date()); setToast('임시 저장했어요. 나중에 이어서 입력할 수 있어요.'); }}>
+      <button type="button" className="fl-action" onClick={() => { setSavedAt(saveDraft(answers)); setToast('임시 저장했어요. 이 브라우저 탭을 닫기 전까지 이어서 입력할 수 있어요.'); }}>
         <FlowIcon name="save" />임시 저장
       </button>
-      <button type="button" className="fl-action" onClick={() => navigate('/')}>
+      <button type="button" className="fl-action" aria-expanded={confirmExit} onClick={() => setConfirmExit(true)}>
         <FlowIcon name="close" />나가기
       </button>
     </>
@@ -159,6 +197,15 @@ export default function SituationInputPage() {
 
   return (
     <FlowLayout actions={actions}>
+      {confirmExit && (
+        <div className="sl-wrap si-exit" role="alertdialog" aria-label="나가기 확인">
+          <p><b>입력을 멈추고 나갈까요?</b> 지금까지 입력한 내용은 이 브라우저 탭에 임시 저장돼 있어서, 탭을 닫기 전에는 다시 들어와 이어서 할 수 있어요.</p>
+          <div>
+            <button type="button" className="sl-btn" onClick={() => setConfirmExit(false)}>계속 입력하기</button>
+            <button type="button" className="sl-btn sl-btn-dark" onClick={() => navigate('/')}>나가기</button>
+          </div>
+        </div>
+      )}
       <div className="sl-wrap si">
         <div className="si-main">
           <div className="si-progress">
@@ -175,6 +222,9 @@ export default function SituationInputPage() {
             ))}
           </ol>
 
+          {location.state?.skipped && (
+            <p className="fl-note si-skipped" role="status">※ 앞 단계에 답하지 않은 질문이 있어서 이 단계로 왔어요.</p>
+          )}
           <div className="si-card">
             {visible.map((q, i) => (
               <Question key={q.id} q={q} index={i} answers={answers} setAnswer={setAnswer}
