@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { policies, defaultPolicyId } from './policyDetailData.js';
 import './PolicyDetailPage.css';
@@ -53,9 +53,13 @@ export default function PolicyDetailPage() {
 }
 
 function PolicyDetail({ policy }) {
+  // 비교 목록은 URL로 주고받아요: 혜택 비교(/compare?ids=a,b)에서 정책 이름을 누르면 ?compare=a,b가 붙어 와요.
+  const [searchParams] = useSearchParams();
+  const compareIds = (searchParams.get('compare') ?? '').split(',').filter(Boolean);
+  const inCompare = compareIds.includes(policy?.id);
+  const compareHref = `/compare?ids=${[...new Set([...compareIds, policy?.id])].join(',')}`;
 
   const [saved, setSaved] = useState(false);
-  const [inCompare, setInCompare] = useState(false);
   const [tab, setTab] = useState('summary');
   const [toast, setToast] = useState('');
   const [docs, setDocs] = useState(() => policy?.documents ?? []);
@@ -108,10 +112,9 @@ function PolicyDetail({ policy }) {
               onClick={() => { setSaved(!saved); notify(saved ? '관심 정책에서 뺐어요' : '관심 정책에 담았어요'); }}>
               <Icon name="heart" size={14} /> {saved ? '관심 정책 저장됨' : '관심 정책'}
             </button>
-            <button type="button" className="sl-btn" aria-pressed={inCompare}
-              onClick={() => { setInCompare(!inCompare); notify(inCompare ? '비교 목록에서 뺐어요' : '비교 목록에 담았어요'); }}>
-              <Icon name="plus" size={14} /> {inCompare ? '비교 목록에 담김' : '비교 담기'}
-            </button>
+            <Link to={compareHref} className="sl-btn">
+              <Icon name="plus" size={14} /> {inCompare ? '비교 목록 보기' : '비교 담기'}
+            </Link>
             <PageTools onShare={notify} />
           </div>
         </div>
