@@ -17,6 +17,7 @@ body:has(.income-page) { margin: 0; }
   --warn: var(--sl-warn, #8a5c00);
   --bad: var(--sl-danger, #bd2c0f);
   text-align: left;
+  padding-top: 24px; /* 다른 페이지 제목 영역(.bx-head)과 같은 위 여백 */
 }
 .income-page *, .income-page *::before, .income-page *::after { box-sizing: border-box; }
 .income-page button, .income-page input, .income-page select { font: inherit; color: inherit; }
@@ -26,6 +27,12 @@ body:has(.income-page) { margin: 0; }
 .income-page legend { padding: 0; }
 .income-page :is(button, input, select):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .income-page svg { flex-shrink: 0; }
+
+/* 경로 표시줄: 다른 페이지(.bx-head)와 같은 크기·간격 */
+.income-page .sl-crumb { gap: 6px; margin-bottom: 12px; font-size: 15px; line-height: 22px; }
+.income-page .sl-crumb svg { width: 16px; height: 16px; }
+.income-page .sl-crumb span { gap: 6px; }
+.income-page .sl-crumb span svg { width: 14px; height: 14px; }
 
 /* 제목 */
 .ia-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 32px; }
