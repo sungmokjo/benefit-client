@@ -27,6 +27,7 @@ export const judgeInfo = {
 export const policies = [
   {
     id: 'national-scholarship-1',
+    registered: '2026-11-20', // 등록일(예시)
     title: '2027학년도 1학기 국가장학금(I유형)',
     agency: '한국장학재단',
     category: '장학금', status: '신청 중', region: '전국', dday: 'D-19', judge: 'check',
@@ -35,6 +36,7 @@ export const policies = [
   },
   {
     id: 'seoul-youth-rent',
+    registered: '2026-11-28', // 등록일(예시)
     title: '서울시 청년월세 지원',
     agency: '서울특별시',
     category: '주거', status: '신청 중', region: '서울특별시', dday: 'D-26', judge: 'high',
@@ -43,6 +45,7 @@ export const policies = [
   },
   {
     id: 'student-loan-interest',
+    registered: '2026-12-02', // 등록일(예시)
     title: '대학생 학자금 대출 이자 지원',
     agency: '서울특별시',
     category: '장학금', status: '신청 중', region: '서울특별시', dday: 'D-5', judge: 'high',
@@ -51,6 +54,7 @@ export const policies = [
   },
   {
     id: 'gyeonggi-youth-rent',
+    registered: '2026-12-05', // 등록일(예시)
     title: '경기도 청년 월세 지원',
     agency: '경기도',
     category: '주거', status: '신청 중', region: '경기도', dday: 'D-33', judge: 'no',
@@ -59,6 +63,7 @@ export const policies = [
   },
   {
     id: 'jeonse-guarantee-fee',
+    registered: '2026-09-14', // 등록일(예시)
     title: '청년 전세보증금 반환보증 보증료 지원',
     agency: '국토교통부',
     category: '주거', status: '상시', region: '전국', dday: '상시', judge: 'partial',
@@ -67,6 +72,7 @@ export const policies = [
   },
   {
     id: 'k-pass',
+    registered: '2026-10-02', // 등록일(예시)
     title: 'K-패스 대중교통비 환급',
     agency: '국토교통부',
     category: '교통', status: '상시', region: '전국', dday: '상시', judge: 'high',
@@ -75,6 +81,7 @@ export const policies = [
   },
   {
     id: 'youth-leap-account',
+    registered: '2026-12-10', // 등록일(예시)
     title: '청년도약계좌',
     agency: '금융위원회',
     category: '자산 형성', status: '모집 예정', region: '전국', dday: '1월 예정', judge: 'check',

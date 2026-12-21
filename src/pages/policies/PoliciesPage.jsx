@@ -28,7 +28,7 @@ export default function PoliciesPage() {
   const list = useMemo(() => {
     const q = query.trim();
     const result = policies.filter(p => {
-      if (q && !`${p.title} ${p.agency} ${p.keywords}`.includes(q) && !filters.category.includes(p.category)) return false;
+      if (q && !`${p.title} ${p.agency} ${p.category} ${p.keywords}`.includes(q)) return false;
       if (filters.category.length && !filters.category.includes(p.category)) return false;
       if (filters.status.length && !filters.status.includes(p.status)) return false;
       if (filters.region.length && !filters.region.includes(p.region)) return false;
@@ -38,6 +38,7 @@ export default function PoliciesPage() {
       return true;
     });
     if (sort === '마감 임박순') return [...result].sort((a, b) => ddayNumber(a.dday) - ddayNumber(b.dday));
+    if (sort === '최신 등록순') return [...result].sort((a, b) => b.registered.localeCompare(a.registered));
     return result;
   }, [query, filters, judges, showExcluded, sort]);
 
@@ -57,7 +58,7 @@ export default function PoliciesPage() {
   function reset() {
     setFilters({ category: [], status: [], region: [] });
     setJudges([]);
-    setShowExcluded(false);
+    setShowExcluded(true);
     setPage(1);
   }
 
@@ -70,7 +71,7 @@ export default function PoliciesPage() {
   function toggleSave(p) {
     const next = !saved[p.id];
     setSaved(prev => ({ ...prev, [p.id]: next }));
-    setToast(next ? `'${p.title}'을 관심 정책에 담았어요` : '관심 정책에서 뺐어요');
+    setToast(next ? '관심 정책에 담았어요' : '관심 정책에서 뺐어요');
   }
 
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -132,7 +133,7 @@ export default function PoliciesPage() {
               <p>검색 결과 <b>{list.length}</b>개</p>
               <label>
                 <span className="pl-hidden">정렬</span>
-                <select value={sort} onChange={e => setSort(e.target.value)}>
+                <select value={sort} onChange={e => { setSort(e.target.value); setPage(1); }}>
                   {sortOptions.map(o => <option key={o}>{o}</option>)}
                 </select>
               </label>
