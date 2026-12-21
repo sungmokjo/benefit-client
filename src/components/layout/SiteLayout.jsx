@@ -108,13 +108,23 @@ export function SatisfactionSurvey({ updated = '2026.12.19' }) {
   );
 }
 
+// 전체메뉴에 함께 보여 줄 페이지
+const extraMenus = [
+  ['알림함', '/notifications'],
+  ['서류 사전 검토', '/documents/review'],
+  ['마이페이지', '/mypage'],
+  ['공지사항', '/notices'],
+  ['고객센터', '/support'],
+];
+
 function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="sl-header">
       <div className="sl-wrap sl-top">
         <span>공공데이터로 모은 복지·장학금 정보를 내 상황에 맞춰 안내해요</span>
         <div className="sl-account">
-          <b>이지원님</b><span>로그아웃</span><span>마이페이지</span><span>고객센터</span>
+          <b>이지원님</b><Link to="/login">로그아웃</Link><Link to="/mypage">마이페이지</Link><Link to="/support">고객센터</Link>
         </div>
       </div>
       <div className="sl-wrap sl-main">
@@ -127,21 +137,32 @@ function SiteHeader() {
           ))}
         </nav>
         <div className="sl-icons">
-          <button type="button" className="sl-bell"><SiteIcon name="bell" size={19} /><small>알림 <i>3</i></small></button>
-          <button type="button"><SiteIcon name="search" size={19} /><small>검색</small></button>
-          <button type="button"><SiteIcon name="menu" size={19} /><small>전체메뉴</small></button>
+          <Link to="/notifications" className="sl-bell" aria-label="알림 3건"><SiteIcon name="bell" size={19} /><small>알림 <i>3</i></small></Link>
+          <Link to="/policies"><SiteIcon name="search" size={19} /><small>검색</small></Link>
+          <button type="button" aria-expanded={menuOpen} aria-controls="sl-allmenu" onClick={() => setMenuOpen(v => !v)}>
+            <SiteIcon name="menu" size={19} /><small>전체메뉴</small>
+          </button>
         </div>
       </div>
+      {menuOpen && (
+        <nav id="sl-allmenu" className="sl-allmenu" aria-label="전체 메뉴">
+          <div className="sl-wrap">
+            {[...menus, ...extraMenus].map(([label, to]) => (
+              <Link key={to} to={to} onClick={() => setMenuOpen(false)}>{label}</Link>
+            ))}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
 
-function SiteFooter() {
+export function SiteFooter() {
   return (
     <footer className="sl-footer">
       <div className="sl-wrap">
         <div className="sl-links">
-          <b>개인정보 처리방침</b><span>이용약관</span><span>접근성 정책</span><span>데이터 출처 안내</span><span>공지사항</span><span>고객센터</span>
+          <Link to="/terms" className="sl-links-strong">개인정보 처리방침</Link><Link to="/terms">이용약관</Link><span>접근성 정책</span><span>데이터 출처 안내</span><Link to="/notices">공지사항</Link><Link to="/support">고객센터</Link>
         </div>
         <div className="sl-foot-brand">
           <b>혜택바로</b><span>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</span>

@@ -44,7 +44,7 @@
 .sl-nav a:hover { color: var(--sl-primary); }
 .sl-nav a.is-active { color: var(--sl-primary); border-bottom-color: var(--sl-primary); }
 .sl-icons { display: flex; align-items: center; gap: 20px; margin-left: auto; }
-.sl-icons button { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--sl-text); }
+.sl-icons button, .sl-icons a { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--sl-text); }
 .sl-icons small { font-size: 12px; color: var(--sl-sub); }
 .sl-bell i { font-style: normal; font-weight: 700; color: var(--sl-danger); }
 
@@ -91,7 +91,12 @@
 .sl-links { display: flex; gap: 0; padding: 16px 0; margin-bottom: 22px; border-bottom: 1px solid var(--sl-line); color: var(--sl-text); }
 .sl-links > * { padding: 0 14px; border-left: 1px solid var(--sl-line); line-height: 1; }
 .sl-links > :first-child { padding-left: 0; border-left: 0; }
-.sl-links b { color: var(--sl-primary); }
+.sl-links b, .sl-links .sl-links-strong { color: var(--sl-primary); font-weight: 700; }
+.sl-links a:hover, .sl-account a:hover { text-decoration: underline; }
+.sl-allmenu { border-top: 1px solid var(--sl-line); border-bottom: 1px solid var(--sl-line); background: #fff; }
+.sl-allmenu .sl-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px 24px; padding: 18px 0; }
+.sl-allmenu a { padding: 8px 0; font-weight: 600; }
+.sl-allmenu a:hover { color: var(--sl-primary); }
 .sl-foot-brand { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
 .sl-foot-brand b { color: var(--sl-navy); font-size: 18px; font-weight: 800; letter-spacing: -0.04em; }
 .sl-footer p { margin: 2px 0; }
