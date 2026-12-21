@@ -1,14 +1,9 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon.jsx';
 import ErrorView from './ErrorView.jsx';
+import useGoBack from './useGoBack.js';
 
-// Figma "E01 404 — 페이지 없음". 없는 주소로 들어오면 App.jsx의 path="*"가 이 화면을 보여 줍니다.
-
-export function useGoBack() {
-  const navigate = useNavigate();
-  // 주소를 바로 입력해 들어와 뒤로 갈 곳이 없으면 홈으로 보냅니다.
-  return () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'));
-}
+// Figma "E01 404 — 페이지 없음". 없는 주소로 들어오면 error.routes.js의 path "*"가 이 화면을 보여 줍니다.
 
 export default function NotFoundPage() {
   const goBack = useGoBack();

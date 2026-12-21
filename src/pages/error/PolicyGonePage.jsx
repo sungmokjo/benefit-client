@@ -14,7 +14,7 @@ const defaultSuggestions = [
     conditions: ['만 19~39세', '서울 거주', '무주택 월세'],
   },
   {
-    id: 'work-study', dday: 19, category: '장학금', org: '한국장학재단', title: '2027년 1학기 근로장학금',
+    id: 'work-scholarship-1', dday: 19, category: '장학금', org: '한국장학재단', title: '2027년 1학기 근로장학금',
     conditions: ['대학 재학', '직전 학기 성적'],
   },
 ];
@@ -28,9 +28,9 @@ function SuggestCard({ policy }) {
         <span className="er-badge er-badge-info">D-{policy.dday}</span>
         <span className="er-badge">{policy.category}</span>
       </div>
-      <button type="button" className="er-heart" aria-pressed={saved} onClick={() => setSaved(v => !v)}
+      <button type="button" className="er-save" aria-pressed={saved} onClick={() => setSaved(v => !v)}
         aria-label={saved ? `${policy.title} 관심 정책에서 빼기` : `${policy.title} 관심 정책에 저장`}>
-        <Icon name="heart" size={18} />
+        <Icon name="bookmark" size={18} />
       </button>
       <small>{policy.org}</small>
       <Link to={`/benefits/${policy.id}`}>{policy.title}</Link>
@@ -47,7 +47,7 @@ export default function PolicyGonePage({ suggestions = defaultSuggestions }) {
       lines={['정책이 종료됐거나 원천 기관에서 내용이 내려갔어요.', "관심 정책에 저장돼 있었다면 목록에서 '종료'로 표시돼요."]}
       actions={(
         <>
-          <Link to="/mypage" className="er-btn"><Icon name="heart" size={16} />관심 정책 보기</Link>
+          <Link to="/mypage" className="er-btn"><Icon name="bookmark" size={16} />관심 정책 보기</Link>
           <Link to="/benefits" className="er-btn er-btn-primary">맞춤 혜택 보기</Link>
         </>
       )}>

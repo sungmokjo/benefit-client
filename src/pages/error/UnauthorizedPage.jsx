@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import ErrorView from './ErrorView.jsx';
+import useSocialLogin from '../../auth/useSocialLogin.js';
 import { SocialCircles } from '../auth/AuthParts.jsx';
 
 // Figma "E05 401 — 로그인 필요·세션 만료"
@@ -10,6 +11,7 @@ export default function UnauthorizedPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.pathname.startsWith('/error') ? '/' : location.pathname + location.search;
+  const socialLogin = useSocialLogin(from);
 
   return (
     <ErrorView icon="lock" code="오류 코드 401" title="로그인이 필요해요" links={false}
@@ -20,7 +22,7 @@ export default function UnauthorizedPage() {
           onClick={() => navigate('/login', { state: { from } })}>
           로그인
         </button>
-        <SocialCircles onSelect={p => navigate(`/register/social?provider=${p}`, { state: { from } })} />
+        <SocialCircles onSelect={socialLogin} />
       </div>
     </ErrorView>
   );
