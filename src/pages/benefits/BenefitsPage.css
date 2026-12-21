@@ -10,18 +10,17 @@
 .bp-section { margin-top: 56px; }
 .bp-section h2 { margin: 0 0 16px; font-size: 26px; font-weight: 700; line-height: 36px; letter-spacing: -0.02em; }
 
-/* 지금 할 일 */
+/* 지금 할 일 (피그마 v8.2: 할 일 · 표시 · 버튼) */
 .bp-todos { list-style: none; margin: 0; padding: 0; overflow: hidden; }
-.bp-todo { display: grid; grid-template-columns: 212px minmax(0, 1fr) auto; gap: 32px; align-items: center; min-height: 108px; padding: 20px 32px; }
+.bp-todo { display: grid; grid-template-columns: 374px minmax(0, 1fr) auto; align-items: center; min-height: 108px; padding: 20px 28px; }
 .bp-todo + .bp-todo { border-top: 1px solid var(--bx-line); }
-.bp-todo-danger { background: #fff9ec; }
-.bp-todo-label { display: flex; align-items: center; gap: 8px; }
-.bp-tone-warn { color: var(--bx-warn); font-size: 16px; font-weight: 500; }
-.bp-todo-text { display: flex; flex-direction: column; gap: 4px; }
-.bp-todo-text b { font-size: 20px; font-weight: 700; line-height: 30px; }
-.bp-todo-text span { font-size: 16px; line-height: 26px; color: var(--bx-body); }
+.bp-todo-label { display: flex; align-items: center; }
+.bp-todo-text { display: flex; flex-direction: column; gap: 2px; }
+.bp-todo-text b { font-size: 17px; font-weight: 500; line-height: 28px; }
+.bp-todo-text span { font-size: 15px; line-height: 24px; color: #58616a; }
 .bp-todo-action { display: flex; justify-content: flex-end; }
-.bp-done { display: inline-flex; align-items: center; justify-content: center; min-width: 200px; height: 44px; font-weight: 700; color: var(--bx-ok); }
+.bp-todo-action .sl-btn.bx-btn { min-width: 160px; }
+.bp-done { display: inline-flex; align-items: center; justify-content: center; min-width: 160px; height: 44px; font-weight: 700; color: var(--bx-ok); }
 
 /* 내게 맞는 정책: 탭 + 선택 상자 */
 .bp-list-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
@@ -70,6 +69,7 @@
   .bp-list-head { flex-direction: column; align-items: stretch; }
   .bp-todo, .bp-item { grid-template-columns: 1fr; gap: 12px; padding: 20px; }
   .bp-todo-action, .bp-item-action { justify-content: flex-start; }
+  .bp-todo-label:empty { display: none; }
   .bp-excluded { flex-wrap: wrap; padding: 16px 20px; }
   .bp-excluded-list li { grid-template-columns: 1fr; gap: 2px; padding: 12px 20px; }
 }

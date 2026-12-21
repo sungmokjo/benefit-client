@@ -5,28 +5,28 @@ export const summary = {
   incomeRatio: '기준중위소득의 46.2%',
 };
 
-// tone: danger(마감 임박) | warn(보완 질문) | info(일반 일정)
+// label: 제목 오른쪽 시점 표시 (없으면 null), tone: danger(마감 임박) | plain(일반)
 export const todos = [
   {
     id: 'docs',
     label: 'D-5', tone: 'danger',
     title: '학자금 대출 이자 지원 서류 2개 준비하기',
-    desc: '12월 24일(목) 마감이에요. 주민등록초본은 준비됐고, 학자금 대출 내역서와 재학증명서가 남았어요.',
+    desc: '12월 24일(목) 마감 · 학자금 대출 내역서, 재학증명서',
     action: { kind: 'link', label: '서류 준비하기', to: '/documents/review', primary: true },
   },
   {
     id: 'questions',
-    label: '보완 질문', tone: 'warn',
-    title: '질문 3개에 답하고 다시 판정받기',
-    desc: '학자금 지원구간, 본인 소득, 부모님 주택 소유 여부를 물어봐요. 1분이면 끝나요.',
+    label: null, tone: 'plain',
+    title: '보완 질문 3개에 답하기',
+    desc: '‘확인 필요’ 정책 7개를 다시 판정해요',
     action: { kind: 'questions', label: '질문 답하기' },
   },
   {
     id: 'national',
-    label: 'D-19', tone: 'info',
-    title: '국가장학금 1월 7일(목) 18시까지 신청하기',
-    desc: '서류 제출과 가구원 동의는 1월 14일(목) 18시까지 따로 해야 해요.',
-    action: { kind: 'link', label: '신청 방법 보기', to: '/benefits/national-scholarship-1' },
+    label: '신청 후', tone: 'plain',
+    title: '국가장학금을 신청했다면 상태 바꾸기',
+    desc: '‘신청 완료’로 바꾸면 서류 마감을 따로 알려드려요',
+    action: { kind: 'link', label: '상태 바꾸기', to: '/mypage?tab=applications' },
   },
 ];
 

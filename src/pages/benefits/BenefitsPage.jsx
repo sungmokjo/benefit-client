@@ -108,16 +108,14 @@ function BenefitsPage() {
           <h2 id="bp-todo-title">지금 할 일 {todos.length}가지</h2>
           <ol className="bp-todos bx-card">
             {todos.map(todo => (
-              <li key={todo.id} className={`bp-todo bp-todo-${todo.tone}`}>
-                <span className="bp-todo-label">
-                  {todo.tone === 'warn'
-                    ? <><Mark result="check" /><span className="bp-tone-warn">{todo.label}</span></>
-                    : <span className={`bx-tag ${todo.tone === 'danger' ? 'bx-tag-urgent' : 'bx-tag-dday'}`}>{todo.label}</span>}
-                </span>
+              <li key={todo.id} className="bp-todo">
                 <div className="bp-todo-text">
                   <b>{todo.title}</b>
                   <span>{todo.desc}</span>
                 </div>
+                <span className="bp-todo-label">
+                  {todo.label && <span className={`bx-tag ${todo.tone === 'danger' ? 'bx-tag-urgent' : 'bx-tag-plain'}`}>{todo.label}</span>}
+                </span>
                 <div className="bp-todo-action">{renderTodoAction(todo)}</div>
               </li>
             ))}
