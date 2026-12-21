@@ -37,9 +37,15 @@ function ApplicationSection() {
   const count = (key) => items.filter((a) => a.group === key).length;
 
   // TODO(API) 상태 변경: API-062 PATCH /api/v1/me/applications/{applicationId} { status }
-  const changeStep = (id, step) => {
+  // value: 단계 번호(0~4) 또는 "rejected"(미선정 → 서버 NOT_SELECTED). 미선정은 멈춘 단계를 그대로 보여줘요.
+  const changeStep = (id, value) => {
     setItems((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, step, group: step === APPLY_STEPS.length - 1 ? "done" : "progress" } : a)),
+      prev.map((a) => {
+        if (a.id !== id) return a;
+        if (value === "rejected") return { ...a, group: "rejected" };
+        const step = Number(value);
+        return { ...a, step, group: step === APPLY_STEPS.length - 1 ? "done" : "progress" };
+      }),
     );
     setEditing(null);
   };
@@ -88,8 +94,8 @@ function ApplicationSection() {
                 {editing === a.id ? (
                   <select
                     className="mp-select"
-                    value={a.step}
-                    onChange={(e) => changeStep(a.id, Number(e.target.value))}
+                    value={a.group === "rejected" ? "rejected" : a.step}
+                    onChange={(e) => changeStep(a.id, e.target.value)}
                     onBlur={() => setEditing(null)}
                     autoFocus
                     aria-label="진행 상태 선택"
@@ -99,6 +105,7 @@ function ApplicationSection() {
                         {s}
                       </option>
                     ))}
+                    <option value="rejected">미선정</option>
                   </select>
                 ) : (
                   <button type="button" className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => setEditing(a.id)}>

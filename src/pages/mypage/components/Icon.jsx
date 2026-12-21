@@ -179,12 +179,6 @@ const PATHS = {
       <path d="m4.9 4.9 14.2 14.2" />
     </>
   ),
-  lock: (
-    <>
-      <rect x="3" y="11" width="18" height="11" rx="2" />
-      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-    </>
-  ),
   monitor: (
     <>
       <rect x="2" y="3" width="20" height="14" rx="2" />
@@ -212,12 +206,6 @@ const PATHS = {
     </>
   ),
   message: <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />,
-  apple: (
-    <>
-      <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z" />
-      <path d="M10 2c1 .5 2 2 2 5" />
-    </>
-  ),
 };
 
 function Icon({ name, size = 18, className = "", strokeWidth = 1.8 }) {

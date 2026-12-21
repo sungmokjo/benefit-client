@@ -3,10 +3,10 @@ import { useState } from "react";
 import { PageHeader, Card, Toggle } from "../components/ui.jsx";
 import { notifyChannels, notifyTypes } from "../mockData.js";
 
-// "21:00" → "밤 9시", "08:30" → "아침 8시 30분"
+// "21:00" → "밤 9시", "18:00" → "저녁 6시", "08:30" → "아침 8시 30분"
 function toKoreanTime(value) {
   const [h, m] = value.split(":").map(Number);
-  const period = h < 6 ? "새벽" : h < 12 ? "아침" : h < 18 ? "오후" : "밤";
+  const period = h < 6 ? "새벽" : h < 12 ? "아침" : h < 18 ? "오후" : h < 21 ? "저녁" : "밤";
   const hour = h % 12 === 0 ? 12 : h % 12;
   return `${period} ${hour}시${m ? ` ${m}분` : ""}`;
 }
@@ -38,6 +38,12 @@ function NotificationSection() {
     setSaved(false);
   };
 
+  // 방해 금지 시간을 바꾸면 '저장했어요' 표시를 지워요
+  const changeQuiet = (patch) => {
+    setQuiet((prev) => ({ ...prev, ...patch }));
+    setSaved(false);
+  };
+
   return (
     <>
       <PageHeader title="알림 설정" crumb="알림 설정" desc="어떤 알림을 어디로 받을지 정해요." />
@@ -66,7 +72,7 @@ function NotificationSection() {
               {toKoreanTime(quiet.from)} ~ {toKoreanTime(quiet.to)}에는 보내지 않아요
             </p>
           </div>
-          <Toggle checked={quiet.on} onChange={(on) => setQuiet({ ...quiet, on })} label="방해 금지 시간" />
+          <Toggle checked={quiet.on} onChange={(on) => changeQuiet({ on })} label="방해 금지 시간" />
         </div>
         <div className="mp-time-row">
           <input
@@ -74,7 +80,7 @@ function NotificationSection() {
             className="mp-input mp-input-time"
             value={quiet.from}
             disabled={!quiet.on}
-            onChange={(e) => setQuiet({ ...quiet, from: e.target.value })}
+            onChange={(e) => changeQuiet({ from: e.target.value })}
             aria-label="시작 시간"
           />
           <span>~</span>
@@ -83,7 +89,7 @@ function NotificationSection() {
             className="mp-input mp-input-time"
             value={quiet.to}
             disabled={!quiet.on}
-            onChange={(e) => setQuiet({ ...quiet, to: e.target.value })}
+            onChange={(e) => changeQuiet({ to: e.target.value })}
             aria-label="종료 시간"
           />
         </div>

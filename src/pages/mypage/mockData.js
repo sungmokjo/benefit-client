@@ -235,7 +235,6 @@ export const privacyLogs = [
 export const socialAccounts = [
   { id: "kakao", name: "카카오", connected: true, desc: "2026.12.04 연결 · jiwon***@kakao.com" },
   { id: "naver", name: "네이버", connected: false, desc: "연결되지 않음" },
-  { id: "apple", name: "Apple", connected: false, desc: "연결되지 않음" },
 ];
 
 export const devices = [

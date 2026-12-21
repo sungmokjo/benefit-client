@@ -63,7 +63,8 @@ function MyPage() {
         <aside className="mp-side">
           <div className="mp-card mp-profile">
             <div className="mp-profile-top">
-              <span className="mp-avatar">{user.name.slice(-2, -1)}</span>
+              {/* 성을 뺀 이름 첫 글자 (피그마: 이지원 → 지) */}
+              <span className="mp-avatar">{user.name.slice(1, 2)}</span>
               <div>
                 <p className="mp-profile-name">{user.name}님</p>
                 <p className="mp-profile-email">{user.email}</p>

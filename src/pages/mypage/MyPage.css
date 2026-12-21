@@ -1029,71 +1029,6 @@
   padding-top: 18px;
 }
 
-.mp-field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.mp-field-label {
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.mp-input-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 14px;
-  border: 1px solid #d5d9e2;
-  border-radius: 8px;
-  background: #fff;
-  color: var(--mp-text-3);
-  transition: border-color 0.15s;
-}
-
-.mp-input-wrap:focus-within {
-  border-color: var(--mp-primary);
-}
-
-.mp-input-wrap.is-valid {
-  border-color: var(--mp-green);
-}
-
-.mp-input-wrap.is-invalid {
-  border-color: var(--mp-red);
-}
-
-.mp-input-bare {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--mp-text);
-}
-
-.mp-root .mp-input-bare:focus-visible {
-  outline: none;
-}
-
-.mp-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--mp-text-3);
-}
-
-.mp-hint.is-valid {
-  color: var(--mp-green);
-}
-
-.mp-hint.is-invalid {
-  color: var(--mp-red);
-}
-
 .mp-inline-actions {
   display: flex;
   align-items: center;
@@ -1137,11 +1072,6 @@
 
 .mp-social-naver {
   background: #03c75a;
-  color: #fff;
-}
-
-.mp-social-apple {
-  background: #000;
   color: #fff;
 }
 

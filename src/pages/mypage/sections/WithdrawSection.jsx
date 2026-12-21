@@ -4,15 +4,14 @@ import Icon from "../components/Icon.jsx";
 import { PageHeader, Card } from "../components/ui.jsx";
 import { deletedItems, leaveReasons } from "../mockData.js";
 
-// TODO(API) 탈퇴하기 버튼: ① API-009 POST /api/v1/auth/reauthenticate (비밀번호 재인증 → reauthToken, 5분 유효)
+// TODO(API) 탈퇴하기 버튼: ① 연결된 소셜 계정으로 재인증 → reauthToken (소셜 재인증 방식은 백엔드 확인 필요, API-009는 비밀번호 기준)
 //   ② API-026 DELETE /api/v1/me  헤더 X-Reauth-Token: {reauthToken}  → 성공 시 토큰 지우고 메인으로 이동
 function WithdrawSection({ go }) {
-  const [reason, setReason] = useState(leaveReasons[0]);
+  const [reason, setReason] = useState(null); // 선택 항목이라 처음엔 아무것도 고르지 않아요
   const [etc, setEtc] = useState("");
-  const [password, setPassword] = useState("");
   const [agree, setAgree] = useState(false);
 
-  const canLeave = password.length > 0 && agree;
+  const canLeave = agree;
 
   return (
     <>
@@ -62,20 +61,6 @@ function WithdrawSection({ go }) {
 
       <Card>
         <div className="mp-form">
-          <label className="mp-field">
-            <span className="mp-field-label">비밀번호 확인</span>
-            <span className="mp-input-wrap">
-              <Icon name="lock" size={16} />
-              <input
-                type="password"
-                className="mp-input-bare"
-                placeholder="비밀번호를 입력하세요"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-              />
-            </span>
-          </label>
           <label className="mp-check-label">
             <input type="checkbox" className="mp-checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
             안내를 모두 확인했고, 탈퇴에 동의합니다.
