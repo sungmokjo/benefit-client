@@ -34,15 +34,24 @@ export function SiteIcon({ name, size = 18 }) {
   );
 }
 
-// 로고 그림 (돋보기 + 체크 + 반짝임). 머리글은 파랑, 푸터는 회색 배경에 흰색으로 써요.
+// 로고 그림 (돋보기 + 체크 + 반짝임). 손잡이를 먼저 그리고 동그라미를 덮어서 손잡이가 링 뒤로 들어가 보여요.
+// 머리글은 파랑→남보라 그라데이션, 푸터는 회색 배경에 흰색으로 써요. (색은 SiteLayout.css의 --sl-mark-* 변수)
 export function LogoMark() {
+  const paint = { stroke: 'var(--sl-mark-paint, currentColor)' };
   return (
     <span className="sl-mark">
-      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="19" cy="21" r="8.5" strokeWidth="3" />
-        <path d="m26 28.5 6 6" strokeWidth="3.6" />
-        <path d="m15 21.2 3 3 5.2-5.6" strokeWidth="2.6" />
-        <path d="M31.7 9.6q.6 3.2 3.8 3.8-3.2.6-3.8 3.8-.6-3.2-3.8-3.8 3.2-.6 3.8-3.8Z" fill="currentColor" stroke="none" opacity=".75" />
+      <svg viewBox="0 0 44 44" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <defs>
+          <linearGradient id="sl-logo-grad" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="36" y2="36">
+            <stop offset="0" stopColor="#3b8bff" />
+            <stop offset=".55" stopColor="#256ef4" />
+            <stop offset="1" stopColor="#5b3df5" />
+          </linearGradient>
+        </defs>
+        <path d="m22 24.5 10.3 10.3" strokeWidth="4.6" style={paint} />
+        <circle cx="19" cy="21" r="8.7" strokeWidth="3.4" style={{ ...paint, fill: 'var(--sl-mark-bg, #fff)' }} />
+        <path d="m15 21.2 3 3 5.2-5.6" strokeWidth="3" style={paint} />
+        <path d="M31.7 9.6q.6 3.2 3.8 3.8-3.2.6-3.8 3.8-.6-3.2-3.8-3.8 3.2-.6 3.8-3.8Z" stroke="none" style={{ fill: 'var(--sl-mark-paint, currentColor)' }} />
       </svg>
     </span>
   );

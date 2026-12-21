@@ -47,7 +47,7 @@
 .sl-logo { display: flex; align-items: center; gap: 12px; flex-shrink: 0; line-height: 1.25; }
 .sl-logo b { display: block; font-size: 24px; font-weight: 800; color: var(--sl-text); letter-spacing: -0.03em; }
 .sl-logo small { display: block; font-size: 13px; color: var(--sl-sub); }
-.sl-mark { display: grid; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid var(--sl-line-input); border-radius: 10px; background: #fff; color: var(--sl-primary); }
+.sl-mark { --sl-mark-bg: #fff; --sl-mark-paint: url(#sl-logo-grad); display: grid; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid var(--sl-line-input); border-radius: 10px; background: var(--sl-mark-bg); color: var(--sl-primary); }
 .sl-mark svg { width: 100%; height: 100%; }
 .sl-nav { display: flex; gap: 40px; height: 100%; }
 .sl-nav a { display: flex; align-items: center; height: 100%; font-weight: 700; font-size: 18px; border-bottom: 4px solid transparent; margin-bottom: -1px; }
@@ -108,7 +108,7 @@
 .sl-allmenu a { padding: 8px 0; font-weight: 600; }
 .sl-allmenu a:hover { color: var(--sl-primary); }
 .sl-foot-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 14px; }
-.sl-foot-brand .sl-mark { width: 32px; height: 32px; border: 0; border-radius: 8px; background: #6d7882; color: #fff; }
+.sl-foot-brand .sl-mark { --sl-mark-bg: #6d7882; --sl-mark-paint: currentColor; width: 32px; height: 32px; border: 0; border-radius: 8px; color: #fff; }
 .sl-foot-brand b { margin-right: 12px; color: #464c53; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; }
 .sl-footer p { margin: 2px 0; }
 
