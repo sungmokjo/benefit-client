@@ -87,6 +87,10 @@
 .sch-dot.start { background: var(--sch-green); }
 .sch-dot.alert { background: var(--sch-primary); }
 
+/* 정책 상세로 가는 일정 제목 */
+.sch-event-link:hover { color: var(--sch-primary-dark); text-decoration: underline; }
+.sch-event-link:focus-visible { outline: 2px solid var(--sch-primary); outline-offset: 2px; border-radius: 2px; }
+
 /* 목록 보기 */
 .sch-list { border-top: 1px solid var(--sch-line); }
 .sch-list-row { display: grid; grid-template-columns: 110px 56px 1fr auto; align-items: center; gap: 16px; padding: 18px 28px; border-bottom: 1px solid var(--sch-line); }

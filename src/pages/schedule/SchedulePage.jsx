@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { BASE_DATE, scheduleEvents, eventTypes } from './schedulePageData.js';
 import './SchedulePage.css';
@@ -18,6 +19,14 @@ function Icon({ name, size = 20 }) {
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
 const DAY = 24 * 60 * 60 * 1000;
+
+// 일정 제목: 누르면 그 정책의 상세 설명으로 이동해요.
+function EventLink({ event }) {
+  const to = event.policyId ? `/benefits/${event.policyId}` : `/policies?q=${encodeURIComponent(event.policyName)}`;
+  // 달력 아래쪽에서 눌러도 다음 화면은 맨 위부터 보이게 해요. 새 탭으로 열 때는 그대로 둬요.
+  const scrollTop = e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) window.scrollTo(0, 0); };
+  return <Link className="sch-event-link" to={to} onClick={scrollTop}>{event.title}</Link>;
+}
 
 function toKey(date) {
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -143,14 +152,14 @@ function SchedulePage() {
             {selectedKey && <div className="sch-day-detail">
               <b>{shortDate(selectedKey)} 일정</b>
               {selectedEvents.length
-                ? <ul>{selectedEvents.map(event => <li key={event.id}><span className={`sch-dot ${event.type}`} />{event.title}{event.time && ` · ${event.time}`} <small>{event.agency}</small></li>)}</ul>
+                ? <ul>{selectedEvents.map(event => <li key={event.id}><span className={`sch-dot ${event.type}`} /><span><EventLink event={event} />{event.time && ` · ${event.time}`}</span> <small>{event.agency}</small></li>)}</ul>
                 : <p>이 날은 등록된 일정이 없어요.</p>}
             </div>}
           </> : <div className="sch-list">
             {monthEvents.length ? monthEvents.map(event => <div key={event.id} className="sch-list-row">
               <span className="sch-list-date">{shortDate(event.date)}</span>
               <span className={`sch-label ${event.type}`}>{eventTypes[event.type]}</span>
-              <span className="sch-list-title">{event.title}{event.time && <small> · {event.time}</small>}</span>
+              <span className="sch-list-title"><EventLink event={event} />{event.time && <small> · {event.time}</small>}</span>
               <small className="sch-list-agency">{event.agency}</small>
             </div>) : <p className="sch-empty">이번 달에는 등록된 일정이 없어요.</p>}
           </div>}
@@ -161,7 +170,7 @@ function SchedulePage() {
             <h3>다가오는 일정</h3>
             {upcoming.length ? <ul className="sch-upcoming">{upcoming.map(event => <li key={event.id}>
               <span className={`sch-dday ${urgency(event.date)}`}>{dDay(event.date)}</span>
-              <div><b>{event.title}</b><small>{shortDate(event.date)}{event.time && ` ${event.time}`}</small></div>
+              <div><b><EventLink event={event} /></b><small>{shortDate(event.date)}{event.time && ` ${event.time}`}</small></div>
               <button className={`sch-notify${event.notify ? ' on' : ''}`} aria-pressed={event.notify} aria-label={`${event.title} 알림 ${event.notify ? '끄기' : '켜기'}`} title={event.notify ? '알림 켜짐' : '알림 꺼짐'} onClick={() => toggleNotify(event.id)}><Icon name={event.notify ? 'bellOn' : 'bellOff'} size={18} /></button>
             </li>)}</ul> : <p className="sch-empty">다가오는 일정이 없어요.</p>}
           </section>
