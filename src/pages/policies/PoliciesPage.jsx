@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { BookmarkButton, Icon, PageHead, SelectBox, StatusBadge, Tag } from '../benefits/ui/BenefitsUi.jsx';
 import { filterGroups, defaultFilters, judgeOptions, policies } from './policiesData.js';
@@ -8,10 +8,15 @@ import './PoliciesPage.css';
 const PAGE_SIZE = 10;
 const sortOptions = ['관련도순', '마감 임박순', '최신 등록순'];
 const ddayNumber = d => (d.startsWith('D-') ? Number(d.slice(2)) : 999);
+// 띄어쓰기·대소문자가 달라도 찾게 해요. 예) '청년 월세' → '서울시 청년월세 지원'
+const normalize = text => text.replace(/\s+/g, '').toLowerCase();
 
 export default function PoliciesPage() {
-  const [input, setInput] = useState('장학금');
-  const [query, setQuery] = useState('장학금');
+  // 검색어는 주소의 ?q= 값을 써요. 홈 검색창·많이 찾는 검색어에서도 이 주소로 들어와요.
+  const [params, setParams] = useSearchParams();
+  const query = (params.get('q') ?? '').trim();
+  const [input, setInput] = useState(query);
+  const [prevQuery, setPrevQuery] = useState(query);
   const [filters, setFilters] = useState(defaultFilters);
   const [judges, setJudges] = useState([]);
   const [showExcluded, setShowExcluded] = useState(true);
@@ -20,6 +25,13 @@ export default function PoliciesPage() {
   const [saved, setSaved] = useState({});
   const [toast, setToast] = useState('');
 
+  // 뒤로 가기나 메뉴 링크로 주소의 검색어가 바뀌면 입력창과 페이지 번호도 맞춰요.
+  if (query !== prevQuery) {
+    setPrevQuery(query);
+    setInput(query);
+    setPage(1);
+  }
+
   useEffect(() => {
     if (!toast) return undefined;
     const timer = window.setTimeout(() => setToast(''), 2400);
@@ -27,9 +39,9 @@ export default function PoliciesPage() {
   }, [toast]);
 
   const list = useMemo(() => {
-    const q = query.trim();
+    const q = normalize(query);
     const result = policies.filter(p => {
-      if (q && !`${p.title} ${p.agency} ${p.category} ${p.keywords}`.includes(q)) return false;
+      if (q && ![p.title, p.agency, p.category, p.keywords].some(text => normalize(text).includes(q))) return false;
       if (filters.category.length && !filters.category.includes(p.category)) return false;
       if (filters.status.length && !filters.status.includes(p.status)) return false;
       if (filters.region.length && !filters.region.includes(p.region)) return false;
@@ -57,7 +69,7 @@ export default function PoliciesPage() {
   }
 
   function reset() {
-    setFilters({ category: [], status: [], region: [] });
+    setFilters(defaultFilters);
     setJudges([]);
     setShowExcluded(true);
     setPage(1);
@@ -65,7 +77,8 @@ export default function PoliciesPage() {
 
   function search(e) {
     e.preventDefault();
-    setQuery(input);
+    const q = input.trim();
+    setParams(q ? { q } : {});
     setPage(1);
   }
 
