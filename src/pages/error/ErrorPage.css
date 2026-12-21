@@ -1,0 +1,81 @@
+/* 오류 페이지 (Figma 06 에러 페이지 E01~E07 v8.1). 공통 변수(--sl-*)는 SiteLayout.css */
+.er {
+  --er-blue: var(--sl-primary);
+  --er-blue-dark: var(--sl-primary-dark);
+  --er-line: var(--sl-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120px 0 72px;
+  text-align: center;
+}
+.er-code { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; color: var(--sl-sub); }
+.er h1 { margin: 24px 0 0; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.4; }
+.er-desc { margin: 8px 0 0; font-size: 18px; line-height: 1.65; color: #464c53; }
+.er-desc span { display: block; }
+.er-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+
+.er .er-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 144px; height: 60px; padding: 0 30px; border: 1px solid var(--sl-line-input); border-radius: 8px; background: #fff; color: var(--sl-text) !important; font-size: 18px; font-weight: 700; white-space: nowrap; }
+.er .er-btn:hover { background: #f6f8fb; }
+.er .er-btn-primary { border-color: var(--er-blue); background: var(--er-blue); color: #fff !important; }
+.er .er-btn-primary:hover { background: var(--er-blue-dark); }
+.er .er-btn-block { width: 100%; }
+
+.er-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 30px; width: min(560px, 100%); margin-top: 32px; padding-top: 30px; border-top: 1px solid var(--er-line); font-size: 16px; color: #464c53; }
+.er-links a { display: inline-flex; align-items: center; gap: 8px; }
+.er-links a:hover { color: var(--er-blue); text-decoration: underline; }
+
+/* E02 대신 볼 정책 */
+.er-suggest { width: min(800px, 100%); margin-top: 36px; text-align: left; }
+.er-suggest h2 { margin: 0 0 16px; font-size: 20px; font-weight: 800; }
+.er-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.er-card { position: relative; padding: 24px; border: 1px solid var(--er-line); border-radius: 12px; background: #fff; }
+.er-card:hover { border-color: #b9c6dd; }
+.er-card-top { display: flex; flex-wrap: wrap; gap: 6px; padding-right: 32px; }
+.er-badge { display: inline-flex; align-items: center; gap: 4px; padding: 0 9px; border-radius: 4px; background: var(--sl-gray); font-size: 14px; font-weight: 700; line-height: 30px; color: #464c53; }
+.er-badge-ok { padding: 0 18px; border: 1px solid currentColor; background: #fff; line-height: 28px; color: var(--sl-ok); }
+.er-badge-info { background: #eef2f7; color: var(--sl-navy); }
+.er-save { position: absolute; top: 22px; right: 20px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: #6d7882; }
+.er-save:hover { background: #f6f8fb; }
+.er-save[aria-pressed='true'] { color: var(--sl-navy); }
+.er-save[aria-pressed='true'] svg { fill: currentColor; }
+.er-card small { display: block; margin-top: 14px; font-size: 14px; color: var(--sl-sub); }
+.er-card a { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.er-card a::after { content: ''; position: absolute; inset: 0; } /* 카드 전체를 눌러도 이동 */
+.er-card a:hover { color: var(--er-blue); }
+.er-conds { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--er-line); list-style: none; font-size: 14px; color: #464c53; }
+.er-conds li { display: inline-flex; align-items: center; gap: 4px; }
+.er-conds svg { color: var(--sl-ok); }
+.er-card .er-save { z-index: 1; }
+
+/* E03 오류 번호 */
+.er-ref { display: inline-flex; align-items: center; gap: 10px; margin: 32px 0 0; padding: 0 16px; height: 48px; border-radius: 8px; background: var(--sl-gray); font-size: 16px; color: var(--sl-sub); }
+.er-ref b { color: var(--sl-text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.er-ref button { display: grid; place-items: center; padding: 2px; border: 0; background: none; color: var(--sl-sub); }
+.er-ref button:hover { color: var(--er-blue); }
+
+/* E04 점검 시간 / E05 로그인 / E07 확인 목록 상자 */
+.er-box { width: min(560px, 100%); margin-top: 32px; padding: 24px 28px; border: 1px solid var(--er-line); border-radius: 12px; background: #fff; text-align: left; }
+.er-box-label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; font-weight: 700; }
+.er-box-main { margin: 6px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.er-box p.er-box-note { margin: 6px 0 0; font-size: 15px; color: var(--sl-sub); }
+.er-box-center { width: min(440px, 100%); padding: 32px; text-align: center; box-shadow: var(--sl-shadow); }
+.er-box-center > b { display: block; margin-bottom: 16px; font-size: 17px; }
+.er-checks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 16px; color: #464c53; }
+.er-checks li { display: flex; align-items: center; gap: 8px; }
+.er-checks svg { flex-shrink: 0; color: var(--sl-ok); }
+
+.er-toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); padding: 12px 20px; border-radius: 6px; background: #1e2124; color: #fff; font-size: 14px; z-index: 30; }
+
+/* 인터넷이 끊겼을 때 화면 위에 붙는 띠 (NetworkBanner) */
+.er-offline { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 12px 20px; background: #1e2124; color: #fff; font-size: 14px; line-height: 1.5; }
+.er-offline svg { flex-shrink: 0; }
+
+@media (max-width: 640px) {
+  .er { padding: 56px 0 48px; }
+  .er h1 { font-size: 26px; }
+  .er-desc span { display: inline; }
+  .er-cards { grid-template-columns: minmax(0, 1fr); }
+  .er-actions { width: 100%; }
+  .er-actions .er-btn { flex: 1; min-width: 0; }
+}
