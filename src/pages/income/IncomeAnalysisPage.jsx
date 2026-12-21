@@ -43,6 +43,23 @@ function judge(policy, ratio, scholarshipLevel) {
 
 const STATUS_LABEL = { ok: '충족', check: '추가 정보 확인 필요', no: '미충족' };
 
+// 피그마 U13에 쓰인 아이콘 (info, calculator)
+function InfoIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />
+    </svg>
+  );
+}
+
+function CalculatorIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="16" height="20" x="4" y="2" rx="2" /><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" />
+    </svg>
+  );
+}
+
 function IncomeAnalysisPage() {
   // 입력 중인 값 (왼쪽 '내 정보' 카드)
   const [size, setSize] = useState(4);
@@ -145,12 +162,12 @@ function IncomeAnalysisPage() {
               )}
               {incomeMissing ? (
                 <p className="ia-hint ia-hint-error" id="ia-income-msg" role="alert">
-                  <span aria-hidden="true">※</span>
+                  <InfoIcon />
                   월소득을 입력해 주세요. 소득이 없으면 0을 입력해요.
                 </p>
               ) : (
                 <p className="ia-hint" id="ia-income-msg">
-                  <span aria-hidden="true">※</span>
+                  <InfoIcon />
                   {mode === 'direct'
                     ? '가구원 전체의 월평균 소득을 합쳐서 입력해요.'
                     : openRange
@@ -170,6 +187,7 @@ function IncomeAnalysisPage() {
             </fieldset>
 
             <button type="submit" className="ia-btn-primary" disabled={incomeMissing}>
+              <CalculatorIcon />
               다시 계산
             </button>
           </form>
@@ -178,7 +196,7 @@ function IncomeAnalysisPage() {
           <section className="ia-card ia-result" aria-live="polite">
             <div className="ia-result-head">
               <span>기준중위소득 대비</span>
-              <span className="ia-basis">({applied.year}년 기준)</span>
+              <span className="ia-basis">{applied.year}년 기준</span>
             </div>
             <div className="ia-result-main">
               <strong className="ia-ratio">{pct(ratio)}%</strong>
@@ -225,15 +243,17 @@ function IncomeAnalysisPage() {
 
         {/* 기준중위소득 표 */}
         <section className="ia-card ia-section">
-          <h2 className="ia-section-title">{applied.year}년 기준중위소득</h2>
-          <p className="ia-section-desc">보건복지부 고시 · 월 기준(원)</p>
+          <div className="ia-section-head">
+            <h2 className="ia-section-title">{applied.year}년 기준중위소득</h2>
+            <p className="ia-section-desc">보건복지부 고시 · 월 기준(원)</p>
+          </div>
           <div className="ia-table-wrap">
             <table className="ia-table">
               <thead>
                 <tr>
                   <th scope="col">가구원 수</th>
                   {HOUSEHOLD_SIZES.map((n) => (
-                    <th key={n} scope="col" className={n === applied.size ? 'mine' : ''}>{n}인</th>
+                    <th key={n} scope="col">{n}인</th>
                   ))}
                 </tr>
               </thead>
@@ -242,7 +262,7 @@ function IncomeAnalysisPage() {
                   <tr key={rate}>
                     <th scope="row">{rate}%</th>
                     {MEDIAN_INCOME[applied.year].map((v, i) => (
-                      <td key={i} className={i + 1 === applied.size ? 'mine' : ''}>{won(rate === 50 && MEDIAN_INCOME_HALF[applied.year] ? MEDIAN_INCOME_HALF[applied.year][i] : (v * rate) / 100)}</td>
+                      <td key={i}>{won(rate === 50 && MEDIAN_INCOME_HALF[applied.year] ? MEDIAN_INCOME_HALF[applied.year][i] : (v * rate) / 100)}</td>
                     ))}
                   </tr>
                 ))}
@@ -253,8 +273,10 @@ function IncomeAnalysisPage() {
 
         {/* 정책별 소득 기준 비교 */}
         <section className="ia-card ia-section">
-          <h2 className="ia-section-title">정책별 소득 기준 비교</h2>
-          <p className="ia-section-desc">정책마다 보는 소득 기준이 달라요</p>
+          <div className="ia-section-head">
+            <h2 className="ia-section-title">정책별 소득 기준 비교</h2>
+            <p className="ia-section-desc">정책마다 보는 소득 기준이 달라요</p>
+          </div>
           <div className="ia-table-wrap">
             <table className="ia-table ia-policy-table">
               <thead>
