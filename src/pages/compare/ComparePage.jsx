@@ -19,7 +19,10 @@ function Icon({ name, size = 16 }) {
 const statusInfo = {
   eligible: ['신청 가능성 높음', 'ok'],
   check: ['추가 정보 확인 필요', 'warn'],
+  ineligible: ['일부 조건 미충족', 'mute'],
 };
+// 모르는 판정 값이 와도 화면이 멈추지 않게 기본값을 써요.
+const unknownStatus = ['판정 정보 없음', 'mute'];
 
 function Cell({ value }) {
   const [text, judge] = value;
@@ -35,10 +38,10 @@ export default function ComparePage() {
   const [ids, setIds] = useState(initialCompareIds);
   const [picker, setPicker] = useState(false);
 
-  const selected = ids.map(id => savedPolicies.find(p => p.id === id));
+  const selected = ids.map(id => savedPolicies.find(p => p.id === id)).filter(Boolean);
   const candidates = savedPolicies.filter(p => !ids.includes(p.id));
   const canAdd = ids.length < MAX_COMPARE;
-  const hasDuplicateWarning = selected.some(p => p.duplicate[1] === 'check');
+  const hasDuplicateWarning = selected.some(p => p.duplicate?.[1] === 'check');
 
   function add(id) {
     setIds(list => (list.length < MAX_COMPARE ? [...list, id] : list));
@@ -72,10 +75,11 @@ export default function ComparePage() {
                 <tr>
                   <th scope="col" className="cp-label">비교 항목</th>
                   {selected.map(p => {
+                    const [statusText, statusTone] = statusInfo[p.status] ?? unknownStatus;
                     return (
                       <th key={p.id} scope="col">
                         <div className="cp-head">
-                          <span className={`sl-label sl-label-${statusInfo[p.status][1]}`}>{statusInfo[p.status][0]}</span>
+                          <span className={`sl-label sl-label-${statusTone}`}>{statusText}</span>
                           <button type="button" className="cp-remove" aria-label={`${p.title} 비교에서 빼기`}
                             onClick={() => setIds(list => list.filter(id => id !== p.id))}><Icon name="close" size={14} /></button>
                         </div>
