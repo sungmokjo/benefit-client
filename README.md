@@ -103,17 +103,31 @@ export default [
 ### Tailwind 4 설정 주의
 
 Tailwind 4부터는 설정을 `tailwind.config.js`가 아니라 `src/index.css`에서 합니다.
-`index.css` 맨 위가 아래 두 줄인지 확인하세요.
+`index.css` 맨 위는 아래처럼 되어 있습니다.
 
 ```css
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+  themes: light --default;
+  exclude: alert;
+}
+
+@layer base {
+  h1, h2, h3, h4 { font-weight: 700; }
+}
 ```
+
+| 설정 | 이유 |
+|---|---|
+| `themes: light --default` | 라이트 테마만 씁니다. PC가 다크 모드여도 배경이 검게 바뀌지 않습니다. |
+| `exclude: alert` | daisyUI `alert` 컴포넌트는 쓰지 않습니다. `alert`라는 클래스 이름을 다른 용도로 쓰는 화면과 겹치기 때문입니다. |
+| `h1`~`h4` 굵기 700 | 기본 스타일 초기화(preflight) 뒤에도 제목이 굵게 보이게 합니다. |
 
 - 예전(v3) 문법인 `@tailwind base;`, `@tailwind components;`, `@tailwind utilities;`는 쓰지 마세요. 클래스가 하나도 적용되지 않습니다.
 - `tailwind.config.js`는 Tailwind 4에서 자동으로 읽지 않습니다. 색상 같은 테마를 바꾸고 싶으면 `index.css`에 `@theme { ... }`로 적습니다.
 - 인터넷 예제나 AI 답변이 v3 방식(`tailwind.config.js`의 `plugins: [require("daisyui")]` 등)이면 v4 방식으로 바꿔서 쓰세요.
-- Tailwind는 기본 스타일 초기화(preflight)를 켭니다. 제목 크기, 기본 여백, 버튼 테두리가 없는 상태에서 시작하니, 필요한 모양은 클래스로 직접 넣어 주세요.
+- Tailwind는 기본 스타일 초기화(preflight)를 켭니다. 제목 크기, 기본 여백, 목록 점·번호, 버튼 테두리가 없는 상태에서 시작하니, 필요한 모양은 클래스로 직접 넣어 주세요. (예: 목록 점은 `list-disc pl-5`, 번호는 `list-decimal pl-5`)
+- 위 설정을 바꾸면 모든 페이지에 영향이 가니, 팀에 먼저 이야기해 주세요.
 
 **AI(클로드)에게 물어볼 때 팁**
 - "src/pages/auth/LoginPage.jsx에서 로그인 버튼을 daisyUI로 바꿔줘"
@@ -159,7 +173,9 @@ Tailwind 4부터는 설정을 `tailwind.config.js`가 아니라 `src/index.css`�
 | `Cannot find module ...` | `npm install`을 다시 실행 |
 | 저장해도 화면이 안 바뀜 | 터미널에서 `npm run dev`가 켜져 있는지 확인 |
 | 새 페이지 주소로 가면 빈 화면 | `이름.routes.js` 파일 이름이 `.routes.js`로 끝나는지, `export default [...]` 배열로 내보냈는지 확인 |
-| Tailwind/daisyUI 클래스가 적용 안 됨 | `src/index.css` 맨 위가 `@import "tailwindcss";`, `@plugin "daisyui";`인지 확인 (v3 문법 `@tailwind ...` 쓰면 안 됨) |
+| Tailwind/daisyUI 클래스가 적용 안 됨 | `src/index.css` 맨 위가 `@import "tailwindcss";`와 `@plugin "daisyui" { ... }`인지 확인 (v3 문법 `@tailwind ...` 쓰면 안 됨) |
+| 목록 점·번호, 제목 크기가 사라짐 | Tailwind 기본 스타일 초기화 때문입니다. `list-disc`, `text-xl` 같은 클래스로 직접 넣어 주세요 |
+| 화면이 검게 나옴 | `index.css`의 daisyUI 설정에 `themes: light --default;`가 있는지 확인 |
 | 배포(Vercel)에서만 에러 | 파일 이름 대소문자 확인 (`Main.jsx`와 `main.jsx`는 배포 서버에서 다른 파일로 봅니다) |
 
 ---
