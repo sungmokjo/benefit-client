@@ -1,7 +1,7 @@
 # YACHA (Frontend)
 
 토론 + 미니게임을 즐기는 웹 서비스의 프론트엔드 저장소입니다.
-**Vite + React + Tailwind CSS + daisyUI** 스택으로 만들어졌습니다.
+**Vite 8 + React 19 + Tailwind CSS 4 + daisyUI 5** 스택으로 만들어졌습니다.
 
 이 문서는 프론트엔드가 처음인 팀원분들도 바로 작업을 시작할 수 있도록 정리한 안내서입니다.
 
@@ -47,7 +47,7 @@ src/
 ├── App.jsx                 # 페이지 이동(라우팅) 및 상단 메뉴
 ├── App.css                 # App.jsx 전용 스타일
 ├── main.jsx                  # React 앱의 시작점 (건드릴 일 거의 없음)
-└── index.css                 # Tailwind 기본 설정 (건드릴 일 거의 없음)
+└── index.css                 # Tailwind·daisyUI 불러오기 (건드릴 일 거의 없음)
 ```
 
 **규칙: 본인이 맡은 폴더 안의 파일만 수정하세요.**
@@ -108,6 +108,19 @@ src/
 
 daisyUI 컴포넌트 목록: https://daisyui.com/components/
 
+**Tailwind 4 설정 주의**
+Tailwind 4부터는 설정을 `tailwind.config.js`가 아니라 `src/index.css`에서 합니다.
+`index.css` 맨 위가 아래 두 줄인지 확인하세요.
+
+```css
+@import "tailwindcss";
+@plugin "daisyui";
+```
+
+- 예전(v3) 문법인 `@tailwind base;`, `@tailwind components;`, `@tailwind utilities;`는 쓰지 마세요. 클래스가 하나도 적용되지 않습니다.
+- `tailwind.config.js`는 Tailwind 4에서 자동으로 읽지 않습니다. 색상 같은 테마를 바꾸고 싶으면 `index.css`에 `@theme { ... }`로 적습니다.
+- 인터넷 예제나 AI 답변이 v3 방식(`tailwind.config.js`의 `plugins: [require("daisyui")]` 등)이면 v4 방식으로 바꿔서 쓰세요.
+
 **AI(클로드)에게 물어볼 때 팁**
 - "SignupPage.jsx에서 가입하기 버튼을 daisyUI로 예쁘게 바꿔줘"
 - "MyPage.jsx 레이아웃을 카드 형태로 정리해줘"
@@ -132,6 +145,7 @@ daisyUI 컴포넌트 목록: https://daisyui.com/components/
 | 화면이 하얗게 나옴 | 콘솔(F12) 에러 메시지 확인, 오타나 태그 안 닫힌 곳 확인 |
 | `Cannot find module 'react-router-dom'` | `npm install react-router-dom` 실행했는지 확인 |
 | 저장해도 화면이 안 바뀜 | 터미널에서 `npm run dev`가 켜져 있는지 확인 |
+| Tailwind/daisyUI 클래스가 적용 안 됨 | `src/index.css` 맨 위가 `@import "tailwindcss";`, `@plugin "daisyui";`인지 확인 (v3 문법 `@tailwind ...` 쓰면 안 됨) |
 | 페이지 이동이 안 됨 | `App.jsx`의 `<Route path="..." />` 주소와 `Link to="..."` 주소가 똑같은지 확인 |
 
 ---
