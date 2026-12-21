@@ -5,11 +5,8 @@ export const filterGroups = [
   { key: 'region', label: '지역', options: ['전국', '서울특별시', '경기도'] },
 ];
 
-export const defaultFilters = {
-  category: ['장학금', '주거'],
-  status: ['신청 중', '상시'],
-  region: ['전국', '서울특별시'],
-};
+// 처음에는 필터를 비워서 모든 정책을 보여 줘요. 미리 골라 두면 검색 결과가 가려져요.
+export const defaultFilters = { category: [], status: [], region: [] };
 
 export const judgeOptions = [
   ['LIKELY', '신청 가능성 높음'],
