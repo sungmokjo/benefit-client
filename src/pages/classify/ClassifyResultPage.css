@@ -1,0 +1,25 @@
+/* 분류 결과 요약 (Figma U10): 공공 누리집 스타일 */
+.cr { max-width: 800px; padding-top: 24px; }
+.cr h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.cr-sub { margin: 8px 0 12px; color: var(--sl-text); }
+.cr-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 32px; font-size: 14px; color: var(--sl-sub); }
+.cr-tag { padding: 0 8px; border: 1px solid #b9bdc2; border-radius: 2px; color: var(--sl-text); font-size: 13px; line-height: 24px; }
+
+.cr-groups { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--sl-line-strong); }
+.cr-groups li { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px 8px; border-bottom: 1px solid var(--sl-line); }
+.cr-groups h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 18px; font-weight: 800; }
+.cr-groups p { margin: 2px 0 0; color: var(--sl-sub); font-size: 14px; }
+.cr-groups .sl-btn { min-width: 110px; }
+.cr-count { font-size: 17px; }
+.cr-ok { color: var(--sl-ok); }
+.cr-warn { color: var(--sl-warn); }
+.cr-info { color: var(--sl-primary); }
+
+.cr-foot { display: flex; align-items: center; gap: 16px; margin-top: 28px; font-size: 14px; color: var(--sl-sub); }
+.cr-go { height: 52px; min-width: 190px; font-size: 16px; }
+
+@media (max-width: 640px) {
+  .cr h1 { font-size: 26px; }
+  .cr-groups li { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .cr-foot { flex-direction: column; align-items: flex-start; }
+}
