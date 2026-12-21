@@ -8,7 +8,7 @@ import useGoBack from './useGoBack.js';
 export default function NotFoundPage() {
   const goBack = useGoBack();
   return (
-    <ErrorView icon="pageOff" code="오류 코드 404" title="페이지를 찾을 수 없어요"
+    <ErrorView icon="pinOff" code="오류 코드 404" title="페이지를 찾을 수 없어요"
       lines={['주소가 잘못됐거나, 페이지가 옮겨졌을 수 있어요.', '입력한 주소를 다시 확인해 주세요.']}
       actions={(
         <>

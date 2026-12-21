@@ -8,9 +8,9 @@ import './ErrorPage.css';
 export function QuickLinks() {
   return (
     <nav className="er-links" aria-label="바로가기">
-      <Link to="/"><Icon name="home" size={14} />홈</Link>
-      <Link to="/policies"><Icon name="search" size={14} />전체 정책 탐색</Link>
-      <Link to="/support"><Icon name="headset" size={14} />고객센터</Link>
+      <Link to="/"><Icon name="home" size={17} />홈</Link>
+      <Link to="/policies"><Icon name="search" size={17} />전체 정책 탐색</Link>
+      <Link to="/support"><Icon name="headset" size={17} />고객센터</Link>
     </nav>
   );
 }
@@ -19,7 +19,7 @@ export default function ErrorView({ icon, code, title, lines = [], actions, chil
   return (
     <SiteLayout>
       <section className="sl-wrap er" aria-labelledby="er-title">
-        <p className="er-code"><Icon name={icon} size={16} />{code}</p>
+        <p className="er-code"><Icon name={icon} size={24} strokeWidth={1.6} />{code}</p>
         <h1 id="er-title">{title}</h1>
         <p className="er-desc">
           {lines.map((line, i) => <span key={i}>{line}</span>)}

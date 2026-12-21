@@ -29,7 +29,7 @@ export default function ServerErrorPage({ errorId, onRetry }) {
   }
 
   return (
-    <ErrorView icon="serverOff" code="오류 코드 500" title="잠시 후 다시 시도해 주세요"
+    <ErrorView icon="serverBolt" code="오류 코드 500" title="잠시 후 다시 시도해 주세요"
       lines={['일시적인 문제로 화면을 불러오지 못했어요.', '문제가 계속되면 오류 번호와 함께 고객센터로 알려주세요.']}
       actions={(
         <>
@@ -41,7 +41,7 @@ export default function ServerErrorPage({ errorId, onRetry }) {
       )}>
       <p className="er-ref">
         오류 번호 <b>{id}</b>
-        <button type="button" onClick={copy} aria-label="오류 번호 복사"><Icon name="copy" size={14} /></button>
+        <button type="button" onClick={copy} aria-label="오류 번호 복사"><Icon name="copy" size={17} /></button>
       </p>
       {toast && <p className="er-toast" role="status">{toast}</p>}
     </ErrorView>

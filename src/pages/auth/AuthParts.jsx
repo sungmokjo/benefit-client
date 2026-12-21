@@ -26,7 +26,7 @@ export function TextField({
       </div>
       {message && (
         <p id={msgId} className="au-msg" role={status === 'error' ? 'alert' : undefined}>
-          {status === 'error' && <Icon name="alert" size={14} />}
+          {status === 'error' && <Icon name="alert" size={16} />}
           {status === 'ok' && <Icon name="checkCircle" size={14} />}
           {message}
         </p>
@@ -58,7 +58,7 @@ export function BirthField({ year, month, onYear, onMonth, error, hint }) {
         </div>
       </div>
       <p id={msgId} className={`au-msg${error ? '' : ' au-msg-hint'}`} role={error ? 'alert' : undefined}>
-        <Icon name={error ? 'alert' : 'info'} size={14} />
+        <Icon name={error ? 'alert' : 'info'} size={16} />
         {error || hint}
       </p>
     </fieldset>
@@ -66,8 +66,8 @@ export function BirthField({ year, month, onYear, onMonth, error, hint }) {
 }
 
 const socialButtons = [
-  { key: 'kakao', label: '카카오로 시작하기', mark: <Icon name="kakao" size={18} /> },
-  { key: 'naver', label: '네이버로 시작하기', mark: <NaverMark size={13} /> },
+  { key: 'kakao', label: '카카오로 시작하기', mark: <Icon name="kakao" size={22} /> },
+  { key: 'naver', label: '네이버로 시작하기', mark: <NaverMark size={15} /> },
 ];
 
 export function SocialButtons({ onSelect }) {
@@ -99,7 +99,7 @@ export function SocialCircles({ onSelect }) {
 export function PrivacyNote() {
   return (
     <div className="au-privacy">
-      <Icon name="shield" size={20} />
+      <Icon name="shield" size={24} />
       <b>혜택바로는 주민등록번호를 받지 않아요</b>
       <p>판정에 필요한 정보만 묻고, 모든 질문에 ‘모름/응답 안 함’을 선택할 수 있어요.</p>
     </div>

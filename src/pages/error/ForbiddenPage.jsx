@@ -14,7 +14,7 @@ export default function ForbiddenPage() {
   }
 
   return (
-    <ErrorView icon="ban" code="오류 코드 403" title="이 페이지에 접근할 권한이 없어요"
+    <ErrorView icon="shieldOff" code="오류 코드 403" title="이 페이지에 접근할 권한이 없어요"
       lines={['다른 계정으로 로그인했거나, 권한이 없는 페이지예요.', '필요하면 고객센터로 문의해 주세요.']}
       actions={(
         <>
