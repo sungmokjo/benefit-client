@@ -4,6 +4,17 @@ import FlowLayout, { FlowIcon } from '../../components/layout/FlowLayout.jsx';
 import { steps, regions, savedAnswers, TODAY } from './situationData.js';
 import './SituationInputPage.css';
 
+// "왜 묻나요?" 버튼의 동그라미 물음표. 색은 버튼 글자색을 따라가요.
+function HelpIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" />
+      <path d="M13.17 12A3 3 0 1 1 17.2 15.75 2 2 0 0 0 16 17.6V18M16 21v1" />
+    </svg>
+  );
+}
+
 // Figma "U09 상황 입력 (3/7 학업)" (02 사용자 — 약관·상황 입력·분류 결과)
 // 7단계 질문지. 주소 뒤에 ?step=3 을 붙이면 Figma와 같은 3단계 화면이 열려요.
 
@@ -85,9 +96,9 @@ function Question({ q, index, answers, setAnswer, showError }) {
           {q.title}
           {q.optional && <span className="sl-label sl-label-mute">선택</span>}
         </legend>
-        <button type="button" className="si-why" aria-expanded={whyOpen} aria-controls={whyId}
+        <button type="button" className="si-why" aria-label="왜 묻나요?" title="왜 묻나요?" aria-expanded={whyOpen} aria-controls={whyId}
           onClick={() => setWhyOpen(v => !v)}>
-          왜 묻나요?
+          <HelpIcon />
         </button>
       </div>
       {whyOpen && <p id={whyId} className="si-why-text">{q.why}</p>}
