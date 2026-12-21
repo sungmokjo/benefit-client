@@ -3,6 +3,7 @@
 // 메뉴 전환은 주소 뒤 ?tab=... 으로 합니다. (예: /mypage?tab=interest)
 // → App.jsx 라우터를 건드리지 않고 마이페이지 폴더 안에서만 동작하게 하려는 것
 import { useSearchParams } from "react-router-dom";
+import SiteLayout from "../../components/layout/SiteLayout.jsx";
 import "./MyPage.css";
 
 import Icon from "./components/Icon.jsx";
@@ -57,58 +58,60 @@ function MyPage() {
   };
 
   return (
-    <div className="mp-root">
-      <div className="mp-container">
-        {/* 왼쪽 사이드바 */}
-        <aside className="mp-side">
-          <div className="mp-card mp-profile">
-            <div className="mp-profile-top">
-              {/* 성을 뺀 이름 첫 글자 (피그마: 이지원 → 지) */}
-              <span className="mp-avatar">{user.name.slice(1, 2)}</span>
-              <div>
-                <p className="mp-profile-name">{user.name}님</p>
-                <p className="mp-profile-email">{user.email}</p>
+    <SiteLayout>
+      <div className="mp-root">
+        <div className="mp-container">
+          {/* 왼쪽 사이드바 */}
+          <aside className="mp-side">
+            <div className="mp-card mp-profile">
+              <div className="mp-profile-top">
+                {/* 성을 뺀 이름 첫 글자 (피그마: 이지원 → 지) */}
+                <span className="mp-avatar">{user.name.slice(1, 2)}</span>
+                <div>
+                  <p className="mp-profile-name">{user.name}님</p>
+                  <p className="mp-profile-email">{user.email}</p>
+                </div>
               </div>
-            </div>
-            <div className="mp-chips">
-              {user.segments.map((s) => (
-                <span key={s} className="mp-chip">
-                  {s}
-                </span>
-              ))}
-            </div>
-            <button type="button" className="mp-btn mp-btn-outline mp-btn-block" onClick={() => go("situation")}>
-              <Icon name="pencil" size={14} />내 상황 정보 수정
-            </button>
-          </div>
-
-          <nav className="mp-card mp-nav" aria-label="마이페이지 메뉴">
-            {MENU.map((g) => (
-              <div key={g.group} className="mp-nav-group">
-                <p className="mp-nav-label">{g.group}</p>
-                {g.items.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    className={`mp-nav-item ${item.key === current.key ? "is-active" : ""}`}
-                    aria-current={item.key === current.key ? "page" : undefined}
-                    onClick={() => go(item.key)}
-                  >
-                    <Icon name={item.icon} size={17} />
-                    {item.label}
-                  </button>
+              <div className="mp-chips">
+                {user.segments.map((s) => (
+                  <span key={s} className="mp-chip">
+                    {s}
+                  </span>
                 ))}
               </div>
-            ))}
-          </nav>
-        </aside>
+              <button type="button" className="mp-btn mp-btn-outline mp-btn-block" onClick={() => go("situation")}>
+                <Icon name="pencil" size={14} />내 상황 정보 수정
+              </button>
+            </div>
 
-        {/* 오른쪽 본문 */}
-        <main className="mp-main">
-          <Section go={go} />
-        </main>
+            <nav className="mp-card mp-nav" aria-label="마이페이지 메뉴">
+              {MENU.map((g) => (
+                <div key={g.group} className="mp-nav-group">
+                  <p className="mp-nav-label">{g.group}</p>
+                  {g.items.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`mp-nav-item ${item.key === current.key ? "is-active" : ""}`}
+                      aria-current={item.key === current.key ? "page" : undefined}
+                      onClick={() => go(item.key)}
+                    >
+                      <Icon name={item.icon} size={17} />
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </nav>
+          </aside>
+
+          {/* 오른쪽 본문 (main 태그는 SiteLayout에 있음) */}
+          <div className="mp-main">
+            <Section go={go} />
+          </div>
+        </div>
       </div>
-    </div>
+    </SiteLayout>
   );
 }
 

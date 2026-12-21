@@ -29,7 +29,6 @@
   font-size: 14px;
   line-height: 1.5;
   letter-spacing: -0.01em;
-  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -68,11 +67,6 @@
   outline-offset: 2px;
 }
 
-.mp-icon {
-  flex-shrink: 0;
-}
-
-/* ---------- 레이아웃 ---------- */
 /* 탭마다 내용 길이가 달라 세로 스크롤바가 생겼다 없어지면 가운데 정렬된 화면이 좌우로 움직여요.
    마이페이지에 있는 동안만 세로 스크롤바를 항상 보여 줘서 흔들리지 않게 해요.
    (scrollbar-gutter: stable은 브라우저에 따라 화면 전체에는 적용되지 않아서 overflow-y를 써요) */
@@ -80,10 +74,20 @@ html:has(.mp-root) {
   overflow-y: scroll;
 }
 
+/* 아래 규칙은 모두 .mp-root 안에 묶어요 (파일 끝까지).
+   공통 레이아웃의 ".sl-page button { font: inherit; color: inherit }" 같은 규칙보다 우선하게 하려는 것이에요. */
+.mp-root {
+
+.mp-icon {
+  flex-shrink: 0;
+}
+
+/* ---------- 레이아웃 ---------- */
 .mp-container {
-  max-width: 1280px;
+  /* 공통 상단바·하단바(.sl-wrap)와 같은 너비로 좌우 끝을 맞춤 */
+  width: min(1400px, 100% - 40px);
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding-top: 16px;
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   gap: 24px;
@@ -591,6 +595,9 @@ html:has(.mp-root) {
   font-size: 10px;
   font-weight: 800;
   line-height: 1;
+  /* 옆 글자와 눈높이를 맞추려고 살짝 내림 */
+  position: relative;
+  top: 1px;
 }
 
 .mp-footnote {
@@ -1182,7 +1189,7 @@ html:has(.mp-root) {
 @media (max-width: 900px) {
   .mp-container {
     grid-template-columns: minmax(0, 1fr);
-    padding: 24px 16px 60px;
+    padding-top: 0;
   }
 
   .mp-side {
@@ -1366,3 +1373,5 @@ html:has(.mp-root) {
     margin-left: 80px;
   }
 }
+
+} /* .mp-root 끝 */
