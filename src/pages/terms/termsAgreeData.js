@@ -1,6 +1,11 @@
 // 약관 동의 화면(Figma U08)용 임시 데이터입니다.
 // 항목 이름·설명·개인정보 표는 Figma 그대로이고,
-// 서비스 이용약관·만 14세·민감정보·알림 문서 본문은 Figma에 없어 임의로 채운 예시입니다(추측).
+// 만 14세·민감정보·알림 문서 본문은 Figma에 없어 임의로 채운 예시입니다(추측).
+// 서비스 이용약관 본문과 시행일·버전은 약관 및 정책 화면과 같은 파일(policyDocsData.js)에서 가져와요.
+
+import { termsDocs } from './policyDocsData.js';
+
+const serviceTerms = termsDocs.find(doc => doc.key === 'terms');
 
 export const signupSteps = ['계정 만들기', '이메일 인증', '약관 동의', '내 상황 입력'];
 
@@ -42,13 +47,7 @@ export const termDocs = {
     title: '서비스 이용약관',
     required: true,
     lead: '혜택바로를 이용할 때 지켜야 할 기본 약속이에요.',
-    // 문구는 약관 및 정책 화면(PR #18, termsData.js)의 이용약관과 맞췄어요. 그 PR이 머지되면 그쪽 데이터를 가져다 쓰도록 바꿀 예정이에요.
-    sections: [
-      ['제1조 (목적)', '이 약관은 혜택바로가 제공하는 맞춤형 복지·장학금 안내 서비스의 이용 조건을 정해요.'],
-      ['제2조 (서비스 내용)', '공공데이터를 바탕으로 정책을 찾아 보여 주고, 입력한 정보로 신청 가능성을 계산해 알려 드려요. 신청 가능성은 참고 결과이며, 최종 지원 여부는 담당 기관 심사로 결정돼요.'],
-      ['제3조 (회원의 의무)', '다른 사람의 정보를 입력하거나 서비스를 방해하는 행위를 하면 안 돼요.'],
-      ['제4조 (서비스 변경·중단)', '점검이나 데이터 갱신을 위해 서비스를 잠시 멈출 수 있고, 미리 공지사항으로 알려 드려요.'],
-    ],
+    sections: serviceTerms.sections.map(([head, paras], i) => [`제${i + 1}조 (${head})`, paras.join(' ')]),
   },
   age: {
     title: '만 14세 이상 확인',
@@ -75,4 +74,4 @@ export const termDocs = {
   },
 };
 
-export const termsMeta = '시행일 2026.12.04 · 버전 1.0';
+export const termsMeta = `시행일 ${serviceTerms.effective} · 버전 ${serviceTerms.version}`;

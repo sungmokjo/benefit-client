@@ -1,4 +1,8 @@
+import { useNavigate } from "react-router-dom";
+
 function RegisterPage() {
+  const navigate = useNavigate();
+
   return (
     <div className="p-4">
       <h1>회원가입</h1>
@@ -25,8 +29,8 @@ function RegisterPage() {
         <input type="password" placeholder="비밀번호를 입력하세요" />
       </div>
 
-      {/* 가입하기 */}
-      <button>가입하기</button>
+      {/* 가입하기: 다음 단계인 약관 동의 화면(/signup/terms)으로 이동 */}
+      <button type="button" onClick={() => navigate("/signup/terms")}>가입하기</button>
     </div>
   );
 }
