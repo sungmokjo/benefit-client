@@ -38,19 +38,19 @@ export default function NotificationsPage() {
 
   return (
     <SiteLayout>
-      <div className="sl-wrap nt">
+      <div className="sl-wrap nf">
         <Breadcrumb items={[['알림함']]} />
-        <div className="nt-title-row">
+        <div className="nf-title-row">
           <div>
             <h1>알림함</h1>
-            <p className="nt-sub">일정, 새 맞춤 정책, 정책 변경 소식을 모았어요</p>
+            <p className="nf-sub">일정, 새 맞춤 정책, 정책 변경 소식을 모았어요</p>
           </div>
           <button type="button" className="sl-btn" onClick={markAllRead} disabled={!unread}>모두 읽음 처리</button>
         </div>
 
-        <div className="nt-body">
-          <section className="nt-main">
-            <div className="nt-tabs" role="tablist">
+        <div className="nf-body">
+          <section className="nf-main">
+            <div className="nf-tabs" role="tablist">
               {tabs.map(([key, label]) => (
                 <button key={key} type="button" role="tab" aria-selected={tab === key}
                   className={tab === key ? 'is-active' : ''} onClick={() => setTab(key)}>
@@ -58,25 +58,25 @@ export default function NotificationsPage() {
                 </button>
               ))}
             </div>
-            <p className="nt-info">※ 읽지 않은 알림 {unread}건 · 알림은 90일 동안 보관돼요.</p>
+            <p className="nf-info">※ 읽지 않은 알림 {unread}건 · 알림은 90일 동안 보관돼요.</p>
 
             {list.length === 0 ? (
-              <p className="nt-empty">알림이 없어요.</p>
+              <p className="nf-empty">알림이 없어요.</p>
             ) : (
-              <ul className="nt-list">
+              <ul className="nf-list">
                 {list.map(n => (
                   <li key={n.id} className={n.read ? 'is-read' : 'is-unread'}>
                     <Link to={n.to} onClick={() => markRead(n.id)}>
-                      <span className="nt-type">{typeLabel[n.type]}</span>
-                      <span className="nt-text">
+                      <span className="nf-type">{typeLabel[n.type]}</span>
+                      <span className="nf-text">
                         <b>
-                          {!n.read && <em className="nt-new">새 알림</em>}
+                          {!n.read && <em className="nf-new">새 알림</em>}
                           {n.title}
                         </b>
                         <span>{n.body}</span>
                       </span>
                       <time>{n.time}</time>
-                      <span className="nt-arrow" aria-hidden="true">›</span>
+                      <span className="nf-arrow" aria-hidden="true">›</span>
                     </Link>
                   </li>
                 ))}
@@ -84,20 +84,20 @@ export default function NotificationsPage() {
             )}
           </section>
 
-          <aside className="nt-side">
+          <aside className="nf-side">
             <h2>알림 받는 방법</h2>
             <ul>
               {channels.map(([key, label]) => (
                 <li key={key}>
                   <span>{label}</span>
-                  <button type="button" role="switch" aria-checked={settings[key]} aria-label={label} className="nt-switch"
+                  <button type="button" role="switch" aria-checked={settings[key]} aria-label={label} className="nf-switch"
                     onClick={() => toggleSetting(key, label)}>
                     {settings[key] ? '켬' : '끔'}
                   </button>
                 </li>
               ))}
             </ul>
-            <Link className="sl-btn nt-more" to="/mypage?tab=notifications">알림 설정 자세히</Link>
+            <Link className="sl-btn nf-more" to="/mypage?tab=notifications">알림 설정 자세히</Link>
           </aside>
         </div>
 

@@ -1,43 +1,43 @@
 /* 알림함: 공공 누리집 스타일 */
-.nt-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--sl-line); }
-.nt h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
-.nt-sub { margin: 4px 0 0; color: var(--sl-sub); }
+.nf-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--sl-line); }
+.nf h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.nf-sub { margin: 4px 0 0; color: var(--sl-sub); }
 
-.nt-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+.nf-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
 
-.nt-tabs { display: flex; border: 1px solid var(--sl-line); border-bottom-color: var(--sl-line-strong); margin-bottom: 12px; }
-.nt-tabs button { flex: 1; border: 0; border-right: 1px solid var(--sl-line); background: var(--sl-gray); padding: 12px 8px; font-weight: 600; color: var(--sl-sub); }
-.nt-tabs button:last-child { border-right: 0; }
-.nt-tabs button span { font-weight: 400; margin-left: 2px; }
-.nt-tabs button.is-active { background: #fff; color: var(--sl-text); box-shadow: inset 0 3px 0 var(--sl-navy); }
-.nt-tabs button.is-active span { color: var(--sl-primary); font-weight: 700; }
+.nf-tabs { display: flex; border: 1px solid var(--sl-line); border-bottom-color: var(--sl-line-strong); margin-bottom: 12px; }
+.nf-tabs button { flex: 1; border: 0; border-right: 1px solid var(--sl-line); background: var(--sl-gray); padding: 12px 8px; font-weight: 600; color: var(--sl-sub); }
+.nf-tabs button:last-child { border-right: 0; }
+.nf-tabs button span { font-weight: 400; margin-left: 2px; }
+.nf-tabs button.is-active { background: #fff; color: var(--sl-text); box-shadow: inset 0 3px 0 var(--sl-navy); }
+.nf-tabs button.is-active span { color: var(--sl-primary); font-weight: 700; }
 
-.nt-info { margin: 0 0 12px; font-size: 14px; color: var(--sl-sub); }
+.nf-info { margin: 0 0 12px; font-size: 14px; color: var(--sl-sub); }
 
-.nt-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--sl-line-strong); }
-.nt-list li { border-bottom: 1px solid var(--sl-line); }
-.nt-list a { display: grid; grid-template-columns: 96px minmax(0, 1fr) 120px 16px; gap: 16px; align-items: center; padding: 18px 8px; color: inherit; text-decoration: none; }
-.nt-list a:hover { background: var(--sl-gray); }
-.nt-type { font-size: 13px; color: var(--sl-sub); }
-.nt-text { display: flex; flex-direction: column; gap: 3px; }
-.nt-text b { font-size: 16px; }
-.nt-text > span { color: var(--sl-sub); font-size: 14px; }
-.is-read .nt-text b { font-weight: 500; color: var(--sl-sub); }
-.nt-new { font-style: normal; font-size: 12px; font-weight: 700; color: var(--sl-danger); border: 1px solid currentColor; border-radius: 2px; padding: 0 5px; margin-right: 8px; vertical-align: 2px; }
-.nt-list time { font-size: 13px; color: var(--sl-sub); text-align: right; }
-.nt-arrow { color: var(--sl-sub); font-size: 20px; }
-.nt-empty { padding: 60px 0; text-align: center; color: var(--sl-sub); border-top: 2px solid var(--sl-line-strong); border-bottom: 1px solid var(--sl-line); margin: 0; }
+.nf-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--sl-line-strong); }
+.nf-list li { border-bottom: 1px solid var(--sl-line); }
+.nf-list a { display: grid; grid-template-columns: 96px minmax(0, 1fr) 120px 16px; gap: 16px; align-items: center; padding: 18px 8px; color: inherit; text-decoration: none; }
+.nf-list a:hover { background: var(--sl-gray); }
+.nf-type { font-size: 13px; color: var(--sl-sub); }
+.nf-text { display: flex; flex-direction: column; gap: 3px; }
+.nf-text b { font-size: 16px; }
+.nf-text > span { color: var(--sl-sub); font-size: 14px; }
+.is-read .nf-text b { font-weight: 500; color: var(--sl-sub); }
+.nf-new { font-style: normal; font-size: 12px; font-weight: 700; color: var(--sl-danger); border: 1px solid currentColor; border-radius: 2px; padding: 0 5px; margin-right: 8px; vertical-align: 2px; }
+.nf-list time { font-size: 13px; color: var(--sl-sub); text-align: right; }
+.nf-arrow { color: var(--sl-sub); font-size: 20px; }
+.nf-empty { padding: 60px 0; text-align: center; color: var(--sl-sub); border-top: 2px solid var(--sl-line-strong); border-bottom: 1px solid var(--sl-line); margin: 0; }
 
-.nt-side { border-top: 2px solid var(--sl-line-strong); }
-.nt-side h2 { margin: 0; padding: 14px 0; font-size: 17px; border-bottom: 1px solid var(--sl-line); }
-.nt-side ul { list-style: none; margin: 0 0 16px; padding: 0; }
-.nt-side li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--sl-line); font-size: 15px; }
-.nt-switch { min-width: 52px; height: 28px; border: 1px solid #b9bdc2; border-radius: 2px; background: #fff; font-size: 13px; font-weight: 700; color: var(--sl-sub); }
-.nt-switch[aria-checked='true'] { border-color: var(--sl-navy); background: var(--sl-navy); color: #fff; }
-.nt-more { width: 100%; }
+.nf-side { border-top: 2px solid var(--sl-line-strong); }
+.nf-side h2 { margin: 0; padding: 14px 0; font-size: 17px; border-bottom: 1px solid var(--sl-line); }
+.nf-side ul { list-style: none; margin: 0 0 16px; padding: 0; }
+.nf-side li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--sl-line); font-size: 15px; }
+.nf-switch { min-width: 52px; height: 28px; border: 1px solid #b9bdc2; border-radius: 2px; background: #fff; font-size: 13px; font-weight: 700; color: var(--sl-sub); }
+.nf-switch[aria-checked='true'] { border-color: var(--sl-navy); background: var(--sl-navy); color: #fff; }
+.nf-more { width: 100%; }
 
 @media (max-width: 900px) {
-  .nt-body { grid-template-columns: 1fr; }
-  .nt-list a { grid-template-columns: minmax(0, 1fr) 16px; }
-  .nt-type, .nt-list time { display: none; }
+  .nf-body { grid-template-columns: 1fr; }
+  .nf-list a { grid-template-columns: minmax(0, 1fr) 16px; }
+  .nf-type, .nf-list time { display: none; }
 }
