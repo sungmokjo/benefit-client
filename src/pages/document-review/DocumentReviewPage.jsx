@@ -30,20 +30,22 @@ export default function DocumentReviewPage() {
   function addFiles(fileList) {
     const files = Array.from(fileList);
     const valid = files.filter(f => ACCEPT.includes(f.type) && f.size <= MAX_SIZE);
-    if (valid.length < files.length) setToast('PDF, JPG, PNG 파일만, 파일당 10MB 이하로 올릴 수 있어요');
-    const room = MAX_FILES - uploaded;
-    if (valid.length > room) setToast(`최대 ${MAX_FILES}개까지 올릴 수 있어요`);
-    const added = valid.slice(0, Math.max(0, room)).map((f, i) => ({
+    const room = Math.max(0, MAX_FILES - uploaded);
+    const added = valid.slice(0, room).map((f, i) => ({
       id: `upload-${Date.now()}-${i}`,
       name: f.name,
       info: `업로드 ${nowLabel()} · 마스킹 처리 중`,
       result: 'check',
       note: '검토 중이에요. 잠시 뒤 결과가 표시돼요. (예시 화면에서는 자동 검토를 하지 않아요)',
     }));
-    if (added.length) {
-      setResults(prev => [...added, ...prev]);
-      if (valid.length === files.length && valid.length <= room) setToast(`${added.length}개 파일을 올렸어요`);
-    }
+    if (added.length) setResults(prev => [...added, ...prev]);
+
+    // 안내가 여러 개면 한 번에 합쳐서 보여 줘요.
+    const messages = [];
+    if (added.length) messages.push(`${added.length}개 파일을 올렸어요`);
+    if (valid.length < files.length) messages.push('PDF, JPG, PNG 파일만, 파일당 10MB 이하로 올릴 수 있어요');
+    if (valid.length > room) messages.push(`최대 ${MAX_FILES}개까지 올릴 수 있어요`);
+    if (messages.length) setToast(messages.join(' · '));
   }
 
   function onDrop(e) {
@@ -54,7 +56,7 @@ export default function DocumentReviewPage() {
 
   function remove(item) {
     setResults(prev => prev.filter(r => r.id !== item.id));
-    setToast(`'${item.name}'을 삭제했어요`);
+    setToast('삭제했어요');
   }
 
   return (
@@ -73,7 +75,7 @@ export default function DocumentReviewPage() {
             <div
               className={dragging ? 'dr-drop is-dragging' : 'dr-drop'}
               onDragOver={e => { e.preventDefault(); setDragging(true); }}
-              onDragLeave={() => setDragging(false)}
+              onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }}
               onDrop={onDrop}
             >
               <p className="dr-drop-title">서류 파일을 끌어다 놓거나 선택하세요</p>
