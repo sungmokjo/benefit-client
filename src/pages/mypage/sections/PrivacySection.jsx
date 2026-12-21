@@ -6,7 +6,10 @@ import { consents as initialConsents, privacyLogs } from "../mockData.js";
 // TODO(API) 열람하기: API-022 GET /api/v1/me/privacy
 // TODO(API) 파일 요청: API-023 POST /api/v1/me/privacy/exports (202 + exportId) → API-024 GET /api/v1/me/privacy/exports/{exportId} 로 상태 확인·다운로드
 // TODO(API) 항목별 삭제: API-025 DELETE /api/v1/me/profile/items/{itemKey}
-// TODO(API) 처리 정지 요청: 명세서에 API 없음 → 백엔드 확인 필요
+// TODO(API) 처리 정지 요청: POST /api/v1/me/privacy/suspension-requests { content }(1000자 이하)
+//   내 요청 목록: GET /api/v1/me/privacy/suspension-requests
+//     항목 { requestId, content, status: RECEIVED(접수)|COMPLETED(처리 완료)|REJECTED(거절), result, createdAt, dueAt(접수 후 10일), processedAt }
+//   처리 중인 요청이 있는데 또 보내면 409 SUSPENSION_REQUEST_IN_PROGRESS → error.message 표시
 const ACTIONS = [
   { icon: "eye", tone: "blue", title: "내 정보 열람", desc: "저장된 개인정보와 판정 기록을 한 화면에서 확인해요", button: "열람하기" },
   { icon: "download", tone: "blue", title: "내보내기", desc: "내 정보를 JSON·CSV 파일로 내려받아요", button: "파일 요청" },

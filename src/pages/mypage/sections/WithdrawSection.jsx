@@ -8,9 +8,11 @@ import { deletedItems, leaveReasons } from "../mockData.js";
 //   ① 가입한 소셜(카카오·네이버) 로그인 창 → 인가 코드 받기
 //   ② API-009 POST /api/v1/auth/reauthenticate { authorizationCode, redirectUri, state(네이버만) } → { reauthToken, expiresIn: 300 }
 //      다른 소셜 계정으로 로그인하면 REAUTH_FAILED(401)
-//   ③ API-026 DELETE /api/v1/me  헤더 X-Reauth-Token: {reauthToken} → 204, 성공 시 토큰 지우고 메인으로 이동
+//   ③ API-026 DELETE /api/v1/me  헤더 X-Reauth-Token: {reauthToken}(5분 유효) → 204, 성공 시 토큰 지우고 메인으로 이동
+//      본문(선택): { reason, reasonDetail } — reason은 leaveReasons의 code, reasonDetail은 기타 입력(200자 이하)
+//      이유를 고르지 않았으면 본문 없이 보내도 탈퇴돼요
 function WithdrawSection({ go }) {
-  const [reason, setReason] = useState(null); // 선택 항목이라 처음엔 아무것도 고르지 않아요
+  const [reason, setReason] = useState(null); // 선택 항목이라 처음엔 아무것도 고르지 않아요 (값: reason code)
   const [etc, setEtc] = useState("");
   const [agree, setAgree] = useState(false);
 
@@ -45,16 +47,17 @@ function WithdrawSection({ go }) {
       <Card title="떠나시는 이유를 알려주세요 (선택)">
         <div className="mp-radio-list" role="radiogroup">
           {leaveReasons.map((r) => (
-            <label key={r} className="mp-radio">
-              <input type="radio" name="leave-reason" checked={reason === r} onChange={() => setReason(r)} />
-              <span>{r}</span>
+            <label key={r.code} className="mp-radio">
+              <input type="radio" name="leave-reason" checked={reason === r.code} onChange={() => setReason(r.code)} />
+              <span>{r.label}</span>
             </label>
           ))}
-          {reason === "기타" && (
+          {reason === "OTHER" && (
             <textarea
               className="mp-input mp-textarea"
               rows={3}
-              placeholder="불편했던 점을 자유롭게 적어 주세요"
+              maxLength={200}
+              placeholder="불편했던 점을 자유롭게 적어 주세요 (200자 이하)"
               value={etc}
               onChange={(e) => setEtc(e.target.value)}
             />

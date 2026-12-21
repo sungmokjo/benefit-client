@@ -203,11 +203,6 @@ export const situation = [
 ];
 
 // M06 알림 설정 (NTF-02, NTF-03)
-export const notifyChannels = [
-  { id: "push", title: "앱 푸시", desc: "혜택바로 앱 설치 기기 1대", on: true },
-  { id: "kakao", title: "카카오 알림톡", desc: "준비 중이에요", on: false, disabled: true },
-];
-
 // 화면 알림 분류 5개 — id는 API-052/053 categories 키와 같음 (알림함 항목의 category는 서버가 계산해서 줌)
 export const notifyTypes = [
   { id: "applicationSchedule", title: "신청 일정", desc: "관심 정책의 시작일, 마감 7일 전, 1일 전", on: true }, // APPLICATION_SCHEDULE
@@ -232,10 +227,8 @@ export const privacyLogs = [
 ];
 
 // M08 계정 설정 (PRF-03)
-export const socialAccounts = [
-  { id: "kakao", name: "카카오", connected: true, desc: "2026.12.04 연결 · jiwon***@kakao.com" },
-  { id: "naver", name: "네이버", connected: false, desc: "연결되지 않음" },
-];
+// 가입한 소셜 계정 (회원당 1개)
+export const signupAccount = { provider: "kakao", name: "카카오", desc: "2026.12.04 가입 · jiwon***@kakao.com" };
 
 // M09 회원 탈퇴
 export const deletedItems = [
@@ -245,10 +238,13 @@ export const deletedItems = [
   "서류 검토 파일과 결과",
 ];
 
+// code = API-026 본문의 reason 값
 export const leaveReasons = [
-  "원하는 정책이 없어요",
-  "판정 결과가 정확하지 않아요",
-  "알림이 너무 많아요",
-  "개인정보가 걱정돼요",
-  "기타",
+  { code: "NO_USEFUL_BENEFIT", label: "받을 수 있는 혜택이 없어요" },
+  { code: "INACCURATE_RESULT", label: "판정 결과가 정확하지 않아요" },
+  { code: "HARD_TO_USE", label: "사용하기 어려워요" },
+  { code: "TOO_MANY_NOTIFICATIONS", label: "알림이 너무 많아요" },
+  { code: "PRIVACY_CONCERN", label: "개인정보가 걱정돼요" },
+  { code: "ALREADY_RECEIVED", label: "이미 혜택을 받았어요" },
+  { code: "OTHER", label: "기타" },
 ];
