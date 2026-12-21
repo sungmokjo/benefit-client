@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
-import { summary, todos, tabs, judgeInfo, policies, excluded, questions } from './benefitsData.js';
+import { summary, todos, tabs, judgeInfo, policies, excluded, questions, initialSavedIds } from './benefitsData.js';
 import './BenefitsPage.css';
 
 const categories = ['전체', ...new Set(policies.map(p => p.category))];
@@ -19,13 +19,23 @@ function BenefitsPage() {
   const [tab, setTab] = useState('all');
   const [category, setCategory] = useState('전체');
   const [sort, setSort] = useState(sorts[0]);
-  const [saved, setSaved] = useState({ 'national-scholarship-1': true, 'seoul-youth-rent': true });
+  const [saved, setSaved] = useState(() => Object.fromEntries(initialSavedIds.map(id => [id, true])));
   const [alerts, setAlerts] = useState({});
   const [expanded, setExpanded] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [answers, setAnswers] = useState({});
   const [answered, setAnswered] = useState(false);
   const [toast, setToast] = useState('');
+  const dialogRef = useRef(null);
+
+  // 질문 창: 열리면 첫 번째 선택지로 포커스, Esc로 닫기
+  useEffect(() => {
+    if (!dialogOpen) return undefined;
+    dialogRef.current?.querySelector('input')?.focus();
+    const onKey = e => { if (e.key === 'Escape') setDialogOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dialogOpen]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -44,7 +54,7 @@ function BenefitsPage() {
   function toggleSave(p) {
     const next = !saved[p.id];
     setSaved(prev => ({ ...prev, [p.id]: next }));
-    setToast(next ? `'${p.title}'을 관심 정책에 담았어요` : '관심 정책에서 뺐어요');
+    setToast(next ? '관심 정책에 담았어요' : '관심 정책에서 뺐어요');
   }
 
   function toggleAlert(p) {
@@ -129,9 +139,9 @@ function BenefitsPage() {
         <section className="bp-section" aria-labelledby="bp-list-title">
           <h2 id="bp-list-title">내게 맞는 정책</h2>
           <div className="bp-list-head">
-            <div className="bp-tabs" role="tablist">
+            <div className="bp-tabs" role="group" aria-label="판정 상태로 보기">
               {tabs.map(([key, label]) => (
-                <button key={key} type="button" role="tab" aria-selected={tab === key}
+                <button key={key} type="button" aria-pressed={tab === key}
                   className={tab === key ? 'is-active' : ''} onClick={() => setTab(key)}>
                   {label} <span>{count(key)}</span>
                 </button>
@@ -224,7 +234,7 @@ function BenefitsPage() {
 
       {dialogOpen && (
         <div className="bp-overlay" onClick={() => setDialogOpen(false)}>
-          <form role="dialog" aria-modal="true" aria-labelledby="bp-q-title" className="bp-dialog"
+          <form ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="bp-q-title" className="bp-dialog"
             onClick={e => e.stopPropagation()} onSubmit={saveAnswers}>
             <h2 id="bp-q-title">질문 {questions.length}개에 답하기</h2>
             <p>답하면 &lsquo;추가 정보 확인 필요&rsquo; 정책을 다시 판정해요.</p>

@@ -84,6 +84,9 @@ export const policies = [
   },
 ];
 
+// 관심 정책으로 이미 저장한 정책 id(예시)
+export const initialSavedIds = ['national-scholarship-1', 'seoul-youth-rent'];
+
 export const excluded = [
   ['서울 청년수당', '졸업 후 미취업 청년 대상이에요 (입력: 대학 재학 중)'],
   ['청년도약계좌', '개인소득이 있어야 신청할 수 있어요 (입력: 소득 없음)'],
