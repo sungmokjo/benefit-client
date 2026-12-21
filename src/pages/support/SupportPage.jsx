@@ -32,25 +32,25 @@ export default function SupportPage() {
 
   return (
     <SiteLayout>
-      <div className="sl-wrap sp">
-        <Breadcrumb items={[['고객지원'], ['고객센터']]} />
-        <div className="sp-title-row">
+      <div className="sl-wrap cs">
+        <Breadcrumb items={[['고객지원', '/support'], ['고객센터']]} />
+        <div className="cs-title-row">
           <div>
             <h1>고객센터</h1>
-            <p className="sp-sub">자주 묻는 질문에서 먼저 찾아보고, 없으면 1:1로 물어보세요</p>
+            <p className="cs-sub">자주 묻는 질문에서 먼저 찾아보고, 없으면 1:1로 물어보세요</p>
           </div>
           <PageTools onShare={setToast} />
         </div>
 
-        <form className="sp-search" role="search" onSubmit={e => e.preventDefault()}>
+        <form className="cs-search" role="search" onSubmit={e => e.preventDefault()}>
           <SiteIcon name="search" size={18} />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="궁금한 내용을 검색하세요" aria-label="자주 묻는 질문 검색" />
         </form>
 
-        <div className="sp-layout">
-          <section aria-labelledby="sp-faq-title">
-            <h2 id="sp-faq-title" className="sp-hidden">자주 묻는 질문</h2>
-            <div className="sp-tabs" role="tablist" aria-label="질문 분류">
+        <div className="cs-layout">
+          <section aria-labelledby="cs-faq-title">
+            <h2 id="cs-faq-title" className="cs-hidden">자주 묻는 질문</h2>
+            <div className="cs-tabs" role="tablist" aria-label="질문 분류">
               {faqTabs.map(([key, label]) => (
                 <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'is-active' : ''}
                   onClick={() => setParams(key === 'all' ? {} : { tab: key }, { replace: true })}>
@@ -59,45 +59,43 @@ export default function SupportPage() {
               ))}
             </div>
 
-            <ul className="sp-faq">
+            <ul className="cs-faq">
               {list.map(f => {
                 const isOpen = open.has(f.id);
                 return (
                   <li key={f.id} className={isOpen ? 'is-open' : ''}>
-                    <button type="button" aria-expanded={isOpen} aria-controls={`sp-a-${f.id}`} onClick={() => toggle(f.id)}>
-                      <span className="sp-q" aria-hidden="true">Q</span>
-                      <span className="sp-q-text">{f.q}</span>
-                      <span className="sp-arrow" aria-hidden="true"><SiteIcon name="chevron" size={16} /></span>
+                    <button type="button" aria-expanded={isOpen} aria-controls={`cs-a-${f.id}`} onClick={() => toggle(f.id)}>
+                      <span className="cs-q" aria-hidden="true">Q</span>
+                      <span className="cs-q-text">{f.q}</span>
+                      <span className="cs-arrow" aria-hidden="true"><SiteIcon name="chevron" size={16} /></span>
                     </button>
-                    {isOpen && (
-                      <div id={`sp-a-${f.id}`} className="sp-answer">
-                        <span className="sp-a" aria-hidden="true">A</span>
-                        <p>{f.a}</p>
-                      </div>
-                    )}
+                    <div id={`cs-a-${f.id}`} className="cs-answer" hidden={!isOpen}>
+                      <span className="cs-a" aria-hidden="true">A</span>
+                      <p>{f.a}</p>
+                    </div>
                   </li>
                 );
               })}
               {list.length === 0 && (
-                <li className="sp-empty">
+                <li className="cs-empty">
                   찾는 질문이 없어요. <Link to="/support/inquiry">1:1 문의</Link>로 물어보세요.
                 </li>
               )}
             </ul>
           </section>
 
-          <aside className="sp-side">
-            <section className="sp-box">
-              <div className="sp-box-head">
+          <aside className="cs-side">
+            <section className="cs-box">
+              <div className="cs-box-head">
                 <h2>내 문의</h2>
-                <Link className="sl-btn sl-btn-primary sp-ask" to="/support/inquiry">1:1 문의하기</Link>
+                <Link className="sl-btn sl-btn-primary cs-ask" to="/support/inquiry">1:1 문의하기</Link>
               </div>
-              <ul className="sp-mine">
+              <ul className="cs-mine">
                 {myInquiries.map(item => {
                   const [label, tone] = inquiryStatus[item.status];
                   return (
                     <li key={item.id}>
-                      <div className="sp-mine-meta">
+                      <div className="cs-mine-meta">
                         <span className={`sl-label sl-label-${tone}`}>{label}</span>
                         <span>{item.date}</span>
                       </div>
@@ -108,10 +106,10 @@ export default function SupportPage() {
               </ul>
             </section>
 
-            <section className="sp-box sp-box-gray">
+            <section className="cs-box cs-box-gray">
               <h2>정책 정보가 틀렸나요?</h2>
               <p>1:1 문의에서 ‘정책 정보 오류’를 고르면 담당자가 공고 원문을 확인해요.</p>
-              <Link className="sl-btn sp-full" to="/support/inquiry?type=policy">1:1 문의하기</Link>
+              <Link className="sl-btn cs-full" to="/support/inquiry?type=policy">1:1 문의하기</Link>
             </section>
           </aside>
         </div>
