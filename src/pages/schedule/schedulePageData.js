@@ -1,4 +1,7 @@
 // 디자인 확인용 예시 데이터입니다. 실제 정책 일정이 아니며, API가 연결되면 교체합니다.
+// 목업 단계에서는 '오늘'을 실제 날짜가 아니라 이 기준일로 고정합니다. 실제 데이터가 연결되면 new Date()로 바꿉니다.
+export const BASE_DATE = '2026-12-19';
+
 // type: deadline(마감) · start(시작) · alert(알림)
 export const scheduleEvents = [
   { id: 1, date: '2026-12-01', type: 'start', short: '청년월세 시작', title: '서울시 청년월세 신청 시작', agency: '서울시', notify: true },
