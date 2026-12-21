@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
-import { pastVersions, termsDocs } from './policyDocsData.js';
+import { termsDocs } from './policyDocsData.js';
 import './TermsPage.css';
 
 // Figma U24 약관·개인정보 처리방침
 export default function TermsPage() {
   const [params, setParams] = useSearchParams();
-  const doc = termsDocs.find(d => d.key === params.get('doc')) ?? termsDocs[1];
+  const doc = termsDocs.find(d => d.key === params.get('doc')) ?? termsDocs.find(d => d.key === 'privacy');
   const [version, setVersion] = useState('current');
   const [toast, setToast] = useState('');
 
@@ -22,7 +22,9 @@ export default function TermsPage() {
     setParams(key === 'privacy' ? {} : { doc: key }, { replace: true });
   }
 
-  const oldVersion = pastVersions.find(v => v.value === version && v.value !== 'current');
+  const history = doc.history ?? [];
+  const oldVersion = history.find(v => v.version === version);
+  const shown = oldVersion ?? doc;
 
   return (
     <SiteLayout>
@@ -49,11 +51,12 @@ export default function TermsPage() {
             <header className="tm-doc-head">
               <div>
                 <h2>{doc.label}</h2>
-                <p>시행일 {doc.effective} · 버전 {doc.version}</p>
+                <p>시행일 {shown.effective} · 버전 {shown.version}</p>
               </div>
-              <select value={version} onChange={e => setVersion(e.target.value)} aria-label="이전 버전 보기">
-                {pastVersions.map(v => (
-                  <option key={v.value} value={v.value}>{v.value === 'current' ? '이전 버전 보기' : v.label}</option>
+              <select value={version} onChange={e => setVersion(e.target.value)} aria-label="이전 버전 보기" disabled={history.length === 0}>
+                <option value="current">{history.length ? (oldVersion ? '현재 버전으로 돌아가기' : '이전 버전 보기') : '이전 버전 없음'}</option>
+                {history.map(v => (
+                  <option key={v.version} value={v.version}>버전 {v.version} ({v.effective}{v.note ? ` ${v.note}` : ''})</option>
                 ))}
               </select>
             </header>
@@ -61,7 +64,7 @@ export default function TermsPage() {
             {oldVersion && (
               <div className="tm-box">
                 <b>이전 버전</b>
-                <p>{oldVersion.label} 내용이에요. 지금 시행 중인 버전이 아니에요. <button type="button" onClick={() => setVersion('current')}>현재 버전 보기</button></p>
+                <p>버전 {oldVersion.version}({oldVersion.effective} 시행) 내용이에요. 지금 시행 중인 버전이 아니에요. <button type="button" onClick={() => setVersion('current')}>현재 버전 보기</button></p>
               </div>
             )}
             {!oldVersion && doc.notice && (
@@ -72,7 +75,7 @@ export default function TermsPage() {
             )}
 
             <ol className="tm-sections">
-              {doc.sections.map(([title, lines]) => (
+              {shown.sections.map(([title, lines]) => (
                 <li key={title}>
                   <h3>{title}</h3>
                   {lines.map(line => <p key={line}>{line}</p>)}
