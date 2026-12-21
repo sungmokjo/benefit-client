@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FlowLayout from '../../components/layout/FlowLayout.jsx';
-import { signupSteps, termItems, termDocs, termsMeta } from './termsData.js';
+import { signupSteps, termItems, termDocs, termsMeta } from './termsAgreeData.js';
 import './TermsAgreePage.css';
 
 // Figma "U08 약관 동의" (02 사용자 — 약관·상황 입력·분류 결과)
@@ -25,7 +25,7 @@ function TermDoc({ doc }) {
           </thead>
           <tbody>
             {doc.table.rows.map(row => (
-              <tr key={row[0]}>{row.map(cell => <td key={cell}>{cell}</td>)}</tr>
+              <tr key={row[0]}>{row.map((cell, i) => <td key={doc.table.head[i]}>{cell}</td>)}</tr>
             ))}
           </tbody>
         </table>
