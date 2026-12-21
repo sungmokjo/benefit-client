@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
-import { pastVersions, termsDocs } from './termsData.js';
+import { pastVersions, termsDocs } from './policyDocsData.js';
 import './TermsPage.css';
 
 // Figma U24 약관·개인정보 처리방침
