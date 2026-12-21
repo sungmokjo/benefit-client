@@ -16,10 +16,13 @@ function Icon({ name, size = 16 }) {
   );
 }
 
+// 판정 상태 키는 API 명세의 MatchStatus 값이에요(PARTIAL·INELIGIBLE 이름은 명세 확인 전 임시).
 const statusInfo = {
-  eligible: ['신청 가능성 높음', 'ok'],
-  check: ['추가 정보 확인 필요', 'warn'],
-  ineligible: ['일부 조건 미충족', 'mute'],
+  LIKELY: ['신청 가능성 높음', 'ok'],
+  NEEDS_INFO: ['추가 정보 확인 필요', 'warn'],
+  UPCOMING: ['모집 예정', 'info'],
+  PARTIAL: ['일부 조건 미충족', 'mute'],
+  INELIGIBLE: ['해당하지 않음', 'mute'],
 };
 // 모르는 판정 값이 와도 화면이 멈추지 않게 기본값을 써요.
 const unknownStatus = ['판정 정보 없음', 'mute'];
