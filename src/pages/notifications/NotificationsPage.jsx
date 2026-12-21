@@ -90,14 +90,14 @@ export default function NotificationsPage() {
               {channels.map(([key, label]) => (
                 <li key={key}>
                   <span>{label}</span>
-                  <button type="button" role="switch" aria-checked={settings[key]} className="nt-switch"
+                  <button type="button" role="switch" aria-checked={settings[key]} aria-label={label} className="nt-switch"
                     onClick={() => toggleSetting(key, label)}>
                     {settings[key] ? '켬' : '끔'}
                   </button>
                 </li>
               ))}
             </ul>
-            <Link className="sl-btn nt-more" to="/mypage">알림 설정 자세히</Link>
+            <Link className="sl-btn nt-more" to="/mypage?tab=notifications">알림 설정 자세히</Link>
           </aside>
         </div>
 
