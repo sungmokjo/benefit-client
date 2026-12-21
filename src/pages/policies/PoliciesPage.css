@@ -38,10 +38,10 @@
 .pl-agency { font-size: 14px; color: var(--sl-sub); }
 .pl-reason { margin: 6px 0 0; padding: 10px 12px; background: var(--sl-gray); font-size: 14px; border-left: 3px solid var(--sl-line); }
 .pl-reason b { margin-right: 6px; }
-.pl-reason-high { border-left-color: var(--sl-ok); }
-.pl-reason-high b { color: var(--sl-ok); }
-.pl-reason-check { border-left-color: var(--sl-warn); }
-.pl-reason-check b { color: var(--sl-warn); }
+.pl-reason-ok { border-left-color: var(--sl-ok); }
+.pl-reason-ok b { color: var(--sl-ok); }
+.pl-reason-warn { border-left-color: var(--sl-warn); }
+.pl-reason-warn b { color: var(--sl-warn); }
 .pl-reason-no b { color: var(--sl-sub); }
 .pl-save { flex: 0 0 auto; min-width: 116px; }
 .pl-empty { padding: 60px 0; text-align: center; color: var(--sl-sub); border-bottom: 1px solid var(--sl-line); margin: 0; }

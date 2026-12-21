@@ -32,7 +32,7 @@ export default function PoliciesPage() {
       if (filters.category.length && !filters.category.includes(p.category)) return false;
       if (filters.status.length && !filters.status.includes(p.status)) return false;
       if (filters.region.length && !filters.region.includes(p.region)) return false;
-      const excluded = p.judge === 'no' || p.judge === 'partial';
+      const excluded = p.judge === 'INELIGIBLE' || p.judge === 'PARTIAL';
       if (excluded) return showExcluded;
       if (judges.length && !judges.includes(p.judge)) return false;
       return true;
@@ -145,7 +145,7 @@ export default function PoliciesPage() {
               <ul className="pl-list">
                 {shown.map(p => {
                   const [label, tone] = judgeInfo[p.judge];
-                  const excluded = p.judge === 'no' || p.judge === 'partial';
+                  const excluded = p.judge === 'INELIGIBLE' || p.judge === 'PARTIAL';
                   return (
                     <li key={p.id} className={excluded ? 'is-excluded' : ''}>
                       <div className="pl-item-main">
@@ -156,7 +156,7 @@ export default function PoliciesPage() {
                         </div>
                         <Link to={`/benefits/${p.id}`} className="pl-item-title">{p.title}</Link>
                         <span className="pl-agency">{p.agency}</span>
-                        <p className={`pl-reason pl-reason-${excluded ? 'no' : p.judge}`}>
+                        <p className={`pl-reason pl-reason-${excluded ? 'no' : tone}`}>
                           <b>{excluded ? '해당하지 않는 이유' : '판정 근거'}</b> {p.reason}
                         </p>
                       </div>
