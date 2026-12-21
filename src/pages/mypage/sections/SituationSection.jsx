@@ -21,7 +21,7 @@ function SituationSection() {
         }
       />
 
-      <div className="mp-notice mp-tone-blue mp-notice-wide">
+      <div className="mp-notice mp-notice-gray mp-notice-wide">
         <Icon name="info" size={18} />
         <div>
           <p className="mp-notice-title">정보를 바꾸면 영향을 받는 정책만 다시 판정해요</p>

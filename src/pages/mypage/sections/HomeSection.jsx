@@ -23,13 +23,14 @@ function HomeSection({ go }) {
         <ul className="mp-card mp-home-list">
           {todos.map((t) => (
             <li key={t.id} className="mp-home-row">
-              <span className="mp-home-dday">
-                <span className={`mp-home-badge mp-tone-${t.tone}`}>{t.badge}</span>
-              </span>
-              <div className="mp-grow">
+              {/* 피그마 v8.1: 시점 배지는 제목 오른쪽 칸에, 시점이 없는 할 일은 비워 둠 */}
+              <div className="mp-home-todo-text">
                 <p className="mp-row-title">{t.title}</p>
                 <p className="mp-row-sub">{t.desc}</p>
               </div>
+              <span className="mp-home-todo-badge">
+                {t.badge && <span className={`mp-home-badge mp-tone-${t.tone}`}>{t.badge}</span>}
+              </span>
               <button
                 type="button"
                 className={`mp-btn mp-btn-sm mp-home-action ${t.primary ? "mp-btn-primary" : "mp-btn-outline"}`}

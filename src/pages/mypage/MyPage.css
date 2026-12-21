@@ -550,8 +550,28 @@
   margin-top: 2px;
 }
 
-.mp-notice-wide.mp-tone-blue .mp-notice-title {
+/* 안내 배너 (피그마 v8.1: 회색 바탕 + 남색 제목) */
+.mp-notice-gray {
+  background: #f4f5f7;
+  color: var(--mp-text-2);
+}
+
+.mp-notice-gray .mp-notice-title {
   color: var(--mp-navy);
+}
+
+/* 신청 현황 다음 할 일 앞 파란 ! 원 */
+.mp-dot-alert {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--mp-primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .mp-footnote {
@@ -1287,8 +1307,19 @@
   background: none;
 }
 
-.mp-home-badge.mp-tone-orange {
-  background: none;
+/* 다음에 할 일: 제목 칸 너비를 고정해 시점 배지가 세로로 한 줄에 맞게 */
+.mp-home-todo-text {
+  flex: 0 1 300px;
+  min-width: 0;
+}
+
+.mp-home-todo-badge {
+  flex-shrink: 0;
+  width: 64px;
+}
+
+.mp-home-todo-badge + .mp-home-action {
+  margin-left: auto;
 }
 
 .mp-home-badge.mp-tone-red {
@@ -1304,6 +1335,9 @@
   }
   .mp-home-action {
     width: 100%;
+  }
+  .mp-home-todo-badge:empty {
+    display: none;
   }
   /* 관심 정책: 정책명을 한 줄 전체로, 신청 가능성 배지는 아래 줄로 */
   .mp-home-row-tight .mp-grow {

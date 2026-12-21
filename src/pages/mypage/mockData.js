@@ -16,7 +16,7 @@ export const STATUS = {
 };
 
 // M01 마이페이지 홈
-// 다음에 할 일 (badge: 왼쪽 작은 표시, primary: 파란 버튼으로 강조)
+// 다음에 할 일 (badge: 제목 오른쪽 시점 표시 — 없으면 null, primary: 파란 버튼으로 강조)
 export const todos = [
   {
     id: 1,
@@ -30,8 +30,8 @@ export const todos = [
   },
   {
     id: 2,
-    badge: "?",
-    tone: "orange",
+    badge: null,
+    tone: null,
     title: "보완 질문 3개에 답하기",
     desc: "‘확인 필요’ 정책 7개를 다시 판정해요",
     action: "질문 답하기",

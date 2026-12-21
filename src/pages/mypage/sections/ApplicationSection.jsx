@@ -87,7 +87,9 @@ function ApplicationSection() {
               <div className="mp-apply-actions">
                 {a.next && (
                   <span className="mp-inline-icon mp-link">
-                    <Icon name="arrowRightCircle" size={14} />
+                    <span className="mp-dot-alert" aria-hidden="true">
+                      !
+                    </span>
                     {a.next}
                   </span>
                 )}

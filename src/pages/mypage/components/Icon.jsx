@@ -137,12 +137,6 @@ const PATHS = {
       <path d="M14 2v5h6" />
     </>
   ),
-  arrowRightCircle: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M8 12h8M12 16l4-4-4-4" />
-    </>
-  ),
   arrowRight: <path d="M5 12h14M12 5l7 7-7 7" />,
   external: (
     <>
