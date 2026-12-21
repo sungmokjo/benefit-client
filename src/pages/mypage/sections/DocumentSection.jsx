@@ -26,7 +26,7 @@ function DocumentSection() {
         crumb="서류 체크리스트"
         desc="정책별로 필요한 서류와 발급처를 확인하고 준비 상태를 체크해요."
         action={
-          <button type="button" className="mp-btn mp-btn-soft">
+          <button type="button" className="mp-btn mp-btn-gray">
             <Icon name="scan" size={15} />
             서류 사전 검토
           </button>

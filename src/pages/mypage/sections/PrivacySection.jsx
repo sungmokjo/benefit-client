@@ -11,10 +11,10 @@ import { consents as initialConsents, privacyLogs } from "../mockData.js";
 //     항목 { requestId, content, status: RECEIVED(접수)|COMPLETED(처리 완료)|REJECTED(거절), result, createdAt, dueAt(접수 후 10일), processedAt }
 //   처리 중인 요청이 있는데 또 보내면 409 SUSPENSION_REQUEST_IN_PROGRESS → error.message 표시
 const ACTIONS = [
-  { icon: "eye", tone: "blue", title: "내 정보 열람", desc: "저장된 개인정보와 판정 기록을 한 화면에서 확인해요", button: "열람하기" },
-  { icon: "download", tone: "blue", title: "내보내기", desc: "내 정보를 JSON·CSV 파일로 내려받아요", button: "파일 요청" },
-  { icon: "eraser", tone: "orange", title: "항목별 삭제", desc: "소득·재산 같은 항목만 골라 지워요", button: "삭제할 항목 선택" },
-  { icon: "ban", tone: "red", title: "처리 정지 요청", desc: "판정에 내 정보를 쓰지 않도록 멈춰요", button: "요청하기", danger: true },
+  { icon: "eye", tone: "gray", title: "내 정보 열람", desc: "저장된 개인정보와 판정 기록을 한 화면에서 확인해요", button: "열람하기" },
+  { icon: "download", tone: "gray", title: "내보내기", desc: "내 정보를 JSON·CSV 파일로 내려받아요", button: "파일 요청" },
+  { icon: "eraser", tone: "gray", title: "항목별 삭제", desc: "소득·재산 같은 항목만 골라 지워요", button: "삭제할 항목 선택" },
+  { icon: "ban", tone: "gray", title: "처리 정지 요청", desc: "판정에 내 정보를 쓰지 않도록 멈춰요", button: "요청하기", danger: true },
 ];
 
 // TODO(API) 동의 조회: API-011 GET /api/v1/me/consents, 동의·철회 저장: API-012 PUT /api/v1/me/consents

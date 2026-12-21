@@ -35,7 +35,7 @@ function NotificationSection() {
 
   return (
     <>
-      <PageHeader title="알림 설정" crumb="알림 설정" desc="알림함에 어떤 알림을 받을지 정해요." />
+      <PageHeader title="알림 설정" crumb="알림 설정" />
 
       <Card title="알림 종류">
         <ul className="mp-list">
