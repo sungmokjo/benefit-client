@@ -28,7 +28,12 @@
 .sch button:focus-visible { outline: 2px solid var(--sch-primary); outline-offset: 2px; }
 .sch h1, .sch h2, .sch h3, .sch p, .sch ul { margin: 0; }
 .sch ul { padding: 0; list-style: none; }
-.sch .sl-crumb { font-size: 15px; margin-bottom: 10px; }
+
+/* 경로 표시줄: 다른 페이지(.bx-head)와 같은 크기·간격 */
+.sch .sl-crumb { gap: 6px; margin-bottom: 12px; font-size: 15px; line-height: 22px; }
+.sch .sl-crumb svg { width: 16px; height: 16px; }
+.sch .sl-crumb span { gap: 6px; }
+.sch .sl-crumb span svg { width: 14px; height: 14px; }
 
 /* 버튼 */
 .sch-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px !important; border: 1px solid var(--sch-line-input) !important; border-radius: 6px; background: #fff !important; font-size: 16px; font-weight: 700; white-space: nowrap; }
