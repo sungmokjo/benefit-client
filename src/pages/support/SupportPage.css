@@ -1,0 +1,50 @@
+/* 고객센터 (Figma U22): 공공 누리집 FAQ 스타일 */
+.cs-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--sl-line); }
+.cs h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.cs-sub { margin: 4px 0 0; color: var(--sl-sub); }
+.cs-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.cs-search { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; margin-bottom: 24px; border: 2px solid var(--sl-navy); border-radius: 2px; color: var(--sl-sub); }
+.cs-search:focus-within { outline: 2px solid var(--sl-primary); outline-offset: 1px; }
+.cs-search input { flex: 1; height: 100%; border: 0; font: inherit; font-size: 16px; outline: none; color: var(--sl-text); }
+
+.cs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; }
+
+.cs-tabs { display: flex; border: 1px solid var(--sl-line); border-bottom-color: var(--sl-line-strong); overflow-x: auto; }
+.cs-tabs button { flex: 1; border: 0; border-right: 1px solid var(--sl-line); background: var(--sl-gray); padding: 11px 10px; font-weight: 600; font-size: 14px; color: var(--sl-sub); white-space: nowrap; }
+.cs-tabs button:last-child { border-right: 0; }
+.cs-tabs button.is-active { background: #fff; color: var(--sl-text); box-shadow: inset 0 3px 0 var(--sl-navy); }
+
+.cs-faq { list-style: none; margin: 0; padding: 0; }
+.cs-faq > li { border-bottom: 1px solid var(--sl-line); }
+.cs-faq button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 12px; border: 0; background: none; text-align: left; }
+.cs-faq button:hover .cs-q-text { text-decoration: underline; }
+.cs-q, .cs-a { flex-shrink: 0; width: 20px; font-weight: 800; font-size: 16px; text-align: center; }
+.cs-q { color: var(--sl-primary); }
+.cs-a { color: var(--sl-sub); }
+.cs-q-text { flex: 1; font-weight: 600; }
+.cs-arrow { display: flex; color: var(--sl-sub); transform: rotate(90deg); }
+.is-open .cs-arrow { transform: rotate(-90deg); }
+.cs-answer { display: flex; gap: 12px; padding: 16px 12px 18px; background: var(--sl-gray); border-top: 1px solid var(--sl-line); font-size: 14px; }
+.cs-answer[hidden] { display: none; }
+.cs-answer p { margin: 0; color: #33373b; }
+.cs-empty { padding: 48px 12px; text-align: center; color: var(--sl-sub); }
+.cs-empty a { color: var(--sl-primary); text-decoration: underline; }
+
+.cs-side { display: grid; gap: 16px; }
+.cs-box { padding: 18px 20px; border: 1px solid var(--sl-line); border-top: 2px solid var(--sl-line-strong); }
+.cs-box h2 { margin: 0; font-size: 16px; }
+.cs-box-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--sl-line); }
+.cs-ask { height: 34px; padding: 0 12px; font-size: 13px; }
+.cs-mine { list-style: none; margin: 0; padding: 0; }
+.cs-mine li { padding: 12px 0; border-bottom: 1px solid #eceef0; }
+.cs-mine li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cs-mine-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sl-sub); }
+.cs-mine p { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+.cs-box-gray { background: var(--sl-gray); border-top-width: 1px; border-top-color: var(--sl-line); }
+.cs-box-gray p { margin: 6px 0 12px; font-size: 13px; color: var(--sl-sub); }
+.cs-full { width: 100%; }
+
+@media (max-width: 960px) {
+  .cs-layout { grid-template-columns: 1fr; }
+}
