@@ -15,11 +15,13 @@ export default function NoticeDetailPage() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const index = notices.findIndex(n => String(n.id) === id);
-  const notice = notices[index];
-  // 목록이 최신순이라 이전 글(더 오래된 글)은 index + 1, 다음 글(더 최근 글)은 index - 1 이에요.
-  const prev = index >= 0 ? notices[index + 1] : undefined;
-  const next = index > 0 ? notices[index - 1] : undefined;
+  // 이전·다음 글은 배열 순서가 아니라 글 번호(id) 순서로 정해요. 고정 공지 등으로 목록 정렬이 바뀌어도 어긋나지 않아요.
+  const byId = [...notices].sort((x, y) => y.id - x.id);
+  const index = byId.findIndex(n => String(n.id) === id);
+  const notice = byId[index];
+  const prev = index >= 0 ? byId[index + 1] : undefined; // 더 오래된 글
+  const next = index > 0 ? byId[index - 1] : undefined; // 더 최근 글
+  const [categoryLabel, categoryTone] = (notice && noticeCategories[notice.category]) ?? noticeCategories.info;
 
   return (
     <SiteLayout>
@@ -40,7 +42,7 @@ export default function NoticeDetailPage() {
             <article className="nd-article">
               <header className="nd-head">
                 <div className="nd-meta">
-                  <span className={`sl-label sl-label-${noticeCategories[notice.category][1]}`}>{noticeCategories[notice.category][0]}</span>
+                  <span className={`sl-label sl-label-${categoryTone}`}>{categoryLabel}</span>
                   <span>{notice.date}</span>
                   <span>조회 {notice.views.toLocaleString()}</span>
                 </div>
