@@ -11,6 +11,8 @@ import WaitingRoomPage from "./pages/main/WaitingRoomPage.jsx";
 import DebaterRoomPage from "./pages/debate/DebaterRoomPage.jsx";
 import AdminPage from "./pages/admin/AdminPage.jsx";
 
+import { ErrorBoundary, NetworkBanner } from "./pages/error/ErrorGuards.jsx";
+
 // 새 페이지 라우트는 App.jsx에 적지 않아요.
 // 각 페이지 폴더에 `이름.routes.js` 파일을 두면 여기서 자동으로 모아요.
 //   예) src/pages/schedule/schedule.routes.js
@@ -48,19 +50,22 @@ function App() {
       )}
 
       {/* 페이지 라우팅 */}
-      <Routes>
-        <Route path="/" element={<MainPage />} />
-        <Route path="/register" element={<SignupPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/mypage" element={<MyPage />} />
-        <Route path="/waiting-room" element={<WaitingRoomPage />} />
-        <Route path="/debate-room" element={<DebaterRoomPage />} />
-        <Route path="/minigame" element={<MinigamePage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        {pageRoutes.map(({ path, Component }) => (
-          <Route key={path} path={path} element={<Component />} />
-        ))}
-      </Routes>
+      <NetworkBanner />
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/" element={<MainPage />} />
+          <Route path="/register" element={<SignupPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/mypage" element={<MyPage />} />
+          <Route path="/waiting-room" element={<WaitingRoomPage />} />
+          <Route path="/debate-room" element={<DebaterRoomPage />} />
+          <Route path="/minigame" element={<MinigamePage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          {pageRoutes.map(({ path, Component }) => (
+            <Route key={path} path={path} element={<Component />} />
+          ))}
+        </Routes>
+      </ErrorBoundary>
     </div>
   );
 }
