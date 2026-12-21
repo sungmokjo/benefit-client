@@ -17,9 +17,11 @@ function DdayBadge({ dday }) {
 }
 
 function PolicyRow({ item }) {
+  // 상세 정보가 없는 정책은 전체 정책 화면에서 이름으로 찾게 보내요.
+  const to = item.id ? `/benefits/${item.id}` : `/policies?q=${encodeURIComponent(item.title)}`;
   return (
     <li>
-      <Link to={`/benefits/${item.id}`} className="hm-policy">
+      <Link to={to} className="hm-policy">
         <DdayBadge dday={item.dday} />
         <span className="hm-policy-text">
           <b>{item.title}</b>
@@ -78,7 +80,7 @@ function Hero({ user }) {
               </li>
             ))}
           </ol>
-          <Link to={user ? '/situation' : '/register'} className="hm-btn hm-btn-primary hm-btn-block">
+          <Link to={user ? '/situation' : '/login'} className="hm-btn hm-btn-primary hm-btn-block">
             내 상황 입력하고 혜택 찾기
           </Link>
           {user ? (
@@ -114,7 +116,7 @@ function PeerPolicies() {
         ))}
       </div>
       <ul className="hm-list" id="hm-peer-panel" role="tabpanel" aria-labelledby={`hm-tab-${groupKey}`}>
-        {group.items.map(item => <PolicyRow key={item.id} item={item} />)}
+        {group.items.map(item => <PolicyRow key={item.title} item={item} />)}
       </ul>
     </section>
   );
@@ -153,7 +155,7 @@ export default function MainPage() {
                 <Link to="/application-schedule" className="hm-more">전체보기 <Icon name="chevron" size={13} /></Link>
               </div>
               <ul className="hm-list">
-                {closingThisWeek.map(item => <PolicyRow key={item.id} item={item} />)}
+                {closingThisWeek.map(item => <PolicyRow key={item.title} item={item} />)}
               </ul>
             </section>
 
@@ -203,7 +205,7 @@ export default function MainPage() {
               <ul className="hm-how">
                 {howWeJudge.map(h => (
                   <li key={h.title}>
-                    <span className={`hm-how-mark hm-how-${h.tone}`}><Icon name={h.mark} size={13} strokeWidth={2.2} /></span>
+                    <span className={`hm-how-mark hm-how-${h.tone}`}><Icon name={h.mark} size={16} strokeWidth={2.2} /></span>
                     <b>{h.title}</b>
                     <p>{h.desc}</p>
                   </li>

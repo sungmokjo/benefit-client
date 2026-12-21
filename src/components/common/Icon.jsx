@@ -29,6 +29,7 @@ const paths = {
   pageOff: <><path d="M4 4l16 16" /><path d="M9 4h7l4 4v8M20 20H6a2 2 0 0 1-2-2V8" /></>,
   serverOff: <><rect x="3" y="4" width="18" height="7" rx="1.5" /><rect x="3" y="13" width="18" height="7" rx="1.5" /><path d="M7 7.5h.01M7 16.5h.01" /></>,
   heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />,
+  bookmark: <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4.5L6 21Z" />,
   copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></>,
   megaphone: <><path d="M3 10v4h4l7 4V6L7 10Z" /><path d="M17 9a4 4 0 0 1 0 6" /></>,
   headset: <><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></>,
@@ -48,10 +49,10 @@ const paths = {
   ticket: <><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z" /><path d="M10 6v12" /></>,
   list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   question: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" /></>,
+  questionMark: <path d="M8 8.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.3-1.6 2.4v.4M12 19.5h.01" />,
   source: <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>,
   // 소셜 로그인 로고(단순화한 모양)
   kakao: <path d="M12 4c-4.9 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.4 21l4.3-2.9c.4 0 .9.1 1.3.1 4.9 0 9-3.1 9-7s-4.1-7-9-7Z" />,
-  apple: <><path d="M16.5 3.5c0 1.6-1.3 3-2.9 3 0-1.6 1.3-3 2.9-3Z" /><path d="M19 15.8c-.7 1.7-1.9 4.2-3.6 4.2-1.2 0-1.6-.8-3.1-.8s-2 .8-3.2.8C7.4 20 4.5 16 4.5 12.3c0-3 1.9-4.8 3.9-4.8 1.3 0 2.2.8 3.2.8s1.9-.9 3.4-.9c1 0 2.5.5 3.4 1.8-2.9 1.6-2.4 5.6.6 6.6Z" /></>,
 };
 
 export default function Icon({ name, size = 18, strokeWidth = 1.8, className }) {
