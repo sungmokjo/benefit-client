@@ -179,18 +179,6 @@ const PATHS = {
       <path d="m4.9 4.9 14.2 14.2" />
     </>
   ),
-  monitor: (
-    <>
-      <rect x="2" y="3" width="20" height="14" rx="2" />
-      <path d="M8 21h8M12 17v4" />
-    </>
-  ),
-  phone: (
-    <>
-      <rect x="5" y="2" width="14" height="20" rx="2" />
-      <path d="M12 18h.01" />
-    </>
-  ),
   clock: (
     <>
       <circle cx="12" cy="12" r="10" />

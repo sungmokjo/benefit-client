@@ -4,8 +4,11 @@ import Icon from "../components/Icon.jsx";
 import { PageHeader, Card } from "../components/ui.jsx";
 import { deletedItems, leaveReasons } from "../mockData.js";
 
-// TODO(API) 탈퇴하기 버튼: ① 연결된 소셜 계정으로 재인증 → reauthToken (소셜 재인증 방식은 백엔드 확인 필요, API-009는 비밀번호 기준)
-//   ② API-026 DELETE /api/v1/me  헤더 X-Reauth-Token: {reauthToken}  → 성공 시 토큰 지우고 메인으로 이동
+// TODO(API) 탈퇴하기 버튼 (필드: benefit-server docs/api-fields-idawon.md)
+//   ① 가입한 소셜(카카오·네이버) 로그인 창 → 인가 코드 받기
+//   ② API-009 POST /api/v1/auth/reauthenticate { authorizationCode, redirectUri, state(네이버만) } → { reauthToken, expiresIn: 300 }
+//      다른 소셜 계정으로 로그인하면 REAUTH_FAILED(401)
+//   ③ API-026 DELETE /api/v1/me  헤더 X-Reauth-Token: {reauthToken} → 204, 성공 시 토큰 지우고 메인으로 이동
 function WithdrawSection({ go }) {
   const [reason, setReason] = useState(null); // 선택 항목이라 처음엔 아무것도 고르지 않아요
   const [etc, setEtc] = useState("");

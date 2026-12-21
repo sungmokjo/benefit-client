@@ -23,10 +23,14 @@ function ToggleRow({ item, onChange }) {
   );
 }
 
+// TODO(API) 필드: benefit-server docs/api-fields-idawon.md 4장 (명세서보다 이 문서가 정확)
 // TODO(API) 조회: API-052 GET /api/v1/me/notification-settings
-// TODO(API) 저장 버튼: API-053 PUT /api/v1/me/notification-settings
-//   채널 PUSH·EMAIL (카카오 알림톡은 MVP 이후라 비활성 유지)
-//   알림 종류 enum: APPLY_START, DEADLINE, EXTRA_DEADLINE, DOCUMENT_REMINDER, NEW_MATCH, POLICY_CHANGED, RESULT_ANNOUNCEMENT, REAPPLY
+//   { channels: { push }, quietHours: { enabled, start, end }, deadlineAlerts: { enabled, offsets: [7,3,1] },
+//     documentReminder, newPolicyDigest: INSTANT|DAILY|WEEKLY|OFF, notificationConsent }
+// TODO(API) 저장 버튼: API-053 PUT /api/v1/me/notification-settings (통째로 저장, 시작=끝 시각이면 400)
+//   서버는 앱 푸시만 지원(이메일 채널 없음) → 화면의 이메일 채널은 피그마 확인 필요
+//   알림 종류 enum(NotificationType): APPLY_START, DEADLINE, EXTRA_DEADLINE, DOCUMENT_REMINDER, NEW_MATCH,
+//     POLICY_CHANGED, RESULT_ANNOUNCEMENT, REAPPLY, INQUIRY_ANSWERED  (화면 5개 분류와의 매핑은 mockData.notifyTypes 참고)
 function NotificationSection() {
   const [channels, setChannels] = useState(notifyChannels);
   const [types, setTypes] = useState(notifyTypes);
