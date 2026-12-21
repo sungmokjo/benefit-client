@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import FlowLayout from '../../components/layout/FlowLayout.jsx';
 import Icon, { NaverMark } from '../../components/common/Icon.jsx';
-import { login } from '../../auth/session.js';
+import { login, saveMember } from '../../auth/session.js';
 import { TextField, BirthField } from './AuthParts.jsx';
 import { providers, isNickname, ageFrom, MIN_AGE } from './authUtils.js';
 
@@ -13,7 +13,6 @@ import { providers, isNickname, ageFrom, MIN_AGE } from './authUtils.js';
 const marks = {
   kakao: <Icon name="kakao" size={16} />,
   naver: <NaverMark size={12} />,
-  apple: <Icon name="apple" size={16} />,
 };
 
 export default function SocialSignupPage() {
@@ -42,7 +41,9 @@ export default function SocialSignupPage() {
     setTried(true);
     if (!valid) return;
     // 소셜 가입 API가 생기면 여기서 { provider, nickname, birthYear, birthMonth }를 보냅니다.
-    login({ email: provider.email, name: nickname.trim(), provider: key });
+    const user = { email: provider.email, name: nickname.trim(), provider: key };
+    saveMember(user);
+    login(user);
     navigate('/signup/terms');
   }
 
