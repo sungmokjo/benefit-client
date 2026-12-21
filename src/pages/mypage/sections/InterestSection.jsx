@@ -10,11 +10,14 @@ const MAX_COMPARE = 4;
 function InterestSection() {
   const [list, setList] = useState(interestPolicies);
   const [selected, setSelected] = useState([]);
+  const [hint, setHint] = useState("");
 
-  const toggleSelect = (id) =>
+  const toggleSelect = (id) => {
+    setHint("");
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= MAX_COMPARE ? prev : [...prev, id],
     );
+  };
 
   // TODO(API) 관심 해제: API-050 DELETE /api/v1/me/favorites/{policyId}
   const remove = (id) => {
@@ -24,6 +27,10 @@ function InterestSection() {
 
   // TODO(API) 비교 버튼: API-057 GET /api/v1/me/comparisons, 중복 수혜 분석 버튼: API-058 GET /api/v1/me/duplicate-analysis (S08 화면으로 policyId 넘기기)
   const canAnalyze = selected.length >= 2;
+  // 피그마처럼 버튼은 항상 켜 두고, 2개 미만이면 안내만 보여 줘요
+  const runWithSelection = () => {
+    if (!canAnalyze) setHint("정책을 2개 이상 골라 주세요.");
+  };
 
   return (
     <>
@@ -32,11 +39,16 @@ function InterestSection() {
       <div className="mp-toolbar">
         <p className="mp-toolbar-info">{list.length}개 · 마감 임박순</p>
         <div className="mp-toolbar-actions">
-          <button type="button" className="mp-btn mp-btn-soft" disabled={!canAnalyze}>
+          {hint && (
+            <span className="mp-hint-text" role="status">
+              {hint}
+            </span>
+          )}
+          <button type="button" className="mp-btn mp-btn-gray" onClick={runWithSelection}>
             <Icon name="columns" size={15} />
             선택한 정책 비교 (최대 {MAX_COMPARE}개)
           </button>
-          <button type="button" className="mp-btn mp-btn-outline" disabled={!canAnalyze}>
+          <button type="button" className="mp-btn mp-btn-outline" onClick={runWithSelection}>
             <Icon name="compare" size={15} />
             중복 수혜 분석
           </button>
@@ -89,12 +101,12 @@ function InterestSection() {
                   </button>
                   <button
                     type="button"
-                    className="mp-heart"
+                    className="mp-bookmark"
                     onClick={() => remove(p.id)}
                     aria-label={`${p.name} 관심 해제`}
                     title="관심 해제"
                   >
-                    <Icon name="heart" size={18} />
+                    <Icon name="bookmark" size={18} />
                   </button>
                 </td>
               </tr>

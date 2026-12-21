@@ -47,10 +47,7 @@ export function Card({ title, extra, children, className = "" }) {
 export function StatusBadge({ status }) {
   const s = STATUS[status];
   return (
-    <span className={`mp-status mp-tone-${s.tone}`}>
-      <Icon name={s.icon} size={13} strokeWidth={2} />
-      {s.label}
-    </span>
+    <span className={`mp-status mp-tone-${s.tone}`}>{s.label}</span>
   );
 }
 

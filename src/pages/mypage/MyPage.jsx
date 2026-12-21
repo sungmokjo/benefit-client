@@ -23,7 +23,7 @@ const MENU = [
     group: "내 활동",
     items: [
       { key: "home", label: "마이페이지 홈", icon: "grid", Section: HomeSection },
-      { key: "interest", label: "관심 정책", icon: "heart", Section: InterestSection },
+      { key: "interest", label: "관심 정책", icon: "bookmark", Section: InterestSection },
       { key: "applications", label: "신청 현황", icon: "clipboard", Section: ApplicationSection },
       { key: "documents", label: "서류 체크리스트", icon: "fileCheck", Section: DocumentSection },
       { key: "notifications", label: "알림 설정", icon: "bell", Section: NotificationSection },
