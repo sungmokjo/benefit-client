@@ -1,0 +1,29 @@
+/* 간단한 머리글 레이아웃 (약관 동의 · 상황 입력 · 분류 결과) */
+.fl-header { background: #fff; border-bottom: 1px solid var(--sl-line); }
+.fl-head { display: flex; justify-content: space-between; align-items: center; height: 80px; }
+.fl-actions { display: flex; align-items: center; }
+.fl-actions > * { padding: 0 16px; border-left: 1px solid var(--sl-line-input); line-height: 1; }
+.fl-actions > :first-child { border-left: 0; }
+.fl-action { display: inline-flex; align-items: center; gap: 6px; border-top: 0; border-right: 0; border-bottom: 0; background: none; font-size: 15px; color: #464c53; white-space: nowrap; }
+.fl-action:hover { color: var(--sl-primary); text-decoration: underline; }
+.fl-body { flex: 1; padding: 48px 0 96px; }
+
+/* 단계 표시줄 (가입 4단계, 상황 입력 7단계에서 같이 씀) */
+.fl-steps { display: grid; list-style: none; margin: 0; padding: 0; gap: 4px; }
+.fl-steps li { position: relative; padding-top: 14px; font-size: 14px; color: var(--sl-sub); }
+.fl-steps li::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--sl-line); }
+.fl-steps li.is-done::before, .fl-steps li.is-current::before { background: var(--sl-primary); }
+.fl-steps li.is-done { color: var(--sl-text); }
+.fl-steps li.is-current { color: var(--sl-primary-dark); font-weight: 700; }
+
+/* 회색 안내 상자 */
+.fl-note { display: flex; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 8px; background: var(--sl-gray); font-size: 14px; color: var(--sl-sub); }
+.fl-note > svg { flex-shrink: 0; margin-top: 2px; }
+.fl-note b { color: var(--sl-text); }
+
+@media (max-width: 760px) {
+  .fl-head { height: 64px; }
+  .fl-actions > * { padding: 0 8px; }
+  .fl-actions > :last-child { padding-right: 0; }
+  .fl-body { padding: 28px 0 64px; }
+}
