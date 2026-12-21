@@ -1,0 +1,57 @@
+/* 전체 정책 탐색: 공공 누리집 스타일 */
+.pl-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--sl-line); }
+.pl h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.pl-sub { margin: 4px 0 0; color: var(--sl-sub); }
+.pl-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.pl-search { position: relative; display: flex; gap: 8px; padding: 20px; margin-bottom: 28px; background: var(--sl-gray); border: 1px solid var(--sl-line); }
+.pl-search input { flex: 1; height: 48px; padding: 0 44px 0 14px; border: 1px solid #8f959b; border-radius: 2px; font-size: 16px; background: #fff; }
+.pl-search input:focus { outline: 2px solid var(--sl-primary); outline-offset: -1px; }
+.pl-clear { position: absolute; right: 120px; top: 32px; width: 24px; height: 24px; border: 0; background: none; font-size: 20px; color: var(--sl-sub); }
+.pl-search .sl-btn { height: 48px; min-width: 96px; }
+
+.pl-body { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; }
+
+.pl-filter { border-top: 2px solid var(--sl-line-strong); }
+.pl-filter-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--sl-line); }
+.pl-filter-head h2 { margin: 0; font-size: 17px; }
+.pl-filter-head button { border: 1px solid #b9bdc2; border-radius: 2px; background: #fff; padding: 4px 10px; font-size: 13px; }
+.pl-filter fieldset { margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid var(--sl-line); display: flex; flex-direction: column; gap: 8px; }
+.pl-filter legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; font-weight: 700; font-size: 15px; }
+.pl-filter label { display: flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
+.pl-filter input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var(--sl-navy); }
+
+.pl-results-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 2px solid var(--sl-line-strong); }
+.pl-results-head p { margin: 0; }
+.pl-results-head b { color: var(--sl-primary); }
+.pl-results-head select { height: 36px; padding: 0 10px; border: 1px solid #b9bdc2; border-radius: 2px; background: #fff; font-size: 14px; }
+
+.pl-list { list-style: none; margin: 0; padding: 0; }
+.pl-list li { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 20px 8px; border-bottom: 1px solid var(--sl-line); }
+.pl-item-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.pl-meta { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--sl-sub); }
+.pl-dday { font-weight: 700; color: var(--sl-text); }
+.pl-dday.is-urgent { color: var(--sl-danger); }
+.pl-item-title { font-size: 18px; font-weight: 700; color: var(--sl-text); text-decoration: none; }
+.pl-item-title:hover { text-decoration: underline; }
+.is-excluded .pl-item-title { color: var(--sl-sub); }
+.pl-agency { font-size: 14px; color: var(--sl-sub); }
+.pl-reason { margin: 6px 0 0; padding: 10px 12px; background: var(--sl-gray); font-size: 14px; border-left: 3px solid var(--sl-line); }
+.pl-reason b { margin-right: 6px; }
+.pl-reason-ok { border-left-color: var(--sl-ok); }
+.pl-reason-ok b { color: var(--sl-ok); }
+.pl-reason-warn { border-left-color: var(--sl-warn); }
+.pl-reason-warn b { color: var(--sl-warn); }
+.pl-reason-no b { color: var(--sl-sub); }
+.pl-save { flex: 0 0 auto; min-width: 116px; }
+.pl-empty { padding: 60px 0; text-align: center; color: var(--sl-sub); border-bottom: 1px solid var(--sl-line); margin: 0; }
+
+.pl-pages { display: flex; justify-content: center; gap: 4px; margin-top: 28px; }
+.pl-pages button { min-width: 36px; height: 36px; border: 1px solid var(--sl-line); border-radius: 2px; background: #fff; font-size: 14px; }
+.pl-pages button[aria-current='page'] { border-color: var(--sl-navy); background: var(--sl-navy); color: #fff; font-weight: 700; }
+.pl-pages button:disabled { opacity: .4; }
+
+@media (max-width: 900px) {
+  .pl-body { grid-template-columns: 1fr; }
+  .pl-list li { flex-direction: column; gap: 12px; }
+}
