@@ -16,15 +16,9 @@ export const judgeOptions = [
   ['NEEDS_INFO', '확인 필요'],
 ];
 
-// judge: API 명세의 MatchStatus 값이에요.
+// judge: API 명세의 MatchStatus 값이에요. 배지 문구는 benefits/ui/statusLabel.js에 있어요.
 // LIKELY(신청 가능성 높음) | NEEDS_INFO(추가 정보 확인 필요) | PARTIAL(일부 조건 미충족) | INELIGIBLE(해당하지 않음)
 // PARTIAL·INELIGIBLE 이름은 명세 확인 전 임시로 붙였어요.
-export const judgeInfo = {
-  LIKELY: ['신청 가능성 높음', 'ok'],
-  NEEDS_INFO: ['추가 정보 확인 필요', 'warn'],
-  PARTIAL: ['일부 조건 미충족', 'mute'],
-  INELIGIBLE: ['해당하지 않음', 'mute'],
-};
 
 export const policies = [
   {

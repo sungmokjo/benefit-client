@@ -1,33 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
+import { DdayTag, Disclaimer, Icon, Mark, StatusBadge, Tag } from '../benefits/ui/BenefitsUi.jsx';
 import { policies, defaultPolicyId } from './policyDetailData.js';
 import './PolicyDetailPage.css';
 
-const icons = {
-  heart: <path d="M20.8 8.5c0 4.5-8.8 11-8.8 11s-8.8-6.5-8.8-11a4.8 4.8 0 0 1 8.8-2.7 4.8 4.8 0 0 1 8.8 2.7Z" />,
-  plus: <path d="M12 5v14M5 12h14" />,
-  external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
-};
-
-function Icon({ name, size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>
-  );
-}
-
-// 판정 상태 키는 API 명세의 MatchStatus(LIKELY, NEEDS_INFO, UPCOMING …)와 같아요.
-const statusLabel = {
-  LIKELY: '신청 가능성 높음',
-  NEEDS_INFO: '추가 정보 확인 필요',
-  UPCOMING: '모집 예정',
-  PARTIAL: '일부 조건 미충족',
-  INELIGIBLE: '해당하지 않음',
-};
 const criteriaLabel = { pass: '충족', check: '확인 필요', fail: '미충족' };
-const criteriaClass = { pass: 'ok', check: 'warn', fail: 'mute' };
-const statusClass = { LIKELY: 'ok', NEEDS_INFO: 'warn', UPCOMING: 'info', PARTIAL: 'mute', INELIGIBLE: 'mute' };
+// 핵심 정보 4칸의 아이콘 (지원 내용 · 신청 기간 · 서류 마감 · 신청처 순서)
+const summaryIcons = ['wallet', 'calendar-range', 'file-check', 'building'];
 
 // 탭을 누르면 해당 영역으로 스크롤합니다. 필요 서류는 오른쪽 서류 준비 카드, 중복 수혜·원문은 출처 상자로 갑니다.
 const tabs = [
@@ -40,11 +20,6 @@ const tabs = [
 ];
 
 // 마감일이 없는 상시 정책은 dday가 null이에요. 모집 예정처럼 '상시'가 아닌 경우는 ddayLabel로 문구를 정해요.
-const ddayText = dday => (dday == null ? '상시' : `D-${dday}`);
-
-function StatusLabel({ status }) {
-  return <span className={`sl-label sl-label-${statusClass[status]}`}>{statusLabel[status]}</span>;
-}
 
 // 정책 id가 바뀌면(예: /benefits/a → /benefits/b) 화면 상태를 새로 시작해요.
 export default function PolicyDetailPage() {
@@ -73,7 +48,7 @@ function PolicyDetail({ policy }) {
   if (!policy) {
     return (
       <SiteLayout>
-        <div className="sl-wrap pd-empty">
+        <div className="sl-wrap bx-page pd-empty">
           <h1>정책을 찾을 수 없어요</h1>
           <p>주소가 바뀌었거나 모집이 끝나 내려간 정책일 수 있어요.</p>
           <Link className="sl-btn" to="/benefits">맞춤 혜택으로 돌아가기</Link>
@@ -94,35 +69,36 @@ function PolicyDetail({ policy }) {
 
   return (
     <SiteLayout>
-      <div className="sl-wrap pd">
-        <Breadcrumb items={policy.path} />
-        <div className="pd-chips">
-          <StatusLabel status={policy.status} />
-          <span className="sl-label sl-label-info">{policy.ddayLabel ?? (policy.dday == null ? '상시 신청' : `마감 D-${policy.dday}`)}</span>
-          <span className="pd-tags">{policy.tags.join(' · ')}</span>
+      <div className="sl-wrap bx-page pd">
+        <div className="pd-head">
+          <Breadcrumb items={policy.path} />
+          <div className="pd-chips">
+            <StatusBadge status={policy.status} />
+            <DdayTag days={policy.dday} label={policy.ddayLabel} />
+            {policy.tags.map((tag, i) => <Tag key={tag} tone={i === 0 ? 'plain' : 'line'}>{tag}</Tag>)}
+          </div>
+          <div className="pd-title-row">
+            <div>
+              <h1>{policy.title}</h1>
+              <p className="pd-agency">{policy.agency}</p>
+            </div>
+            <div className="pd-actions">
+              <button type="button" className={`sl-btn bx-btn-lg pd-save${saved ? ' is-saved' : ''}`} aria-pressed={saved}
+                onClick={() => { setSaved(!saved); notify(saved ? '관심 정책에서 뺐어요' : '관심 정책에 담았어요'); }}>
+                <Icon name="bookmark" size={18} filled={saved} /> {saved ? '관심 정책 저장됨' : '관심 정책'}
+              </button>
+              <Link to={compareHref} className="sl-btn bx-btn-lg">
+                <Icon name="columns" size={18} /> {inCompare ? '비교 목록 보기' : '비교 담기'}
+              </Link>
+              <PageTools onShare={notify} />
+            </div>
+          </div>
         </div>
 
-        <div className="pd-title-row">
-          <div>
-            <h1>{policy.title}</h1>
-            <p className="pd-agency">{policy.agency}</p>
-          </div>
-          <div className="pd-actions">
-            <button type="button" className="sl-btn" aria-pressed={saved}
-              onClick={() => { setSaved(!saved); notify(saved ? '관심 정책에서 뺐어요' : '관심 정책에 담았어요'); }}>
-              <Icon name="heart" size={14} /> {saved ? '관심 정책 저장됨' : '관심 정책'}
-            </button>
-            <Link to={compareHref} className="sl-btn">
-              <Icon name="plus" size={14} /> {inCompare ? '비교 목록 보기' : '비교 담기'}
-            </Link>
-            <PageTools onShare={notify} />
-          </div>
-        </div>
-
-        <dl className="pd-summary" aria-label="핵심 정보">
-          {policy.summary.map(item => (
+        <dl className="pd-summary bx-card" aria-label="핵심 정보">
+          {policy.summary.map((item, i) => (
             <div key={item.label}>
-              <dt>{item.label}</dt>
+              <dt><Icon name={summaryIcons[i] ?? 'info'} size={18} strokeWidth={1.8} />{item.label}</dt>
               <dd><b>{item.value}</b>{item.note && <small>{item.note}</small>}</dd>
             </div>
           ))}
@@ -131,15 +107,15 @@ function PolicyDetail({ policy }) {
         <section className="pd-next" aria-label="다음 할 일">
           <div className="pd-next-title"><h2>다음 할 일</h2><p>{policy.nextAction.title}</p></div>
           <ol>
-            {policy.nextAction.steps.map(step => (
-              <li key={step.title}><b>{step.title}</b><small>{step.desc}</small></li>
+            {policy.nextAction.steps.map((step, i) => (
+              <li key={step.title}><span className="pd-num" aria-hidden="true">{i + 1}</span><div><b>{step.title}</b><small>{step.desc}</small></div></li>
             ))}
           </ol>
-          <button type="button" className="sl-btn sl-btn-primary pd-next-btn" onClick={goApply}>신청하러 가기 <Icon name="external" size={14} /></button>
+          <button type="button" className="sl-btn sl-btn-primary bx-btn-lg" onClick={goApply}>신청하러 가기 <Icon name="external" size={18} /></button>
         </section>
 
         <div className="pd-layout">
-          <article className="pd-content">
+          <article className="pd-content bx-card">
             <div className="pd-tabs" role="tablist">
               {tabs.map(([key, label, target]) => (
                 <button key={key} type="button" role="tab" aria-selected={tab === key}
@@ -147,73 +123,73 @@ function PolicyDetail({ policy }) {
               ))}
             </div>
 
-            <section id="pd-summary-box" className="pd-ai">
-              <h2 className="pd-ai-head">한눈에 보기</h2>
-              <p className="pd-ai-note">공고 원문을 쉬운 말로 옮겼어요(AI 요약). 숫자와 날짜는 원문과 대조했어요.</p>
+            <section id="pd-summary-box" className="pd-ai" aria-label="요약">
+              <p className="pd-ai-note"><Tag tone="line">AI 설명</Tag>공고 원문을 쉬운 말로 줄였어요. 숫자와 날짜는 원문과 대조했어요.</p>
               <ul>{policy.aiSummary.map(line => <li key={line}>{line}</li>)}</ul>
             </section>
 
             <section id="pd-criteria" className="pd-section">
-              <h2>자격 판정 <StatusLabel status={policy.status} /></h2>
-              <table className="pd-table">
-                <thead><tr><th scope="col">조건</th><th scope="col">내 정보</th><th scope="col">결과</th></tr></thead>
-                <tbody>
-                  {policy.criteria.map(item => (
-                    <tr key={item.title}>
-                      <th scope="row">{item.title}</th>
-                      <td>{item.input.replace(/^입력: /, '')}</td>
-                      <td className={`pd-result pd-result-${criteriaClass[item.result]}`}>{criteriaLabel[item.result]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="pd-quote">{policy.criteriaSource}</p>
+              <h2>자격 판정 <StatusBadge status={policy.status} /></h2>
+              <ul className="pd-criteria">
+                {policy.criteria.map(item => (
+                  <li key={item.title}>
+                    <Mark result={item.result} />
+                    <div><b>{item.title}</b><small>{item.input}</small></div>
+                    <span className={`pd-result pd-result-${item.result}`}>{criteriaLabel[item.result]}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="pd-quote"><Icon name="quote" size={18} strokeWidth={1.6} />{policy.criteriaSource}</p>
             </section>
 
             <section id="pd-steps" className="pd-section">
               <h2>신청 방법</h2>
               <ol className="pd-steps">
                 {policy.steps.map((step, i) => (
-                  <li key={step.title}><span>{i + 1}단계</span><b>{step.title}</b><small>{step.desc}</small></li>
+                  <li key={step.title}><span aria-hidden="true">{i + 1}</span><b>{step.title}</b><small>{step.desc}</small></li>
                 ))}
               </ol>
             </section>
 
             <section id="pd-source" className="pd-source">
-              <span>출처: {policy.source.name} · 원천 수정 {policy.source.updated} · 수집 {policy.source.collected} · 규칙 검토 {policy.source.reviewed}</span>
-              <button type="button" onClick={() => notify('원문 링크는 API 연결 후 제공돼요')}>원문 보기</button>
+              <Icon name="database" size={16} strokeWidth={1.8} />
+              <span>{policy.source.name} · 원천 수정 {policy.source.updated} · 수집 {policy.source.collected} · 규칙 검토 {policy.source.reviewed}</span>
+              <button type="button" className="is-link" onClick={() => notify('원문 링크는 API 연결 후 제공돼요')}>원문 보기</button>
               <button type="button" onClick={() => notify('1:1 문의는 고객센터 연결 후 제공돼요')}>정보가 다르면 1:1 문의</button>
             </section>
           </article>
 
           <aside className="pd-side">
-            <section className="pd-box">
+            <section className="pd-box bx-card">
               <h3>신청 일정</h3>
               <ul className="pd-schedule">
                 {policy.schedule.map(item => (
-                  <li key={item.title}><div><b>{item.title}</b><small>{item.date}</small></div><span>{item.ddayLabel ?? ddayText(item.dday)}</span></li>
+                  <li key={item.title}>
+                    <DdayTag days={item.dday} label={item.ddayLabel} />
+                    <div><b>{item.title}</b><small>{item.date}</small></div>
+                  </li>
                 ))}
               </ul>
-              <p className="pd-remind">관심 정책으로 저장하면 시작일, 7일 전, 1일 전에 알려드려요</p>
+              <p className="pd-remind"><Icon name="bell-ring" size={16} strokeWidth={1.8} />관심 정책으로 저장하면 시작일, 7일 전, 1일 전에 알려드려요</p>
               <button type="button" className="sl-btn sl-btn-primary pd-apply" onClick={goApply}>
-                {policy.applyLabel} <Icon name="external" size={14} />
+                {policy.applyLabel} <Icon name="external" size={20} />
               </button>
             </section>
 
-            <section id="pd-docs" className="pd-box">
+            <section id="pd-docs" className="pd-box bx-card">
               <div className="pd-docs-head"><h3>서류 준비</h3><span>{doneCount} / {docs.length}</span></div>
               <div className="pd-progress"><i style={{ width: `${docs.length ? (doneCount / docs.length) * 100 : 0}%` }} /></div>
               {docs.map((doc, i) => (
-                <label key={doc.name} className="pd-check">
+                <label key={doc.name} className="bx-check">
                   <input type="checkbox" checked={doc.done}
                     onChange={() => setDocs(list => list.map((d, j) => (j === i ? { ...d, done: !d.done } : d)))} />
                   {doc.name}
                 </label>
               ))}
-              <Link className="sl-btn pd-apply" to="/mypage?tab=documents">서류 체크리스트 열기</Link>
+              <Link className="sl-btn bx-btn pd-docs-btn" to="/mypage?tab=documents">서류 체크리스트 열기</Link>
             </section>
 
-            <p className="pd-note">※ 최종 지원 여부는 담당 기관 심사로 결정됩니다.</p>
+            <Disclaimer />
           </aside>
         </div>
 

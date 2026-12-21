@@ -1,19 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
-import { summary, todos, tabs, judgeInfo, policies, excluded, questions, initialSavedIds } from './benefitsData.js';
+import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
+import { BookmarkButton, Disclaimer, DdayTag, Icon, Mark, PageHead, SelectBox, StatusBadge, UnderlineTabs } from './ui/BenefitsUi.jsx';
+import { summary, todos, tabs, policies, excluded, questions, initialSavedIds } from './benefitsData.js';
 import './BenefitsPage.css';
 
 const categories = ['전체', ...new Set(policies.map(p => p.category))];
 const sorts = ['마감 가까운 순', '이름순'];
-
-function HeartIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20.8 8.5c0 4.5-8.8 11-8.8 11s-8.8-6.5-8.8-11a4.8 4.8 0 0 1 8.8-2.7 4.8 4.8 0 0 1 8.8 2.7Z" />
-    </svg>
-  );
-}
 
 function BenefitsPage() {
   const [tab, setTab] = useState('all');
@@ -75,23 +68,23 @@ function BenefitsPage() {
     if (action.kind === 'questions') {
       return answered
         ? <span className="bp-done">답변 완료</span>
-        : <button type="button" className="sl-btn" onClick={() => setDialogOpen(true)}>{action.label}</button>;
+        : <button type="button" className="sl-btn bx-btn" onClick={() => setDialogOpen(true)}>{action.label}</button>;
     }
-    return <Link className={action.primary ? 'sl-btn sl-btn-primary' : 'sl-btn'} to={action.to}>{action.label}</Link>;
+    return <Link className={action.primary ? 'sl-btn bx-btn sl-btn-primary' : 'sl-btn bx-btn'} to={action.to}>{action.label}</Link>;
   }
 
   function renderPolicyAction(p) {
     if (p.judge === 'NEEDS_INFO') {
-      return <button type="button" className="sl-btn" onClick={() => setDialogOpen(true)}>정보 더 입력하기</button>;
+      return <button type="button" className="sl-btn bx-btn" onClick={() => setDialogOpen(true)}>정보 더 입력하기</button>;
     }
     if (p.judge === 'UPCOMING') {
       return (
-        <button type="button" className="sl-btn" aria-pressed={!!alerts[p.id]} onClick={() => toggleAlert(p)}>
+        <button type="button" className="sl-btn bx-btn" aria-pressed={!!alerts[p.id]} onClick={() => toggleAlert(p)}>
           {alerts[p.id] ? '알림 받는 중' : '모집 알림 받기'}
         </button>
       );
     }
-    return <Link className="sl-btn sl-btn-primary" to={`/benefits/${p.id}`}>신청 방법 보기</Link>;
+    return <Link className="sl-btn bx-btn sl-btn-primary" to={`/benefits/${p.id}`}>신청 방법 보기</Link>;
   }
 
   const high = count('LIKELY');
@@ -99,32 +92,27 @@ function BenefitsPage() {
 
   return (
     <SiteLayout>
-      <div className="sl-wrap benefits-page">
-        <Breadcrumb items={[['맞춤 혜택']]} />
-        <div className="bp-title-row">
-          <div>
-            <h1>맞춤 혜택</h1>
-            <p className="bp-lead">
-              입력한 상황으로 정책 {summary.checkedCount.toLocaleString()}개를 확인했어요.{' '}
-              <b>바로 신청할 수 있는 정책이 {high}개</b>, 정보를 조금 더 알려주면 판단할 수 있는 정책이 {check}개예요.
-            </p>
-            <p className="bp-meta">
-              <span>{summary.judgedAt}</span>
-              <span>내 소득: {summary.incomeRatio} <Link to="/income-analysis">소득 분석 보기</Link></span>
-            </p>
-          </div>
-          <PageTools onShare={setToast} />
-        </div>
+      <div className="sl-wrap bx-page benefits-page">
+        <PageHead crumbs={[['맞춤 혜택']]} title="맞춤 혜택" onShare={setToast}
+          lead={<>
+            입력한 상황으로 정책 {summary.checkedCount.toLocaleString()}개를 확인했어요.{' '}
+            <b>바로 신청할 수 있는 정책이 {high}개</b>, 정보를 조금 더 알려주면 판단할 수 있는 정책이 {check}개예요.
+          </>}>
+          <p className="bp-meta">
+            <span><Icon name="refresh" size={16} />{summary.judgedAt}</span>
+            <span><em>내 소득: {summary.incomeRatio}</em> <Link to="/income-analysis">소득 분석 보기</Link></span>
+          </p>
+        </PageHead>
 
         <section className="bp-section" aria-labelledby="bp-todo-title">
           <h2 id="bp-todo-title">지금 할 일 {todos.length}가지</h2>
-          <ol className="bp-todos">
+          <ol className="bp-todos bx-card">
             {todos.map(todo => (
               <li key={todo.id} className={`bp-todo bp-todo-${todo.tone}`}>
                 <span className="bp-todo-label">
                   {todo.tone === 'warn'
-                    ? <><span className="bp-badge bp-badge-warn bp-badge-q" aria-hidden="true">?</span><span className="bp-tone-warn">{todo.label}</span></>
-                    : <span className={`bp-badge bp-badge-${todo.tone === 'danger' ? 'danger' : 'navy'}`}>{todo.label}</span>}
+                    ? <><Mark result="check" /><span className="bp-tone-warn">{todo.label}</span></>
+                    : <span className={`bx-tag ${todo.tone === 'danger' ? 'bx-tag-urgent' : 'bx-tag-dday'}`}>{todo.label}</span>}
                 </span>
                 <div className="bp-todo-text">
                   <b>{todo.title}</b>
@@ -139,54 +127,34 @@ function BenefitsPage() {
         <section className="bp-section" aria-labelledby="bp-list-title">
           <h2 id="bp-list-title">내게 맞는 정책</h2>
           <div className="bp-list-head">
-            <div className="bp-tabs" role="group" aria-label="판정 상태로 보기">
-              {tabs.map(([key, label]) => (
-                <button key={key} type="button" aria-pressed={tab === key}
-                  className={tab === key ? 'is-active' : ''} onClick={() => setTab(key)}>
-                  {label} <span>{count(key)}</span>
-                </button>
-              ))}
-            </div>
+            <UnderlineTabs label="판정 상태로 보기" value={tab} onChange={setTab}
+              items={tabs.map(([key, label]) => [key, label, count(key)])} />
             <div className="bp-selects">
-              <label>
-                <span className="bp-hidden">분야</span>
-                <select value={category} onChange={e => setCategory(e.target.value)}>
-                  {categories.map(c => <option key={c} value={c}>분야: {c}</option>)}
-                </select>
-              </label>
-              <label>
-                <span className="bp-hidden">정렬</span>
-                <select value={sort} onChange={e => setSort(e.target.value)}>
-                  {sorts.map(s => <option key={s}>{s}</option>)}
-                </select>
-              </label>
+              <SelectBox label="분야" value={category} onChange={setCategory} options={categories} format={c => `분야: ${c}`} />
+              <SelectBox label="정렬" value={sort} onChange={setSort} options={sorts} />
             </div>
           </div>
 
-          <div className="bp-box">
-          {list.length === 0 ? (
-            <p className="bp-empty">조건에 맞는 정책이 없어요.</p>
-          ) : (
-            <ul className="bp-list">
-              {list.map(p => {
-                const [label, tone] = judgeInfo[p.judge];
-                return (
+          <div className="bp-box bx-card">
+            {list.length === 0 ? (
+              <p className="bp-empty">조건에 맞는 정책이 없어요.</p>
+            ) : (
+              <ul className="bp-list">
+                {list.map(p => (
                   <li key={p.id} className="bp-item">
                     <div className="bp-item-status">
-                      <span className={`bp-badge bp-badge-${tone}`}>{label}</span>
-                      <span className={p.days !== null && p.days <= 7 ? 'bp-badge bp-badge-danger' : 'bp-badge bp-badge-navy'}>
-                        {p.days !== null ? `D-${p.days}` : p.judge === 'UPCOMING' ? '예정' : '상시'}
-                      </span>
+                      <StatusBadge status={p.judge} />
+                      {p.judge !== 'UPCOMING' && <DdayTag days={p.days} />}
                     </div>
                     <div className="bp-item-main">
                       <span className="bp-agency">{p.agency}</span>
                       <Link to={`/benefits/${p.id}`} className="bp-item-title">{p.title}</Link>
                       <ul className="bp-conds" aria-label="조건 확인 결과">
                         {p.conds.map(([cond, ok]) => (
-                          <li key={cond} className={ok ? 'is-ok' : 'is-check'}>
-                            <span className="bp-cond-icon" aria-hidden="true">{ok ? '✓' : '?'}</span>
+                          <li key={cond}>
+                            <Mark result={ok ? 'pass' : 'check'} />
                             {cond}
-                            <span className="bp-hidden">{ok ? ' 충족' : ' 확인 필요'}</span>
+                            <span className="bx-hidden">{ok ? ' 충족' : ' 확인 필요'}</span>
                           </li>
                         ))}
                       </ul>
@@ -197,36 +165,32 @@ function BenefitsPage() {
                     </div>
                     <div className="bp-item-action">
                       {renderPolicyAction(p)}
-                      <button type="button" className="bp-heart" aria-pressed={!!saved[p.id]}
-                        aria-label={saved[p.id] ? '관심 정책에서 빼기' : '관심 정책에 담기'} onClick={() => toggleSave(p)}>
-                        <HeartIcon />
-                      </button>
+                      <BookmarkButton saved={saved[p.id]} onClick={() => toggleSave(p)} />
                     </div>
                   </li>
-                );
-              })}
-            </ul>
-          )}
+                ))}
+              </ul>
+            )}
 
-          <div className="bp-excluded">
-            <p>
-              <span className="bp-x" aria-hidden="true">✕</span>
-              <b>조건이 맞지 않는 정책 {excluded.length}개</b>
-              <span>{excluded.slice(0, 2).map(([t]) => t).join(', ')} 등 · 이유와 함께 볼 수 있어요</span>
-            </p>
-            <button type="button" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>
-              {expanded ? '접기' : '펼치기'} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
-            </button>
+            <div className="bp-excluded">
+              <p>
+                <Mark result="fail" />
+                <b>조건이 맞지 않는 정책 {excluded.length}개</b>
+                <span>{excluded.slice(0, 2).map(([t]) => t).join(', ')} 등 · 이유와 함께 볼 수 있어요</span>
+              </p>
+              <button type="button" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>
+                {expanded ? '접기' : '펼치기'} <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={18} />
+              </button>
+            </div>
+            {expanded && (
+              <ul className="bp-excluded-list">
+                {excluded.map(([title, reason]) => (
+                  <li key={title}><b>{title}</b><span>{reason}</span></li>
+                ))}
+              </ul>
+            )}
           </div>
-          {expanded && (
-            <ul className="bp-excluded-list">
-              {excluded.map(([title, reason]) => (
-                <li key={title}><b>{title}</b><span>{reason}</span></li>
-              ))}
-            </ul>
-          )}
-          </div>
-          <p className="bp-notice"><span aria-hidden="true">ⓘ</span> 최종 지원 여부는 담당 기관 심사로 결정됩니다. 현재 화면은 예시 데이터예요.</p>
+          <Disclaimer />
         </section>
 
         <SatisfactionSurvey />
