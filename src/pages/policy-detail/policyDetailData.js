@@ -8,7 +8,7 @@ export const policies = {
     agency: '한국장학재단 · 교육부',
     category: '장학금',
     path: [['맞춤 혜택', '/benefits'], ['장학금', '/benefits'], ['정책 상세']],
-    status: 'check', // eligible | check | ineligible
+    status: 'NEEDS_INFO', // MatchStatus: LIKELY | NEEDS_INFO | UPCOMING | PARTIAL | INELIGIBLE
     dday: 19,
     tags: ['장학금', '온라인 신청'],
     summary: [
@@ -62,7 +62,7 @@ export const policies = {
     agency: '한국장학재단',
     category: '장학금',
     path: [['맞춤 혜택', '/benefits'], ['장학금', '/benefits'], ['정책 상세']],
-    status: 'eligible',
+    status: 'LIKELY',
     dday: 19,
     tags: ['장학금', '온라인 신청'],
     summary: [
@@ -107,7 +107,7 @@ export const policies = {
     agency: '서울특별시',
     category: '주거',
     path: [['맞춤 혜택', '/benefits'], ['주거', '/benefits'], ['정책 상세']],
-    status: 'eligible',
+    status: 'LIKELY',
     dday: 26,
     tags: ['주거', '온라인 신청'],
     summary: [
@@ -153,7 +153,7 @@ export const policies = {
     agency: '국토교통부',
     category: '교통',
     path: [['맞춤 혜택', '/benefits'], ['교통', '/benefits'], ['정책 상세']],
-    status: 'eligible',
+    status: 'LIKELY',
     dday: null,
     tags: ['교통', '상시 신청'],
     summary: [
@@ -187,6 +187,90 @@ export const policies = {
     ],
     applyLabel: 'K-패스 누리집에서 신청하기',
     source: { name: '정부24 공공서비스(혜택) 정보', updated: '2026.10.02', collected: '12.19', reviewed: '12.18' },
+  },
+  'youth-tomorrow-account': {
+    id: 'youth-tomorrow-account',
+    title: '청년내일저축계좌',
+    agency: '보건복지부',
+    category: '자산 형성',
+    path: [['맞춤 혜택', '/benefits'], ['자산 형성', '/benefits'], ['정책 상세']],
+    status: 'NEEDS_INFO',
+    dday: null,
+    ddayLabel: '공고 전',
+    tags: ['자산 형성', '모집 공고 확인 필요'],
+    summary: [
+      { label: '지원 내용', value: '월 10만 원 저축 시 정부 지원금 매칭', note: '3년 유지 조건' },
+      { label: '신청 기간', value: '모집 공고 확인 필요' },
+      { label: '신청처', value: '복지로·주민센터' },
+    ],
+    nextAction: {
+      title: '근로·사업소득 정보를 입력해 주세요',
+      steps: [
+        { title: '내 상황에서 소득 입력', desc: '근로·사업소득 여부' },
+        { title: '모집 공고 확인', desc: '복지로 공지' },
+      ],
+    },
+    aiSummary: [
+      '일하는 청년이 매달 10만 원을 저축하면 정부가 지원금을 더해 줘요.',
+      '근로·사업소득이 있어야 해서, 소득 정보를 입력하면 판정이 정확해져요.',
+    ],
+    criteria: [
+      { result: 'pass', title: '만 19~39세', input: '입력: 만 22세' },
+      { result: 'check', title: '근로·사업소득 있음', input: '소득 정보가 입력되지 않았어요.' },
+    ],
+    criteriaSource: '원문: "근로·사업소득이 있는 만 19~39세 청년" — 보건복지부 안내',
+    steps: [
+      { title: '모집 공고 확인', desc: '복지로' },
+      { title: '온라인 또는 주민센터 신청', desc: '모집 기간 중' },
+    ],
+    documents: [],
+    schedule: [
+      { dday: null, ddayLabel: '공고 전', title: '모집 공고', date: '공고 후 안내' },
+    ],
+    applyLabel: '복지로에서 신청하기',
+    source: { name: '복지로 복지서비스 정보', updated: '2026.11.10', collected: '12.19', reviewed: '12.18' },
+  },
+  'youth-mind-health': {
+    id: 'youth-mind-health',
+    title: '청년 마음건강 지원',
+    agency: '보건복지부',
+    category: '건강',
+    path: [['맞춤 혜택', '/benefits'], ['건강', '/benefits'], ['정책 상세']],
+    status: 'UPCOMING',
+    dday: null,
+    ddayLabel: '3월 모집 예정',
+    tags: ['건강', '모집 예정'],
+    summary: [
+      { label: '지원 내용', value: '전문 심리상담 바우처', note: '회당 상담비 지원' },
+      { label: '신청 기간', value: '2027년 3월 모집 예정' },
+      { label: '신청처', value: '복지로·주민센터' },
+    ],
+    nextAction: {
+      title: '모집이 시작되면 알려 드릴게요',
+      steps: [
+        { title: '모집 시작 알림 받기', desc: '알림함' },
+        { title: '3월 모집 공고 확인', desc: '복지로' },
+      ],
+    },
+    aiSummary: [
+      '마음이 힘든 청년이 전문 심리상담을 받을 수 있게 바우처를 줘요.',
+      '2027년 모집은 3월에 시작할 예정이에요.',
+    ],
+    criteria: [
+      { result: 'pass', title: '만 19~34세', input: '입력: 만 22세' },
+      { result: 'check', title: '모집 일정', input: '아직 모집 공고가 나오지 않았어요.' },
+    ],
+    criteriaSource: '원문: "만 19~34세 청년 대상 심리상담 서비스" — 보건복지부 안내',
+    steps: [
+      { title: '모집 공고 확인', desc: '2027년 3월 예정' },
+      { title: '복지로 또는 주민센터 신청', desc: '모집 기간 중' },
+    ],
+    documents: [],
+    schedule: [
+      { dday: null, ddayLabel: '예정', title: '모집 시작', date: '2027년 3월 예정' },
+    ],
+    applyLabel: '복지로에서 신청하기',
+    source: { name: '복지로 복지서비스 정보', updated: '2026.11.20', collected: '12.19', reviewed: '12.18' },
   },
 };
 

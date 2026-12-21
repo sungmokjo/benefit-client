@@ -17,14 +17,17 @@ function Icon({ name, size = 16 }) {
   );
 }
 
+// 판정 상태 키는 API 명세의 MatchStatus(LIKELY, NEEDS_INFO, UPCOMING …)와 같아요.
 const statusLabel = {
-  eligible: '신청 가능성 높음',
-  check: '추가 정보 확인 필요',
-  ineligible: '일부 조건 미충족',
+  LIKELY: '신청 가능성 높음',
+  NEEDS_INFO: '추가 정보 확인 필요',
+  UPCOMING: '모집 예정',
+  PARTIAL: '일부 조건 미충족',
+  INELIGIBLE: '해당하지 않음',
 };
 const criteriaLabel = { pass: '충족', check: '확인 필요', fail: '미충족' };
 const criteriaClass = { pass: 'ok', check: 'warn', fail: 'mute' };
-const statusClass = { eligible: 'ok', check: 'warn', ineligible: 'mute' };
+const statusClass = { LIKELY: 'ok', NEEDS_INFO: 'warn', UPCOMING: 'info', PARTIAL: 'mute', INELIGIBLE: 'mute' };
 
 // 탭을 누르면 해당 영역으로 스크롤합니다. 필요 서류는 오른쪽 서류 준비 카드, 중복 수혜·원문은 출처 상자로 갑니다.
 const tabs = [
@@ -36,7 +39,7 @@ const tabs = [
   ['source', '원문·출처', 'pd-source'],
 ];
 
-// 마감일이 없는 상시 정책은 dday가 null이에요.
+// 마감일이 없는 상시 정책은 dday가 null이에요. 모집 예정처럼 '상시'가 아닌 경우는 ddayLabel로 문구를 정해요.
 const ddayText = dday => (dday == null ? '상시' : `D-${dday}`);
 
 function StatusLabel({ status }) {
@@ -91,7 +94,7 @@ function PolicyDetail({ policy }) {
         <Breadcrumb items={policy.path} />
         <div className="pd-chips">
           <StatusLabel status={policy.status} />
-          <span className="sl-label sl-label-info">{policy.dday == null ? '상시 신청' : `마감 D-${policy.dday}`}</span>
+          <span className="sl-label sl-label-info">{policy.ddayLabel ?? (policy.dday == null ? '상시 신청' : `마감 D-${policy.dday}`)}</span>
           <span className="pd-tags">{policy.tags.join(' · ')}</span>
         </div>
 
@@ -185,7 +188,7 @@ function PolicyDetail({ policy }) {
               <h3>신청 일정</h3>
               <ul className="pd-schedule">
                 {policy.schedule.map(item => (
-                  <li key={item.title}><div><b>{item.title}</b><small>{item.date}</small></div><span>{ddayText(item.dday)}</span></li>
+                  <li key={item.title}><div><b>{item.title}</b><small>{item.date}</small></div><span>{item.ddayLabel ?? ddayText(item.dday)}</span></li>
                 ))}
               </ul>
               <p className="pd-remind">관심 정책으로 저장하면 시작일, 7일 전, 1일 전에 알려드려요</p>
