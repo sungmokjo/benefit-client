@@ -211,7 +211,7 @@ export function SiteFooter() {
     <footer className="sl-footer">
       <div className="sl-wrap">
         <div className="sl-links">
-          <Link to="/terms" className="sl-links-strong">개인정보 처리방침</Link><Link to="/terms">이용약관</Link><span>접근성 정책</span><span>데이터 출처 안내</span><Link to="/notices">공지사항</Link><Link to="/support">고객센터</Link>
+          <Link to="/terms" className="sl-links-strong">개인정보 처리방침</Link><Link to="/terms">이용약관</Link><Link to="/terms?doc=accessibility">접근성 정책</Link><span>데이터 출처 안내</span><Link to="/notices">공지사항</Link><Link to="/support">고객센터</Link>
         </div>
         <div className="sl-foot-brand">
           <LogoMark /><b>혜택바로</b><span>학생 프로젝트 · 공공기관이 운영하는 누리집이 아니에요</span>
