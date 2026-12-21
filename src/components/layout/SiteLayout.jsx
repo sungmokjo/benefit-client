@@ -147,7 +147,6 @@ function SiteHeader() {
   return (
     <header className="sl-header">
       <div className="sl-wrap sl-top">
-        <span>공공데이터로 모은 복지·장학금 정보를 내 상황에 맞춰 안내해요</span>
         {user ? (
           <div className="sl-account">
             <b>{user.name}님</b>
