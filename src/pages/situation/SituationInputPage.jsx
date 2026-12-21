@@ -7,7 +7,7 @@ import './SituationInputPage.css';
 // "왜 묻나요?" 버튼의 동그라미 물음표. 색은 버튼 글자색을 따라가요.
 function HelpIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2"
+    <svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="16" cy="16" r="13" />
       <path d="M13.17 12A3 3 0 1 1 17.2 15.75 2 2 0 0 0 16 17.6V18M16 21v1" />
