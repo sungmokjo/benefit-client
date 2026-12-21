@@ -81,10 +81,10 @@ function BenefitsPage() {
   }
 
   function renderPolicyAction(p) {
-    if (p.judge === 'check') {
+    if (p.judge === 'NEEDS_INFO') {
       return <button type="button" className="sl-btn" onClick={() => setDialogOpen(true)}>정보 더 입력하기</button>;
     }
-    if (p.judge === 'upcoming') {
+    if (p.judge === 'UPCOMING') {
       return (
         <button type="button" className="sl-btn" aria-pressed={!!alerts[p.id]} onClick={() => toggleAlert(p)}>
           {alerts[p.id] ? '알림 받는 중' : '모집 알림 받기'}
@@ -94,8 +94,8 @@ function BenefitsPage() {
     return <Link className="sl-btn sl-btn-primary" to={`/benefits/${p.id}`}>신청 방법 보기</Link>;
   }
 
-  const high = count('high');
-  const check = count('check');
+  const high = count('LIKELY');
+  const check = count('NEEDS_INFO');
 
   return (
     <SiteLayout>
@@ -175,7 +175,7 @@ function BenefitsPage() {
                     <div className="bp-item-status">
                       <span className={`bp-badge bp-badge-${tone}`}>{label}</span>
                       <span className={p.days !== null && p.days <= 7 ? 'bp-badge bp-badge-danger' : 'bp-badge bp-badge-navy'}>
-                        {p.days !== null ? `D-${p.days}` : p.judge === 'upcoming' ? '예정' : '상시'}
+                        {p.days !== null ? `D-${p.days}` : p.judge === 'UPCOMING' ? '예정' : '상시'}
                       </span>
                     </div>
                     <div className="bp-item-main">

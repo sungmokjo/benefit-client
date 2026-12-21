@@ -32,52 +32,53 @@ export const todos = [
 
 export const tabs = [
   ['all', '전체'],
-  ['high', '바로 신청 가능'],
-  ['check', '정보 더 필요'],
-  ['upcoming', '모집 예정'],
+  ['LIKELY', '바로 신청 가능'],
+  ['NEEDS_INFO', '정보 더 필요'],
+  ['UPCOMING', '모집 예정'],
 ];
 
+// 판정 상태 키는 API 명세의 MatchStatus(LIKELY, NEEDS_INFO, UPCOMING …)와 같아요.
 export const judgeInfo = {
-  high: ['신청 가능성 높음', 'ok'],
-  check: ['추가 정보 확인 필요', 'warn'],
-  upcoming: ['모집 예정', 'info'],
+  LIKELY: ['신청 가능성 높음', 'ok'],
+  NEEDS_INFO: ['추가 정보 확인 필요', 'warn'],
+  UPCOMING: ['모집 예정', 'info'],
 };
 
 // conds: [조건, 충족 여부(true: 충족, false: 확인 필요)]
 // days: 마감까지 남은 날(상시·예정은 null)
 export const policies = [
   {
-    id: 'national-scholarship-1', judge: 'check', days: 19, category: '장학금',
+    id: 'national-scholarship-1', judge: 'NEEDS_INFO', days: 19, category: '장학금',
     agency: '한국장학재단 · 교육부', title: '2027학년도 1학기 국가장학금(I유형)',
     conds: [['대학 재학', true], ['성적 80점 이상', true], ['학자금 지원구간', false]],
     support: '학자금 지원구간별 차등 지원', period: '2026.11.24 ~ 2027.1.7 18:00',
   },
   {
-    id: 'work-scholarship-1', judge: 'high', days: 19, category: '장학금',
+    id: 'work-scholarship-1', judge: 'LIKELY', days: 19, category: '장학금',
     agency: '한국장학재단', title: '2027년 1학기 근로장학금',
     conds: [['대학 재학', true], ['직전 학기 성적', true]],
     support: '교내·교외 근로 시간당 장학금 지급', period: '2026.11.24 ~ 2027.1.7 18:00',
   },
   {
-    id: 'seoul-youth-rent', judge: 'high', days: 26, category: '주거',
+    id: 'seoul-youth-rent', judge: 'LIKELY', days: 26, category: '주거',
     agency: '서울특별시', title: '서울시 청년월세 지원',
     conds: [['만 19~39세', true], ['서울 거주', true], ['무주택 월세', true]],
     support: '월 최대 20만 원 · 최대 12개월', period: '2026.12.1 ~ 2027.1.14',
   },
   {
-    id: 'k-pass', judge: 'high', days: null, category: '교통',
+    id: 'k-pass', judge: 'LIKELY', days: null, category: '교통',
     agency: '국토교통부', title: 'K-패스 청년 대중교통비 환급',
     conds: [['만 19~34세', true], ['대중교통 이용', true]],
     support: '대중교통비 30% 환급', period: '상시 신청',
   },
   {
-    id: 'youth-tomorrow-account', judge: 'check', days: null, category: '자산 형성',
+    id: 'youth-tomorrow-account', judge: 'NEEDS_INFO', days: null, category: '자산 형성',
     agency: '보건복지부', title: '청년내일저축계좌',
     conds: [['만 19~39세', true], ['근로·사업소득', false]],
     support: '월 10만 원 저축 시 정부 지원금 매칭', period: '모집 공고 확인 필요',
   },
   {
-    id: 'youth-mind-health', judge: 'upcoming', days: null, category: '건강',
+    id: 'youth-mind-health', judge: 'UPCOMING', days: null, category: '건강',
     agency: '보건복지부', title: '청년 마음건강 지원',
     conds: [['만 19~34세', true], ['모집 일정', false]],
     support: '전문 심리상담 바우처', period: '2027년 3월 모집 예정',
