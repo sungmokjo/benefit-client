@@ -49,32 +49,32 @@ export default function NoticeListPage() {
 
   return (
     <SiteLayout>
-      <div className="sl-wrap nt">
+      <div className="sl-wrap nl">
         <Breadcrumb items={[['고객지원', '/support'], ['공지사항']]} />
-        <div className="nt-title-row">
+        <div className="nl-title-row">
           <div>
             <h1>공지사항</h1>
-            <p className="nt-sub">서비스 소식과 주요 정책 일정을 알려드려요</p>
+            <p className="nl-sub">서비스 소식과 주요 정책 일정을 알려드려요</p>
           </div>
           <PageTools onShare={setToast} />
         </div>
 
-        <div className="nt-toolbar">
-          <p className="nt-count">전체 <b>{list.length}</b>건</p>
-          <form className="nt-search" onSubmit={search} role="search">
+        <div className="nl-toolbar">
+          <p className="nl-count">전체 <b>{list.length}</b>건</p>
+          <form className="nl-search" onSubmit={search} role="search">
             <select value={draftField} onChange={e => setDraftField(e.target.value)} aria-label="검색 범위">
               <option value="title">제목</option>
               <option value="body">내용</option>
             </select>
-            <div className="nt-search-box">
+            <div className="nl-search-box">
               <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="검색어를 입력하세요" aria-label="검색어" />
               <button type="submit" aria-label="검색"><SiteIcon name="search" size={17} /></button>
             </div>
           </form>
         </div>
 
-        <table className="nt-table">
-          <caption className="nt-hidden">공지사항 목록</caption>
+        <table className="nl-table">
+          <caption className="nl-hidden">공지사항 목록</caption>
           <colgroup>
             <col style={{ width: 110 }} />
             <col />
@@ -86,24 +86,24 @@ export default function NoticeListPage() {
           </thead>
           <tbody>
             {rows.map(n => {
-              const [label, tone] = noticeCategories[n.category];
+              const [label, tone] = noticeCategories[n.category] ?? noticeCategories.info;
               return (
                 <tr key={n.id} className={n.category === 'important' ? 'is-important' : ''}>
-                  <td className="nt-center"><span className={`sl-label sl-label-${tone}`}>{label}</span></td>
-                  <td className="nt-subject"><Link to={`/notices/${n.id}`}>{n.title}</Link></td>
-                  <td className="nt-center nt-mute">{n.date}</td>
-                  <td className="nt-center nt-mute">{n.views.toLocaleString()}</td>
+                  <td className="nl-center"><span className={`sl-label sl-label-${tone}`}>{label}</span></td>
+                  <td className="nl-subject"><Link to={`/notices/${n.id}`}>{n.title}</Link></td>
+                  <td className="nl-center nl-mute">{n.date}</td>
+                  <td className="nl-center nl-mute">{n.views.toLocaleString()}</td>
                 </tr>
               );
             })}
             {rows.length === 0 && (
-              <tr><td colSpan={4} className="nt-empty">‘{keyword}’에 맞는 공지가 없어요. 다른 검색어로 찾아보세요.</td></tr>
+              <tr><td colSpan={4} className="nl-empty">‘{keyword}’에 맞는 공지가 없어요. 다른 검색어로 찾아보세요.</td></tr>
             )}
           </tbody>
         </table>
 
         {pageCount > 1 && (
-          <nav className="nt-pages" aria-label="페이지 이동">
+          <nav className="nl-pages" aria-label="페이지 이동">
             <button type="button" aria-label="이전 페이지" disabled={page === 1} onClick={() => update({ page: String(page - 1) })}>‹</button>
             {Array.from({ length: pageCount }, (_, i) => i + 1).map(n => (
               <button key={n} type="button" className={n === page ? 'is-active' : ''} aria-current={n === page ? 'page' : undefined}
