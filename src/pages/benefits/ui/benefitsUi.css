@@ -1,0 +1,104 @@
+/* 혜택 페이지 공통 부품 (피그마 v7 U11·U12·U14·U15·U18). 색 이름은 SiteLayout.css 변수를 써요. */
+.bx-page {
+  --bx-line: #e6e8ea;
+  --bx-input: #cdd1d5;
+  --bx-box: #b1b8be;
+  --bx-body: #464c53;
+  --bx-blue: #256ef4;
+  --bx-blue-text: #0b50d0;
+  --bx-navy: #063a74;
+  --bx-ok: #267337;
+  --bx-warn: #8a5c00;
+  --bx-danger: #bd2c0f;
+  --bx-gray: #f4f5f6;
+  text-align: left;
+  color: var(--sl-text);
+}
+.bx-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 제목 영역 */
+.bx-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-top: 24px; }
+.bx-head-text { min-width: 0; }
+.bx-head .sl-crumb { gap: 6px; margin-bottom: 12px; font-size: 15px; line-height: 22px; }
+.bx-head .sl-crumb svg { width: 16px; height: 16px; }
+.bx-head .sl-crumb span { gap: 6px; }
+.bx-head .sl-crumb span svg { width: 14px; height: 14px; }
+.bx-head h1 { margin: 0; font-size: 40px; font-weight: 700; line-height: 54px; letter-spacing: -0.02em; }
+.bx-lead { margin: 12px 0 0; max-width: 900px; font-size: 19px; line-height: 30px; color: var(--bx-body); }
+.bx-lead b { color: var(--sl-text); font-weight: 700; }
+.bx-head-side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.bx-page .sl-tools { gap: 8px; }
+.bx-page .sl-tools button { width: 44px; height: 44px; border-radius: 8px; }
+.bx-page .sl-tools svg { width: 20px; height: 20px; }
+
+/* 판정 상태 배지 */
+.bx-badge { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid currentColor; border-radius: 5px; background: #fff; font-size: 15px; font-weight: 700; line-height: 22px; white-space: nowrap; }
+.bx-badge-ok { color: var(--bx-ok); }
+.bx-badge-warn { color: var(--bx-warn); }
+.bx-badge-info { color: var(--bx-blue-text); }
+.bx-badge-mute { border-color: transparent; background: var(--bx-gray); color: #58616a; }
+
+/* 마감·분야 태그 */
+.bx-tag { display: inline-flex; align-items: center; height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 5px; font-size: 15px; font-weight: 500; line-height: 22px; white-space: nowrap; }
+.bx-tag-dday { background: #eef2f7; color: var(--bx-navy); }
+.bx-tag-urgent { border-color: var(--bx-danger); background: #fff; color: var(--bx-danger); font-weight: 700; }
+.bx-tag-plain { background: var(--bx-gray); color: var(--bx-body); }
+.bx-tag-line { border-color: var(--bx-input); background: #fff; color: var(--bx-body); }
+
+/* 조건 표시 */
+.bx-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; font-size: 17px; font-weight: 700; line-height: 1; }
+.bx-mark-ok { color: var(--bx-ok); }
+.bx-mark-warn { color: var(--bx-warn); }
+.bx-mark-no { color: var(--bx-danger); }
+
+/* 버튼 크기 (시안: 높이 44, 모서리 6). button 태그도 굵은 글씨가 되게 */
+.bx-page .sl-btn { font-weight: 700; }
+.bx-page .bx-btn { height: 44px; min-width: 200px; padding: 0 20px; border-radius: 6px; font-size: 16px; font-weight: 700; }
+.bx-page .bx-btn-lg { height: 52px; min-width: 0; padding: 0 25px; border-radius: 8px; font-size: 17px; }
+.bx-page .bx-btn-outline-blue { border-color: var(--bx-blue); color: var(--bx-blue-text) !important; }
+.bx-page .bx-btn-muted, .bx-page .bx-btn-muted[aria-pressed='true'] { border-color: var(--bx-gray); background: var(--bx-gray); color: var(--sl-text) !important; box-shadow: none; }
+
+/* 책갈피 */
+.bx-bookmark { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 6px; background: none; color: #6d7882; cursor: pointer; }
+.bx-bookmark:hover { background: var(--bx-gray); }
+.bx-bookmark[aria-pressed='true'] { color: var(--bx-navy); }
+
+/* 밑줄 탭 */
+.bx-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--bx-line); }
+.bx-tabs button { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px; border: 0; background: none; font-size: 18px; font-weight: 500; color: #58616a; cursor: pointer; }
+.bx-tabs button span { font-size: 15px; font-weight: 700; color: #6d7882; }
+.bx-tabs button.is-active { font-weight: 700; color: var(--sl-text); }
+.bx-tabs button.is-active span { color: var(--bx-blue-text); }
+.bx-tabs button.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--sl-text); }
+
+/* 선택 상자 */
+.bx-select { position: relative; display: inline-flex; align-items: center; }
+.bx-select select { height: 44px; padding: 0 44px 0 17px; border: 1px solid var(--bx-input); border-radius: 10px; background: #fff; font: inherit; font-size: 17px; font-weight: 500; color: var(--sl-text); appearance: none; cursor: pointer; }
+.bx-select svg { position: absolute; right: 17px; pointer-events: none; }
+
+/* 안내 상자 */
+.bx-alert { display: flex; gap: 12px; padding: 16px 20px; border-radius: 12px; background: var(--bx-gray); }
+.bx-alert > svg { flex-shrink: 0; margin-top: 3px; color: #464c53; }
+.bx-alert b { display: block; font-size: 17px; line-height: 28px; color: var(--bx-navy); }
+.bx-alert p { margin: 2px 0 0; font-size: 16px; line-height: 26px; color: var(--bx-body); }
+.bx-alert-warn { background: #fff3db; }
+.bx-alert-warn > svg, .bx-alert-warn b { color: var(--bx-warn); }
+
+.bx-disclaimer { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; padding: 16px 18px; border-radius: 10px; background: var(--bx-gray); font-size: 16px; line-height: 26px; color: var(--bx-body); }
+.bx-disclaimer svg { flex-shrink: 0; color: #58616a; }
+
+/* 흰 카드 */
+.bx-card { border: 1px solid var(--bx-line); border-radius: 12px; background: #fff; }
+
+/* 체크 상자 (필터·서류) */
+.bx-check { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 26px; color: var(--bx-body); cursor: pointer; }
+.bx-check input { width: 22px; height: 22px; margin: 0; border-radius: 6px; accent-color: var(--bx-blue); cursor: pointer; }
+
+/* 만족도 조사 카드: 시안은 흰 바탕 */
+.bx-page .sl-survey { background: #fff; }
+
+@media (max-width: 1000px) {
+  .bx-head { flex-direction: column; align-items: flex-start; }
+  .bx-head h1 { font-size: 32px; line-height: 44px; }
+  .bx-tabs { overflow-x: auto; }
+}

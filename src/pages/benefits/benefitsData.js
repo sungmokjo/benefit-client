@@ -37,13 +37,7 @@ export const tabs = [
   ['UPCOMING', '모집 예정'],
 ];
 
-// 판정 상태 키는 API 명세의 MatchStatus(LIKELY, NEEDS_INFO, UPCOMING …)와 같아요.
-export const judgeInfo = {
-  LIKELY: ['신청 가능성 높음', 'ok'],
-  NEEDS_INFO: ['추가 정보 확인 필요', 'warn'],
-  UPCOMING: ['모집 예정', 'info'],
-};
-
+// judge: 판정 상태 (API 명세의 MatchStatus: LIKELY, NEEDS_INFO, UPCOMING …). 배지 문구는 ui/statusLabel.js에 있어요.
 // conds: [조건, 충족 여부(true: 충족, false: 확인 필요)]
 // days: 마감까지 남은 날(상시·예정은 null)
 export const policies = [

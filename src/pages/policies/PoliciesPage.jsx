@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
-import { filterGroups, defaultFilters, judgeOptions, judgeInfo, policies } from './policiesData.js';
+import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
+import { BookmarkButton, Icon, PageHead, SelectBox, StatusBadge, Tag } from '../benefits/ui/BenefitsUi.jsx';
+import { filterGroups, defaultFilters, judgeOptions, policies } from './policiesData.js';
 import './PoliciesPage.css';
 
 const PAGE_SIZE = 10;
@@ -79,34 +80,33 @@ export default function PoliciesPage() {
 
   return (
     <SiteLayout>
-      <div className="sl-wrap pl">
-        <Breadcrumb items={[['전체 정책']]} />
-        <div className="pl-title-row">
-          <div>
-            <h1>전체 정책 탐색</h1>
-            <p className="pl-sub">판정과 관계없이 모든 정책을 찾아볼 수 있어요. 해당하지 않는 정책은 이유를 함께 보여드려요.</p>
-          </div>
-          <PageTools onShare={setToast} />
-        </div>
+      <div className="sl-wrap bx-page pl">
+        <PageHead crumbs={[['전체 정책']]} title="전체 정책 탐색" onShare={setToast}
+          lead="판정과 관계없이 모든 정책을 찾아볼 수 있어요. 해당하지 않는 정책은 이유를 함께 보여드려요." />
 
         <form className="pl-search" onSubmit={search} role="search">
-          <label htmlFor="pl-q" className="pl-hidden">정책 검색</label>
+          <Icon name="search" size={22} />
+          <label htmlFor="pl-q" className="bx-hidden">정책 검색</label>
           <input id="pl-q" value={input} onChange={e => setInput(e.target.value)} placeholder="정책 이름, 기관, 키워드로 검색" />
-          {input && <button type="button" className="pl-clear" onClick={() => setInput('')} aria-label="검색어 지우기">×</button>}
-          <button type="submit" className="sl-btn sl-btn-dark">검색</button>
+          {input && (
+            <button type="button" className="pl-clear" onClick={() => setInput('')} aria-label="검색어 지우기">
+              <Icon name="x" size={16} strokeWidth={2.4} />
+            </button>
+          )}
+          <button type="submit" className="sl-btn sl-btn-primary pl-submit">검색</button>
         </form>
 
         <div className="pl-body">
-          <aside className="pl-filter" aria-label="검색 조건">
+          <aside className="pl-filter bx-card" aria-label="필터">
             <div className="pl-filter-head">
-              <h2>검색 조건</h2>
+              <h2>필터</h2>
               <button type="button" onClick={reset}>초기화</button>
             </div>
             {filterGroups.map(group => (
               <fieldset key={group.key}>
                 <legend>{group.label}</legend>
                 {group.options.map(option => (
-                  <label key={option}>
+                  <label key={option} className="bx-check">
                     <input type="checkbox" checked={filters[group.key].includes(option)} onChange={() => toggle(group.key, option)} />
                     {option}
                   </label>
@@ -116,12 +116,12 @@ export default function PoliciesPage() {
             <fieldset>
               <legend>판정 상태</legend>
               {judgeOptions.map(([key, label]) => (
-                <label key={key}>
+                <label key={key} className="bx-check">
                   <input type="checkbox" checked={judges.includes(key)} onChange={() => toggleJudge(key)} />
                   {label}
                 </label>
               ))}
-              <label>
+              <label className="bx-check">
                 <input type="checkbox" checked={showExcluded} onChange={() => { setShowExcluded(v => !v); setPage(1); }} />
                 해당하지 않는 정책도 보기
               </label>
@@ -130,13 +130,8 @@ export default function PoliciesPage() {
 
           <section className="pl-results">
             <div className="pl-results-head">
-              <p>검색 결과 <b>{list.length}</b>개</p>
-              <label>
-                <span className="pl-hidden">정렬</span>
-                <select value={sort} onChange={e => { setSort(e.target.value); setPage(1); }}>
-                  {sortOptions.map(o => <option key={o}>{o}</option>)}
-                </select>
-              </label>
+              <p>검색 결과 {list.length}개</p>
+              <SelectBox label="정렬" value={sort} onChange={v => { setSort(v); setPage(1); }} options={sortOptions} />
             </div>
 
             {list.length === 0 ? (
@@ -144,25 +139,24 @@ export default function PoliciesPage() {
             ) : (
               <ul className="pl-list">
                 {shown.map(p => {
-                  const [label, tone] = judgeInfo[p.judge];
                   const excluded = p.judge === 'INELIGIBLE' || p.judge === 'PARTIAL';
+                  const urgent = p.dday.startsWith('D-') && ddayNumber(p.dday) <= 7;
                   return (
-                    <li key={p.id} className={excluded ? 'is-excluded' : ''}>
+                    <li key={p.id} className="pl-item bx-card">
                       <div className="pl-item-main">
                         <div className="pl-meta">
-                          <span className={`sl-label sl-label-${tone}`}>{label}</span>
-                          <span className={p.dday.startsWith('D-') && ddayNumber(p.dday) <= 7 ? 'pl-dday is-urgent' : 'pl-dday'}>{p.dday}</span>
-                          <span>{p.category}</span>
+                          <StatusBadge status={p.judge} />
+                          <Tag tone={p.dday.startsWith('D-') ? (urgent ? 'urgent' : 'dday') : 'plain'}>{p.dday}</Tag>
+                          <Tag>{p.category}</Tag>
                         </div>
                         <Link to={`/benefits/${p.id}`} className="pl-item-title">{p.title}</Link>
                         <span className="pl-agency">{p.agency}</span>
-                        <p className={`pl-reason pl-reason-${excluded ? 'no' : tone}`}>
-                          <b>{excluded ? '해당하지 않는 이유' : '판정 근거'}</b> {p.reason}
-                        </p>
                       </div>
-                      <button type="button" className="sl-btn pl-save" aria-pressed={!!saved[p.id]} onClick={() => toggleSave(p)}>
-                        {saved[p.id] ? '관심 정책 ✓' : '관심 정책'}
-                      </button>
+                      <p className="pl-reason">
+                        <Icon name="message" size={18} strokeWidth={1.8} />
+                        <span><span className="bx-hidden">{excluded ? '해당하지 않는 이유: ' : '판정 근거: '}</span>{p.reason}</span>
+                      </p>
+                      <BookmarkButton saved={saved[p.id]} onClick={() => toggleSave(p)} />
                     </li>
                   );
                 })}
@@ -171,11 +165,11 @@ export default function PoliciesPage() {
 
             {list.length > 0 && (
               <nav className="pl-pages" aria-label="페이지">
-                <button type="button" disabled={page === 1} onClick={() => setPage(p => p - 1)} aria-label="이전 페이지">‹</button>
+                <button type="button" disabled={page === 1} onClick={() => setPage(p => p - 1)} aria-label="이전 페이지"><Icon name="chevron-left" size={18} /></button>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
                   <button key={n} type="button" aria-current={page === n ? 'page' : undefined} onClick={() => setPage(n)}>{n}</button>
                 ))}
-                <button type="button" disabled={page === totalPages} onClick={() => setPage(p => p + 1)} aria-label="다음 페이지">›</button>
+                <button type="button" disabled={page === totalPages} onClick={() => setPage(p => p + 1)} aria-label="다음 페이지"><Icon name="chevron-right" size={18} /></button>
               </nav>
             )}
           </section>

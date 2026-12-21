@@ -1,32 +1,22 @@
-/* 놓친 혜택: 공공 누리집 스타일 */
-.ms-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--sl-line); }
-.ms h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
-.ms-sub { margin: 4px 0 0; color: var(--sl-sub); }
-
-.ms-tabs { display: flex; border: 1px solid var(--sl-line); border-bottom-color: var(--sl-line-strong); margin-bottom: 16px; }
-.ms-tabs button { flex: 0 0 200px; border: 0; border-right: 1px solid var(--sl-line); background: var(--sl-gray); padding: 12px 10px; font-weight: 600; color: var(--sl-sub); }
-.ms-tabs button span { font-weight: 400; margin-left: 2px; }
-.ms-tabs button.is-active { background: #fff; color: var(--sl-text); box-shadow: inset 0 3px 0 var(--sl-navy); }
-.ms-tabs button.is-active span { color: var(--sl-primary); font-weight: 700; }
-
-.ms-info { margin: 0 0 16px; font-size: 14px; color: var(--sl-sub); }
-
-.ms-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--sl-line-strong); }
-.ms-item { display: grid; grid-template-columns: minmax(0, 1fr) 240px 160px; align-items: center; gap: 24px; padding: 20px 8px; border-bottom: 1px solid var(--sl-line); }
-.ms-main { display: flex; flex-direction: column; gap: 2px; }
-.ms-main .ms-title { font-size: 17px; font-weight: 700; color: var(--sl-text); }
-.ms-main .ms-title:hover { text-decoration: underline; }
-.ms-main p { margin: 0; color: var(--sl-sub); font-size: 14px; }
-.ms-meta { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--sl-sub); margin-bottom: 2px; }
+/* 놓친 혜택·모집 예정: 피그마 v7 U15 시안 기준. 탭·배지·안내 상자는 benefits/ui/benefitsUi.css */
+.ms .bx-head { margin-bottom: 52px; }
+.ms .bx-alert { margin-top: 20px; }
+.ms-list { display: grid; gap: 16px; list-style: none; margin: 20px 0 0; padding: 0; }
+.ms-item { display: grid; grid-template-columns: 48px minmax(0, 1fr) 240px auto; gap: 20px; align-items: center; padding: 24px 28px; }
+.ms-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--bx-gray); color: #464c53; }
+.ms-main { min-width: 0; }
+.ms-meta { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--sl-sub); }
+.ms-title { display: inline-block; margin-top: 8px; font-size: 20px; font-weight: 700; line-height: 30px; }
+.ms-title:hover { text-decoration: underline; }
+.ms-main p { margin: 8px 0 0; font-size: 15px; line-height: 24px; color: var(--sl-sub); }
 .ms-date { margin: 0; }
-.ms-date dt { font-size: 13px; color: var(--sl-sub); }
-.ms-date dd { margin: 0; font-weight: 600; }
+.ms-date dt { font-size: 15px; line-height: 22px; color: var(--sl-sub); }
+.ms-date dd { margin: 2px 0 0; font-size: 16px; font-weight: 500; line-height: 26px; }
 .ms-action { display: flex; justify-content: flex-end; }
-.ms-action .sl-btn { min-width: 140px; }
-.ms-empty { padding: 60px 0; text-align: center; color: var(--sl-sub); border-bottom: 1px solid var(--sl-line); margin: 0; }
+.ms .ms-btn { min-width: 0; gap: 8px; }
+.ms-empty { margin: 20px 0 0; padding: 60px 0; border: 1px solid var(--bx-line); border-radius: 12px; text-align: center; color: var(--sl-sub); }
 
-@media (max-width: 900px) {
-  .ms-tabs button { flex: 1; }
-  .ms-item { grid-template-columns: 1fr; gap: 10px; }
-  .ms-action { justify-content: flex-start; }
+@media (max-width: 1000px) {
+  .ms-item { grid-template-columns: 48px minmax(0, 1fr); }
+  .ms-date, .ms-action { grid-column: 2; justify-content: flex-start; }
 }
