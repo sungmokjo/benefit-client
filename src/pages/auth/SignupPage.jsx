@@ -1,38 +1,9 @@
-import { useNavigate } from "react-router-dom";
+import { Navigate, useLocation } from 'react-router-dom';
 
-function RegisterPage() {
-  const navigate = useNavigate();
+// Figma v7-5에서 이메일 회원가입(U03·U04)이 없어졌어요.
+// 가입도 카카오·네이버 로그인으로 시작하므로 /register로 들어오면 로그인 화면(U02)으로 보냅니다.
 
-  return (
-    <div className="p-4">
-      <h1>회원가입</h1>
-
-      {/* 닉네임 입력 + 중복확인 */}
-      <div className="mb-2">
-        <label>닉네임 (2~8글자)</label>
-        <br />
-        <input type="text" placeholder="닉네임을 입력하세요" />
-        <button>중복확인</button>
-      </div>
-
-      {/* 이메일 입력 */}
-      <div className="mb-2">
-        <label>이메일 (@gsm.hs.kr)</label>
-        <br />
-        <input type="email" placeholder="이메일을 입력하세요" />
-      </div>
-
-      {/* 비밀번호 입력 */}
-      <div className="mb-2">
-        <label>비밀번호 (8~20글자, 특수문자 포함)</label>
-        <br />
-        <input type="password" placeholder="비밀번호를 입력하세요" />
-      </div>
-
-      {/* 가입하기: 다음 단계인 약관 동의 화면(/signup/terms)으로 이동 */}
-      <button type="button" onClick={() => navigate("/signup/terms")}>가입하기</button>
-    </div>
-  );
+export default function SignupPage() {
+  const location = useLocation();
+  return <Navigate to="/login" replace state={location.state} />;
 }
-
-export default RegisterPage;
