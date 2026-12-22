@@ -1,16 +1,43 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { apiRequest } from '../../api/client.js';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey, SiteIcon } from '../../components/layout/SiteLayout.jsx';
-import { faqTabs, faqs, inquiryStatus, myInquiries } from './supportData.js';
+import { inquiryStatus, myInquiries, placeholderFaqs } from './supportData.js';
 import './SupportPage.css';
 
 // Figma U22 고객센터 (FAQ·내 문의)
 export default function SupportPage() {
   const [params, setParams] = useSearchParams();
-  const tab = faqTabs.some(([key]) => key === params.get('tab')) ? params.get('tab') : 'all';
+  const [faqState, setFaqState] = useState({ status: 'loading', faqs: [] });
+  const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(() => new Set([faqs[0].id]));
+  const [open, setOpen] = useState(() => new Set());
   const [toast, setToast] = useState('');
+  const faqTitleRef = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function loadFaqs() {
+      let nextState;
+      try {
+        const { data } = await apiRequest('/faqs', { signal });
+        nextState = { status: 'ready', faqs: data ?? [] };
+      } catch (error) {
+        // 실제 장애가 가려지지 않도록, 임시 FAQ는 API 주소가 없는 배포에서만 씁니다.
+        nextState = error.code === 'CONFIG_ERROR'
+          ? { status: 'ready', faqs: placeholderFaqs }
+          : { status: 'error', faqs: [] };
+      }
+      if (signal.aborted) return;
+      setFaqState(nextState);
+      setOpen(new Set(nextState.faqs.slice(0, 1).map(f => f.faqId)));
+    }
+
+    loadFaqs();
+    return () => controller.abort();
+  }, [attempt]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -18,9 +45,19 @@ export default function SupportPage() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  const { status, faqs } = faqState;
+  const faqTabs = [...new Map([['all', '전체'], ...faqs.map(f => [f.category, f.categoryLabel])])];
+  const tab = faqTabs.some(([key]) => key === params.get('tab')) ? params.get('tab') : 'all';
   const keyword = query.trim();
-  const list = faqs.filter(f => (tab === 'all' || f.tab === tab)
-    && (!keyword || f.q.includes(keyword) || f.a.includes(keyword)));
+  const list = faqs.filter(f => (tab === 'all' || f.category === tab)
+    && (!keyword || f.question.includes(keyword) || f.answer.includes(keyword)));
+
+  function handleRetry() {
+    setFaqState({ status: 'loading', faqs: [] });
+    setAttempt(prev => prev + 1);
+    // 누른 버튼이 사라지므로 키보드 포커스를 이 영역에 남겨 둡니다.
+    faqTitleRef.current?.focus();
+  }
 
   function toggle(id) {
     setOpen(prev => {
@@ -49,39 +86,55 @@ export default function SupportPage() {
 
         <div className="cs-layout">
           <section aria-labelledby="cs-faq-title">
-            <h2 id="cs-faq-title" className="cs-hidden">자주 묻는 질문</h2>
-            <div className="cs-tabs" role="tablist" aria-label="질문 분류">
-              {faqTabs.map(([key, label]) => (
-                <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'is-active' : ''}
-                  onClick={() => setParams(key === 'all' ? {} : { tab: key }, { replace: true })}>
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            <ul className="cs-faq">
-              {list.map(f => {
-                const isOpen = open.has(f.id);
-                return (
-                  <li key={f.id} className={isOpen ? 'is-open' : ''}>
-                    <button type="button" aria-expanded={isOpen} aria-controls={`cs-a-${f.id}`} onClick={() => toggle(f.id)}>
-                      <span className="cs-q" aria-hidden="true">Q</span>
-                      <span className="cs-q-text">{f.q}</span>
-                      <span className="cs-arrow" aria-hidden="true"><SiteIcon name="chevron" size={16} /></span>
+            <h2 id="cs-faq-title" ref={faqTitleRef} tabIndex={-1} className="cs-hidden">자주 묻는 질문</h2>
+            {status === 'ready' && (
+              <>
+                <div className="cs-tabs" role="tablist" aria-label="질문 분류">
+                  {faqTabs.map(([key, label]) => (
+                    <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'is-active' : ''}
+                      onClick={() => setParams(key === 'all' ? {} : { tab: key }, { replace: true })}>
+                      {label}
                     </button>
-                    <div id={`cs-a-${f.id}`} className="cs-answer" hidden={!isOpen}>
-                      <span className="cs-a" aria-hidden="true">A</span>
-                      <p>{f.a}</p>
-                    </div>
-                  </li>
-                );
-              })}
-              {list.length === 0 && (
-                <li className="cs-empty">
-                  찾는 질문이 없어요. <Link to="/support/inquiry">1:1 문의</Link>로 물어보세요.
-                </li>
+                  ))}
+                </div>
+
+                <ul className="cs-faq">
+                  {list.map(f => {
+                    const isOpen = open.has(f.faqId);
+                    return (
+                      <li key={f.faqId} className={isOpen ? 'is-open' : ''}>
+                        <button type="button" aria-expanded={isOpen} aria-controls={`cs-a-${f.faqId}`} onClick={() => toggle(f.faqId)}>
+                          <span className="cs-q" aria-hidden="true">Q</span>
+                          <span className="cs-q-text">{f.question}</span>
+                          <span className="cs-arrow" aria-hidden="true"><SiteIcon name="chevron" size={16} /></span>
+                        </button>
+                        <div id={`cs-a-${f.faqId}`} className="cs-answer" hidden={!isOpen}>
+                          <span className="cs-a" aria-hidden="true">A</span>
+                          <p>{f.answer}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+
+            {/* 내용이 바뀔 때 스크린 리더가 읽도록 상태 영역은 항상 남겨 둡니다. */}
+            <div role="status">
+              {status === 'loading' && <p className="cs-empty">자주 묻는 질문을 불러오고 있어요.</p>}
+              {status === 'ready' && list.length === 0 && (
+                <p className="cs-empty">
+                  {faqs.length === 0 ? '아직 등록된 질문이 없어요.' : '찾는 질문이 없어요.'}{' '}
+                  <Link to="/support/inquiry">1:1 문의</Link>로 물어보세요.
+                </p>
               )}
-            </ul>
+            </div>
+            {status === 'error' && (
+              <div className="cs-empty">
+                <p role="alert">자주 묻는 질문을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+                <button type="button" className="sl-btn cs-retry" onClick={handleRetry}>다시 시도</button>
+              </div>
+            )}
           </section>
 
           <aside className="cs-side">
