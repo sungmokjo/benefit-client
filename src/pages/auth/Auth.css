@@ -35,6 +35,10 @@
 .au-social-circles { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
 .au-circle { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; }
 
+/* 로그인 ↔ 회원가입 이동 */
+.au-switch { margin: 24px 0 0; text-align: center; color: var(--sl-sub); font-size: 16px; }
+.au .au-switch a { margin-left: 4px; color: var(--au-blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
 /* 입력칸 */
 .au-form { display: grid; gap: 28px; }
 .au-field { margin: 0; padding: 0; border: 0; min-width: 0; }

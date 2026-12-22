@@ -80,7 +80,7 @@ function Hero({ user }) {
               </li>
             ))}
           </ol>
-          <Link to={user ? '/situation' : '/login'} className="hm-btn hm-btn-primary hm-btn-block">
+          <Link to={user ? '/situation' : '/register'} className="hm-btn hm-btn-primary hm-btn-block">
             내 상황 입력하고 혜택 찾기
           </Link>
           {user ? (
