@@ -38,7 +38,12 @@ function read() {
 function subscribe(fn) {
   listeners.add(fn);
   // 다른 탭에서 로그인·로그아웃해도 화면이 같이 바뀌도록 합니다.
-  const onStorage = event => { if (event.key === KEY) fn(); };
+  // 계정이 바뀌었을 수 있으니 이 탭에 있던 토큰은 버리고, 필요할 때 새 계정의 쿠키로 다시 받아요.
+  const onStorage = event => {
+    if (event.key !== KEY) return;
+    setAccessToken(null);
+    fn();
+  };
   window.addEventListener('storage', onStorage);
   return () => {
     listeners.delete(fn);
@@ -96,7 +101,8 @@ export function restoreSession() {
 
 export async function logout() {
   try {
-    await api.auth('/auth/logout');
+    // 토큰이 만료됐으면 다시 받아서 로그아웃해요. 그래야 Refresh 쿠키까지 지워져요.
+    await api.post('/auth/logout');
   } catch {
     // 서버에 닿지 못해도 이 브라우저에서는 로그아웃해요.
   }

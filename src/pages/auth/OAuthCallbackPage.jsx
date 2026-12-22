@@ -8,6 +8,17 @@ import './Auth.css';
 
 // 카카오·네이버 로그인 창에서 돌아오는 화면이에요. 받은 인가 코드를 서버에 보내 로그인합니다.
 
+// 서버가 기존 회원에게도 약관 동의가 필요하다고 알려 줄 때가 있어서, 실제 동의 내역을 확인해요.
+async function hasRequiredConsents() {
+  try {
+    const { data } = await api.get('/me/consents');
+    return !data.reconsentRequired
+      && ['TERMS', 'PRIVACY_REQUIRED'].every(type => data.consents.some(c => c.type === type && c.agreed));
+  } catch {
+    return false; // 확인하지 못하면 약관 화면에서 다시 불러와요.
+  }
+}
+
 async function finishLogin(params) {
   const pending = takePendingLogin(params.get('state'));
   if (params.get('error')) throw new Error('로그인을 취소했어요.');
@@ -21,6 +32,7 @@ async function finishLogin(params) {
     return '/register/social';
   }
   await signIn(data.accessToken);
+  if (data.onboardingStatus === 'CONSENT_REQUIRED' && !data.reconsentRequired && await hasRequiredConsents()) return from ?? '/';
   return nextPath({ ...data, from });
 }
 

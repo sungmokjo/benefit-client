@@ -44,9 +44,14 @@ export function refreshAccessToken() {
   return refreshing;
 }
 
+// 토큰이 꼭 있어야 하는 API. 로그아웃도 토큰이 없으면 서버가 401로 거절해요.
+function needsToken(path) {
+  return path.startsWith('/me') || path === '/auth/logout';
+}
+
 async function request(path, options) {
   if (refreshing) await refreshing.catch(() => {});
-  if (path.startsWith('/me') && !accessToken) await refreshAccessToken();
+  if (needsToken(path) && !accessToken) await refreshAccessToken();
   const hadToken = !!accessToken;
   try {
     return await send(path, options);
@@ -58,10 +63,12 @@ async function request(path, options) {
 }
 
 export const api = {
-  get: path => request(path),
+  // options: { query, signal }
+  get: (path, options) => request(path, options),
   post: (path, body, headers) => request(path, { method: 'POST', body, headers }),
   put: (path, body) => request(path, { method: 'PUT', body }),
+  patch: (path, body, headers) => request(path, { method: 'PATCH', body, headers }),
   delete: path => request(path, { method: 'DELETE' }),
-  // 로그인·가입·로그아웃처럼 토큰 재발급을 거치면 안 되는 요청
+  // 로그인·가입처럼 토큰 재발급을 거치면 안 되는 요청
   auth: (path, body) => send(path, { method: 'POST', body }),
 };

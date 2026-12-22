@@ -5,7 +5,9 @@ import { api } from '../../api/memberApi.js';
 import useApi from '../../api/useApi.js';
 import { useUser } from '../../auth/session.js';
 import ApiErrorView from '../error/ApiErrorView.jsx';
-import { signupSteps, buildTermItems } from './termsAgreeData.js';
+import {
+  signupSteps, buildTermItems, initialChecked, consentsToSend, placeholderTerms, placeholderTermsDoc,
+} from './termsAgreeData.js';
 import './TermsAgreePage.css';
 
 // Figma "U08 약관 동의" (02 사용자 — 약관·상황 입력·분류 결과)
@@ -16,7 +18,7 @@ const CURRENT_STEP = 2; // 0부터 셈: 3. 약관 동의
 function TermDoc({ item }) {
   const { doc } = item;
   // 이용약관은 전문을 따로 불러와요. 다른 항목은 목록에 받은 내용(수집 항목·목적·보유 기간)으로 충분해요.
-  const full = useApi(item.id === 'TERMS' ? `/legal-documents/TERMS?version=${item.version}` : null);
+  const full = useApi(item.id === 'TERMS' ? `/legal-documents/TERMS?version=${item.version}` : null, placeholderTermsDoc);
   return (
     <section className="ta-doc" aria-live="polite">
       <h2>
@@ -63,20 +65,24 @@ function TermDoc({ item }) {
 }
 
 export default function TermsAgreePage() {
-  const terms = useApi('/terms');
+  const user = useUser();
+  const terms = useApi('/terms', placeholderTerms);
+  // 로그인했으면 전에 동의한 내역을 불러와 채워요.
+  const mine = useApi(user ? '/me/consents' : null, { data: { consents: [] } });
 
-  if (terms.error) return <ApiErrorView error={terms.error} onRetry={terms.reload} />;
-  if (!terms.data) {
+  const failed = [terms, mine].find(r => r.error);
+  if (failed) return <ApiErrorView error={failed.error} onRetry={failed.reload} />;
+  if (!terms.data || mine.loading) {
     return <FlowLayout><p className="sl-wrap ta-loading" role="status">약관을 불러오고 있어요…</p></FlowLayout>;
   }
-  return <TermsForm items={buildTermItems(terms.data.items)} />;
+  return <TermsForm key={user?.userId ?? 'guest'} items={buildTermItems(terms.data.items)} consents={mine.data?.consents ?? []} />;
 }
 
-function TermsForm({ items }) {
+function TermsForm({ items, consents }) {
   const navigate = useNavigate();
   const user = useUser();
-  // 동의 항목은 처음에 모두 비워 둡니다(미리 체크해 두지 않음).
-  const [checked, setChecked] = useState({});
+  // 전에 동의한 적이 없는 항목은 모두 비워 둡니다(미리 체크해 두지 않음).
+  const [checked, setChecked] = useState(() => initialChecked(items, consents));
   const [docId, setDocId] = useState('PRIVACY_REQUIRED');
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
@@ -99,8 +105,7 @@ function TermsForm({ items }) {
     setSending(true);
     setFailure('');
     try {
-      const consents = items.filter(t => !t.localOnly).map(t => ({ type: t.id, version: t.version, agreed: !!checked[t.id] }));
-      await api.put('/me/consents', { consents });
+      await api.put('/me/consents', { consents: consentsToSend(items, consents, checked) });
       navigate('/situation');
     } catch (error) {
       setFailure(error.message);
