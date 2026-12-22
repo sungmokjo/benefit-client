@@ -10,13 +10,16 @@
 .iq-field > label, .iq-field legend { padding: 0; font-weight: 700; font-size: 15px; }
 .iq-field em { font-style: normal; color: var(--sl-danger); }
 .iq-field legend { margin-bottom: 8px; }
-.iq-field input:not([type]), .iq-field textarea { width: 100%; padding: 10px 12px; border: 1px solid #b9bdc2; border-radius: 2px; font: inherit; font-size: 15px; background: #fff; }
-.iq-field input:not([type]) { height: 46px; }
+.iq-field input:not([type]), .iq-field input[type='email'], .iq-field textarea { width: 100%; padding: 10px 12px; border: 1px solid #b9bdc2; border-radius: 2px; font: inherit; font-size: 15px; background: #fff; }
+.iq-field input:not([type]), .iq-field input[type='email'] { height: 46px; }
 .iq-field textarea { resize: vertical; min-height: 180px; line-height: 1.6; }
 .iq-field input:focus, .iq-field textarea:focus { outline: 2px solid var(--sl-primary); outline-offset: -1px; }
-.iq-field [aria-invalid='true'] { border-color: var(--sl-danger); }
+.iq-field :is(input, textarea)[aria-invalid='true'] { border-color: var(--sl-danger); }
 .iq-field small { font-size: 13px; color: var(--sl-sub); }
 .iq-field small.iq-error { color: var(--sl-danger); font-weight: 600; }
+
+.iq-check { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 44px; margin: 0 0 6px; font-size: 15px; cursor: pointer; }
+.iq-check input { flex-shrink: 0; width: 20px; height: 20px; margin: 0; accent-color: var(--sl-primary); cursor: pointer; }
 
 .iq-type-row { display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid #b9bdc2; border-radius: 2px; }
 .iq-type-row label { display: flex; align-items: center; justify-content: center; height: 44px; border-left: 1px solid #b9bdc2; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--sl-sub); }
@@ -41,7 +44,7 @@
 .iq-login p { margin: 6px 0 18px; color: var(--sl-sub); }
 
 .iq-done h2 { margin: 0 0 6px; font-size: 22px; }
-.iq-done > p { margin: 0 0 18px; color: var(--sl-sub); }
+.iq-done > p { margin: 0 0 18px; color: var(--sl-sub); overflow-wrap: anywhere; }
 .iq-done dl { margin: 0; border-top: 1px solid var(--sl-line-strong); }
 .iq-done dl > div { display: grid; grid-template-columns: 120px 1fr; border-bottom: 1px solid var(--sl-line); font-size: 14px; }
 .iq-done dt { padding: 10px 14px; background: var(--sl-gray); font-weight: 600; }

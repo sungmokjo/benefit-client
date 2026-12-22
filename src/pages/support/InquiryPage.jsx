@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client.js';
 import { api } from '../../api/memberApi.js';
 import { useUser } from '../../auth/session.js';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
+import { isEmail } from '../auth/authUtils.js';
 import InquiryHistory from './InquiryHistory.jsx';
 import { inquiryTypes, isApiConfigured, typeFromParam, typeLabel } from './inquiryData.js';
 import './InquiryPage.css';
@@ -11,7 +12,8 @@ import './InquiryPage.css';
 // Figma U23 1:1 문의 작성
 const TITLE_MAX = 50;
 const CONTENT_MAX = 1000; // Figma에 글자 수 제한이 없어서 임시로 정했어요. (서버 한도는 제목 100자, 내용 2,000자)
-const FIELDS = ['category', 'title', 'content'];
+const EMAIL_MAX = 254;
+const FIELDS = ['category', 'title', 'content', 'replyEmail'];
 // 이 기기와 서버의 시계가 조금 달라도 방금 보낸 문의를 찾을 수 있게 두는 여유 시간
 const CLOCK_GAP_MS = 5 * 60 * 1000;
 
@@ -33,14 +35,16 @@ function normalize(text) {
 }
 
 function isSamePayload(a, b) {
-  return a.category === b.category && a.title === b.title && a.content === b.content;
+  return a.category === b.category && a.title === b.title && a.content === b.content
+    && a.replyByEmail === b.replyByEmail && a.replyEmail === b.replyEmail;
 }
 
-function isRegistered({ payload, startedAt }, inquiries) {
-  return inquiries.some(inquiry => inquiry.category === payload.category
+// 내역 응답에는 답변 받을 이메일이 없어서 유형·제목·내용·시각만 비교합니다.
+function isMatch({ payload, startedAt }, inquiry) {
+  return inquiry.category === payload.category
     && normalize(inquiry.title) === normalize(payload.title)
     && normalize(inquiry.content) === normalize(payload.content)
-    && new Date(inquiry.createdAt).getTime() >= startedAt - CLOCK_GAP_MS);
+    && new Date(inquiry.createdAt).getTime() >= startedAt - CLOCK_GAP_MS;
 }
 
 function LoginNotice() {
@@ -65,7 +69,11 @@ function InquiryDone({ inquiry }) {
   return (
     <section className="iq-form iq-done">
       <h2 ref={titleRef} tabIndex={-1}>문의를 등록했어요</h2>
-      <p>답변은 아래 ‘내 문의 내역’에서 볼 수 있어요.</p>
+      <p>
+        {inquiry.replyByEmail
+          ? `답변은 아래 ‘내 문의 내역’에서 볼 수 있고, 이메일(${inquiry.replyEmail})로도 보내드려요.`
+          : '답변은 아래 ‘내 문의 내역’에서 볼 수 있어요.'}
+      </p>
       <dl>
         <div><dt>문의 유형</dt><dd>{typeLabel(inquiry.category)}</dd></div>
         <div><dt>제목</dt><dd>{inquiry.title}</dd></div>
@@ -77,13 +85,15 @@ function InquiryDone({ inquiry }) {
   );
 }
 
-// 제목과 내용에는 개인정보가 있을 수 있어 이 컴포넌트의 state에만 두고, 주소·저장소·콘솔에 남기지 않습니다.
+// 답변 받을 이메일은 개인정보이고 제목과 내용에도 개인정보가 있을 수 있어, 모두 이 컴포넌트의 state에만 두고, 주소·저장소·콘솔에 남기지 않습니다.
 function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [category, setCategory] = useState(() => typeFromParam(params.get('type')));
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [replyByEmail, setReplyByEmail] = useState(true);
+  const [replyEmail, setReplyEmail] = useState('');
   const [errors, setErrors] = useState({});
   const [formErrors, setFormErrors] = useState([]);
   const [submitError, setSubmitError] = useState('');
@@ -95,12 +105,15 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
   const isSubmittingRef = useRef(false);
   // 등록됐는지 모르는 시도 [{ payload, startedAt }]. 있으면 다시 보내기 전에 내역부터 확인합니다.
   const unknownAttemptsRef = useRef([]);
+  // 앞서 등록됐다고 이미 알린 내역의 inquiryId. 이메일만 고친 다음 시도를 이 내역으로 착각하지 않게 비교에서 뺍니다.
+  const notifiedIdsRef = useRef(new Set());
   // 기다리는 동안 화면이 사라지거나(이동·계정 전환) 로그인이 풀렸는지 보내기 직전에 확인합니다.
   const isMountedRef = useRef(false);
   const isLoggedInRef = useRef(isLoggedIn);
   const categoryRef = useRef(null);
   const titleRef = useRef(null);
   const contentRef = useRef(null);
+  const replyEmailRef = useRef(null);
   const isExpired = isApiConfigured && !isLoggedIn && !isSubmitting;
 
   useEffect(() => {
@@ -124,19 +137,22 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
   function showErrors(nextErrors) {
     setErrors(nextErrors);
     const firstField = FIELDS.find(field => nextErrors[field]);
-    const inputRefs = { category: categoryRef, title: titleRef, content: contentRef };
+    const inputRefs = { category: categoryRef, title: titleRef, content: contentRef, replyEmail: replyEmailRef };
     if (firstField) inputRefs[firstField].current?.focus();
   }
 
   function clearForm() {
     setTitle('');
     setContent('');
+    setReplyEmail('');
     unknownAttemptsRef.current = [];
+    notifiedIdsRef.current.clear();
   }
 
   function handleCancel() {
     if (isSubmittingRef.current) return;
-    if ((title.trim() || content.trim()) && !window.confirm('작성 중인 내용이 사라져요. 그래도 나갈까요?')) return;
+    const isDirty = title.trim() || content.trim() || replyEmail.trim();
+    if (isDirty && !window.confirm('작성 중인 내용이 사라져요. 그래도 나갈까요?')) return;
     navigate('/support');
   }
 
@@ -154,8 +170,10 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
       setSubmitError(messages.notConfigured);
       return;
     }
-    const known = error.fieldErrors.filter(({ field }) => FIELDS.includes(field));
-    const unknown = error.fieldErrors.filter(({ field }) => !FIELDS.includes(field));
+    // 이메일 칸이 숨겨져 있으면 칸 아래에 보여 줄 수 없어 위쪽 오류로 보냅니다.
+    const visibleFields = FIELDS.filter(field => field !== 'replyEmail' || attempt.payload.replyByEmail);
+    const known = error.fieldErrors.filter(({ field }) => visibleFields.includes(field));
+    const unknown = error.fieldErrors.filter(({ field }) => !visibleFields.includes(field));
     if (known.length + unknown.length === 0) {
       setSubmitError(error.message);
       return;
@@ -166,10 +184,10 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
 
   async function send(payload) {
     if (unknownAttemptsRef.current.length > 0) {
-      let registered;
+      let candidates;
       try {
         const { data: recent } = await api.get('/me/inquiries?page=0&size=50');
-        registered = unknownAttemptsRef.current.filter(attempt => isRegistered(attempt, recent));
+        candidates = recent.filter(inquiry => !notifiedIdsRef.current.has(inquiry.inquiryId));
       } catch (error) {
         // 확인하지 못했는데 다시 보내면 같은 문의가 두 번 등록될 수 있습니다.
         setSubmitError(error.status === 401 ? messages.signedOut : messages.unknown);
@@ -181,6 +199,7 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
         setSubmitError(messages.signedOut);
         return new ApiError(messages.signedOut, { status: 401 });
       }
+      const registered = unknownAttemptsRef.current.filter(attempt => candidates.some(inquiry => isMatch(attempt, inquiry)));
       if (registered.some(attempt => isSamePayload(attempt.payload, payload))) {
         clearForm();
         setNotice('이미 등록돼 있어요. 아래 ‘내 문의 내역’에서 확인해 주세요.');
@@ -190,6 +209,8 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
       if (registered.length > 0) {
         // 알린 시도는 잊어야 다음에 누를 때 새 문의로 보낼 수 있습니다.
         unknownAttemptsRef.current = unknownAttemptsRef.current.filter(attempt => !registered.includes(attempt));
+        candidates.filter(inquiry => inquiry.inquiryId != null && registered.some(attempt => isMatch(attempt, inquiry)))
+          .forEach(inquiry => notifiedIdsRef.current.add(inquiry.inquiryId));
         setNotice(messages.earlierRegistered);
         setHistoryKey(previous => previous + 1);
         return null;
@@ -216,12 +237,22 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
     setSubmitError('');
     setNotice('');
 
-    const payload = { category, title: title.trim(), content: content.trim() };
-    const emptyErrors = {};
-    if (!payload.title) emptyErrors.title = '제목을 입력해 주세요.';
-    if (!payload.content) emptyErrors.content = '내용을 입력해 주세요.';
-    showErrors(emptyErrors);
-    if (emptyErrors.title || emptyErrors.content) return;
+    const payload = {
+      category,
+      title: title.trim(),
+      content: content.trim(),
+      replyByEmail,
+      ...(replyByEmail && { replyEmail: replyEmail.trim() }),
+    };
+    const inputErrors = {};
+    if (!payload.title) inputErrors.title = '제목을 입력해 주세요.';
+    if (!payload.content) inputErrors.content = '내용을 입력해 주세요.';
+    if (replyByEmail) {
+      if (!payload.replyEmail) inputErrors.replyEmail = '이메일을 입력해 주세요.';
+      else if (!isEmail(payload.replyEmail)) inputErrors.replyEmail = '이메일 주소를 다시 확인해 주세요. 예: name@example.com';
+    }
+    showErrors(inputErrors);
+    if (Object.keys(inputErrors).length > 0) return;
     if (!isApiConfigured) {
       setSubmitError(messages.notConfigured);
       return;
@@ -286,6 +317,24 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
             </small>
           </div>
 
+          <label className="iq-check">
+            <input type="checkbox" checked={replyByEmail} aria-disabled={isSubmitting}
+              onChange={e => { if (!isSubmitting) { setReplyByEmail(e.target.checked); clearError('replyEmail'); } }} />
+            답변을 이메일로도 받을게요
+          </label>
+          {replyByEmail && (
+            <div className="iq-field">
+              <label htmlFor="iq-reply-email">답변 받을 이메일 <em aria-hidden="true">*</em><span className="iq-hidden">(필수)</span></label>
+              <input id="iq-reply-email" type="email" ref={replyEmailRef} value={replyEmail} maxLength={EMAIL_MAX} readOnly={isSubmitting} autoComplete="email"
+                onChange={e => { setReplyEmail(e.target.value); clearError('replyEmail'); }}
+                placeholder="예) name@example.com"
+                aria-invalid={!!errors.replyEmail} aria-describedby="iq-reply-email-help" />
+              <small id="iq-reply-email-help" className={errors.replyEmail ? 'iq-error' : ''}>
+                {errors.replyEmail ?? '네이버·카카오 계정과 다른 이메일도 괜찮아요. 자주 확인하는 주소를 적어 주세요.'}
+              </small>
+            </div>
+          )}
+
           {isExpired ? (
             <div className="iq-alert" role="alert">
               <p>로그인이 만료됐어요. 쓰신 내용은 이 화면에 남아 있어요. 새 탭에서 로그인한 뒤 돌아와 이어서 등록해 주세요.</p>
@@ -345,7 +394,7 @@ export default function InquiryPage() {
     });
   }
 
-  // 보낸 사람을 잊으면 작성 화면이 사라지면서 제목·내용·기억한 시도가 모두 지워집니다.
+  // 보낸 사람을 잊으면 작성 화면이 사라지면서 제목·내용·이메일·기억한 시도가 모두 지워집니다.
   function handleDiscard() {
     setSender(null);
     pageTitleRef.current?.focus();
@@ -369,7 +418,7 @@ export default function InquiryPage() {
         </div>
 
         {isApiConfigured && ownerId === null ? <LoginNotice /> : (
-          // 다른 사람으로 바뀌면 key가 달라져 제목·내용·완료 화면·내역이 모두 비워집니다.
+          // 다른 사람으로 바뀌면 key가 달라져 제목·내용·이메일·완료 화면·내역이 모두 비워집니다.
           <InquiryWorkspace key={ownerId ?? 'guest'} isLoggedIn={userId !== null}
             onSubmitStart={() => setSender({ userId, isFailed: false })} onSubmitEnd={handleSubmitEnd} onDiscard={handleDiscard} />
         )}
