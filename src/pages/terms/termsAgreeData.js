@@ -3,6 +3,8 @@
 
 import { termsDocs } from './policyDocsData.js';
 
+export const requiredTypes = ['TERMS', 'PRIVACY_REQUIRED'];
+
 export const signupSteps = ['계정 만들기', '이메일 인증', '약관 동의', '내 상황 입력'];
 
 // 서버에는 없는 항목. 화면에서 확인만 하고 서버로 보내지 않아요.
@@ -58,6 +60,11 @@ export function consentsToSend(items, consents, checked) {
     .filter(t => !t.localOnly)
     .filter(t => t.required || !!checked[t.id] !== !!consents.find(c => c.type === t.id)?.agreed)
     .map(t => ({ type: t.id, version: t.version, agreed: !!checked[t.id] }));
+}
+
+// 필수 약관이 빠진 응답으로 화면을 그리면 동의 없이 다음 단계로 넘어갈 수 있어서 미리 확인해요.
+export function hasRequiredTerms(terms) {
+  return requiredTypes.every(type => terms?.some(t => t.type === type && t.required));
 }
 
 // 필수 항목 → 만 14세 확인 → 선택 항목 순서
