@@ -21,7 +21,8 @@ body:has(.income-page) { margin: 0; }
 }
 .income-page *, .income-page *::before, .income-page *::after { box-sizing: border-box; }
 .income-page button, .income-page input, .income-page select { font: inherit; color: inherit; }
-.ia-top button { cursor: pointer; background: none; border: 0; padding: 0; }
+/* 공용 sl-btn(다시 시도)의 테두리·여백은 지우지 않습니다. */
+.ia-top button:where(:not(.sl-btn)) { cursor: pointer; background: none; border: 0; padding: 0; }
 .income-page h1, .income-page h2, .income-page p { margin: 0; }
 .income-page fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .income-page legend { padding: 0; }
@@ -84,6 +85,11 @@ body:has(.income-page) { margin: 0; }
 .ia-rows dt { color: var(--sub); font-size: 17px; line-height: 28px; }
 .ia-rows dd { margin: 0; font-size: 17px; line-height: 28px; font-weight: 700; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ia-level { height: 32px; border: 1px solid var(--line-input); border-radius: 5px; padding: 0 8px; font-size: 15px !important; font-weight: 400; background: #fff; cursor: pointer; }
+
+/* 불러오는 중·계산 중·오류 */
+.ia-state { padding: 48px 12px; text-align: center; font-size: 16px; line-height: 26px; color: var(--sub); }
+.ia-calculating { font-size: 15px; color: var(--muted); }
+.income-page .ia-retry { margin-top: 12px; font-size: 15px; font-weight: 700; }
 
 /* 표 카드 */
 .ia-section { padding: 32px; margin-top: 24px; }
