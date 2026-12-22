@@ -1,14 +1,15 @@
 // M03 관심 정책 (NTF-01) — 비교(CMP-01)·중복 수혜 분석(DUP-02)의 대상 선택
 import { useState } from "react";
 import Icon from "../components/Icon.jsx";
-import { PageHeader, StatusBadge, DdayBadge } from "../components/ui.jsx";
+import { PageHeader, StatusBadge, DdayBadge, LoadView, ActionError } from "../components/ui.jsx";
+import { USE_API, loadInterests, removeFavorite, useLoad } from "../api.js";
 import { interestPolicies } from "../mockData.js";
 
 const MAX_COMPARE = 4;
 
-// TODO(API) 목록: API-048 GET /api/v1/me/favorites (항목은 PolicyCard: policyId, name, organization, status, dDay, deadlineSoon …)
 function InterestSection() {
-  const [list, setList] = useState(interestPolicies);
+  const favorites = useLoad(loadInterests, interestPolicies);
+  const [error, setError] = useState("");
   const [selected, setSelected] = useState([]);
   const [hint, setHint] = useState("");
 
@@ -19,9 +20,15 @@ function InterestSection() {
     );
   };
 
-  // TODO(API) 관심 해제: API-050 DELETE /api/v1/me/favorites/{policyId}
-  const remove = (id) => {
-    setList((prev) => prev.filter((p) => p.id !== id));
+  const remove = async (id) => {
+    setError("");
+    try {
+      if (USE_API) await removeFavorite(id);
+    } catch (e) {
+      setError(e.message);
+      return;
+    }
+    favorites.setData((prev) => prev.filter((p) => p.id !== id));
     setSelected((prev) => prev.filter((x) => x !== id));
   };
 
@@ -32,9 +39,21 @@ function InterestSection() {
     if (!canAnalyze) setHint("정책을 2개 이상 골라 주세요.");
   };
 
+  const header = <PageHeader title="관심 정책" crumb="관심 정책" desc="저장한 정책의 마감일과 알림을 관리해요." />;
+  if (favorites.status !== "ready") {
+    return (
+      <>
+        {header}
+        <LoadView {...favorites} />
+      </>
+    );
+  }
+  const list = favorites.data;
+
   return (
     <>
-      <PageHeader title="관심 정책" crumb="관심 정책" desc="저장한 정책의 마감일과 알림을 관리해요." />
+      {header}
+      <ActionError message={error} />
 
       <div className="mp-toolbar">
         <p className="mp-toolbar-info">{list.length}개 · 마감 임박순</p>
@@ -84,7 +103,7 @@ function InterestSection() {
                   <p className="mp-row-sub">{p.org}</p>
                 </td>
                 <td>
-                  <StatusBadge status={p.status} />
+                  <StatusBadge status={p.status} label={p.statusLabel} />
                 </td>
                 <td>
                   <DdayBadge value={p.dday} urgent={p.urgent} />

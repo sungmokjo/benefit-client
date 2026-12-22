@@ -3,11 +3,14 @@
 // 메뉴 전환은 주소 뒤 ?tab=... 으로 합니다. (예: /mypage?tab=interest)
 // → App.jsx 라우터를 건드리지 않고 마이페이지 폴더 안에서만 동작하게 하려는 것
 import { useSearchParams } from "react-router-dom";
+import RequireAuth from "../../auth/RequireAuth.jsx";
+import { useUser } from "../../auth/session.js";
 import SiteLayout from "../../components/layout/SiteLayout.jsx";
 import "./MyPage.css";
 
 import Icon from "./components/Icon.jsx";
-import { user } from "./mockData.js";
+import { NEEDS_LOGIN, loadAccount, loadSegments, useLoad } from "./api.js";
+import { user as mockUser } from "./mockData.js";
 
 import HomeSection from "./sections/HomeSection.jsx";
 import SituationSection from "./sections/SituationSection.jsx";
@@ -43,14 +46,29 @@ const MENU = [
 
 const ALL_ITEMS = MENU.flatMap((g) => g.items);
 
-// TODO(API) 공통: Base URL /api/v1, Authorization: Bearer {accessToken}
-//   성공 응답 { data, meta } / 실패 응답 { error: { code, message, fieldErrors }, traceId }
-//   error.message 는 그대로 화면에 보여줘도 됨. 401 TOKEN_EXPIRED → API-007 토큰 재발급 후 다시 요청
-// TODO(API) 프로필 카드(user): API-112 GET /me/account, API-027 GET /me/segments
 function MyPage() {
+  const user = useUser();
+  if (!NEEDS_LOGIN) return <MyPageContent />;
+  // key: 다른 탭에서 계정을 바꾸면 새 계정의 데이터로 다시 불러와요
+  return (
+    <RequireAuth>
+      <MyPageContent key={user?.userId} loginName={user?.name} />
+    </RequireAuth>
+  );
+}
+
+// loginName: 상단바에 나오는 이름(닉네임)과 같게 보여주려고 로그인 정보에서 받아요
+function MyPageContent({ loginName }) {
   const [params, setParams] = useSearchParams();
   const current = ALL_ITEMS.find((i) => i.key === params.get("tab")) ?? ALL_ITEMS[0];
   const { Section } = current;
+
+  // 프로필 카드: 불러오지 못해도 메뉴와 본문은 쓸 수 있게 이름 자리만 비워 둬요
+  const account = useLoad(loadAccount, mockUser).data;
+  const name = loginName ?? account?.name;
+  // 이름은 성을 뺀 첫 글자(피그마: 이지원 → 지), 닉네임이나 기본 이름 "회원"은 성이 없으니 맨 앞 글자
+  const initial = name && name === account?.name ? name.slice(1, 2) || name : (name ?? "회").slice(0, 1);
+  const segments = useLoad(loadSegments, mockUser.segments).data ?? [];
 
   const go = (key) => {
     setParams(key === "home" ? {} : { tab: key });
@@ -65,15 +83,14 @@ function MyPage() {
           <aside className="mp-side">
             <div className="mp-card mp-profile">
               <div className="mp-profile-top">
-                {/* 성을 뺀 이름 첫 글자 (피그마: 이지원 → 지) */}
-                <span className="mp-avatar">{user.name.slice(1, 2)}</span>
+                <span className="mp-avatar">{initial}</span>
                 <div>
-                  <p className="mp-profile-name">{user.name}님</p>
-                  <p className="mp-profile-email">{user.email}</p>
+                  <p className="mp-profile-name">{name ? `${name}님` : "회원님"}</p>
+                  {account?.email && <p className="mp-profile-email">{account.email}</p>}
                 </div>
               </div>
               <div className="mp-chips">
-                {user.segments.map((s) => (
+                {segments.map((s) => (
                   <span key={s} className="mp-chip">
                     {s}
                   </span>

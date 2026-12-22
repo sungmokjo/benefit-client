@@ -47,17 +47,66 @@ export function Card({ title, extra, children, className = "" }) {
 }
 
 // 신청 가능성 배지
-export function StatusBadge({ status }) {
-  const s = STATUS[status];
+// 서버에서 온 정책은 문구(statusLabel)도 서버가 준 것을 써요
+export function StatusBadge({ status, label }) {
+  const s = STATUS[status] ?? { tone: "gray", label: "판정 전" };
   return (
-    <span className={`mp-status mp-tone-${s.tone}`}>{s.label}</span>
+    <span className={`mp-status mp-tone-${s.tone}`}>{label ?? s.label}</span>
   );
 }
 
-// D-day 배지 (D-7 이하면 빨강, 상시는 회색)
+// D-day 배지 (D-7 이하면 빨강, 상시·마감·기간 미정은 회색)
 export function DdayBadge({ value, urgent }) {
-  const tone = value === "상시" ? "gray" : urgent ? "red" : "blue";
+  const tone = !value.startsWith("D-") ? "gray" : urgent ? "red" : "blue";
   return <span className={`mp-dday mp-tone-${tone}`}>{value}</span>;
+}
+
+// 불러오는 중 / 불러오기 실패 안내
+export function LoadView({ status, error, reload }) {
+  if (status === "loading") {
+    return (
+      <div className="mp-card mp-empty" role="status">
+        불러오는 중이에요…
+      </div>
+    );
+  }
+  return (
+    <div className="mp-card mp-empty" role="alert">
+      <p>{error.message}</p>
+      <div className="mp-load-action">
+        {error.status === 401 ? (
+          <Link to="/login" className="mp-btn mp-btn-primary">
+            로그인하기
+          </Link>
+        ) : (
+          <button type="button" className="mp-btn mp-btn-outline" onClick={reload}>
+            다시 불러오기
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// 저장·삭제 실패 안내
+export function ActionError({ message }) {
+  return message ? (
+    <p className="mp-action-error" role="alert">
+      {message}
+    </p>
+  ) : null;
+}
+
+// 일부만 불러오지 못했을 때 그 자리에 보여주는 안내
+export function PartialError({ message, reload }) {
+  return (
+    <p className="mp-partial-error" role="alert">
+      {message}{" "}
+      <button type="button" className="mp-link" onClick={reload}>
+        다시 불러오기
+      </button>
+    </p>
+  );
 }
 
 // 켜기/끄기 스위치
