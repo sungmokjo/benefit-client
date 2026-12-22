@@ -4,12 +4,15 @@ import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayo
 import { BookmarkButton, Disclaimer, DdayTag, Icon, Mark, PageHead, SelectBox, StatusBadge, UnderlineTabs } from './ui/BenefitsUi.jsx';
 import { summary, todos as baseTodos, nationalDocsTodo, tabs, policies, excluded, questions, initialSavedIds } from './benefitsData.js';
 import { getProgress, useNationalScholarship } from '../../application/nationalScholarship.js';
+import ApiBenefits from './ApiBenefits.jsx';
+import { isApiConfigured } from './benefitsApi.js';
 import './BenefitsPage.css';
 
 const categories = ['전체', ...new Set(policies.map(p => p.category))];
 const sorts = ['마감 가까운 순', '이름순'];
 
-function BenefitsPage() {
+// API 주소가 없는 배포에서만 보여 주는 예시 화면
+function ExampleBenefits() {
   const [tab, setTab] = useState('all');
   const [category, setCategory] = useState('전체');
   const [sort, setSort] = useState(sorts[0]);
@@ -233,4 +236,6 @@ function BenefitsPage() {
   );
 }
 
-export default BenefitsPage;
+export default function BenefitsPage() {
+  return isApiConfigured ? <ApiBenefits /> : <ExampleBenefits />;
+}
