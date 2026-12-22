@@ -1,0 +1,64 @@
+import randomId from '../api/randomId.js';
+
+// 카카오·네이버 로그인 창으로 보내고, 돌아왔을 때 필요한 값을 잠시 기억해 둡니다.
+
+const PENDING_KEY = 'hb-oauth';
+const SIGNUP_KEY = 'hb-signup';
+
+const providers = {
+  kakao: { url: 'https://kauth.kakao.com/oauth/authorize', clientId: import.meta.env.VITE_KAKAO_CLIENT_ID },
+  naver: { url: 'https://nid.naver.com/oauth2.0/authorize', clientId: import.meta.env.VITE_NAVER_CLIENT_ID },
+};
+
+export const CALLBACK_PATH = '/oauth/callback';
+
+// 카카오·네이버 개발자센터에 등록한 주소와 똑같아야 해요.
+function redirectUri() {
+  return import.meta.env.VITE_OAUTH_REDIRECT_URI || window.location.origin + CALLBACK_PATH;
+}
+
+function save(key, value) {
+  window.sessionStorage.setItem(key, JSON.stringify(value));
+}
+
+function load(key) {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+
+// 로그인 창으로 이동합니다. 클라이언트 ID가 설정되지 않았으면 false를 돌려줘요.
+export function startSocialLogin(provider, from) {
+  const { url, clientId } = providers[provider];
+  if (!clientId) return false;
+  const pending = { provider, from, state: randomId(), redirectUri: redirectUri() };
+  save(PENDING_KEY, pending);
+  const query = new URLSearchParams({
+    response_type: 'code', client_id: clientId, redirect_uri: pending.redirectUri, state: pending.state,
+  });
+  window.location.assign(`${url}?${query}`);
+  return true;
+}
+
+// 로그인 창에서 돌아왔을 때 한 번만 꺼내 씁니다. state가 다르면 우리가 시작한 로그인이 아니라서 null이에요.
+export function takePendingLogin(state) {
+  const pending = load(PENDING_KEY);
+  window.sessionStorage.removeItem(PENDING_KEY);
+  return pending && pending.state === state ? pending : null;
+}
+
+// 처음 온 사람이 추가 정보(U05)를 입력하는 동안 가입용 토큰을 기억합니다. { signupToken, provider, emailProvided, from }
+export const pendingSignup = {
+  save: value => save(SIGNUP_KEY, value),
+  load: () => load(SIGNUP_KEY),
+  clear: () => window.sessionStorage.removeItem(SIGNUP_KEY),
+};
+
+// 로그인·가입을 마친 뒤 갈 화면. 약관 동의와 상황 입력이 남았으면 그쪽을 먼저 보여 줘요.
+export function nextPath({ onboardingStatus, reconsentRequired, from = '/' }) {
+  if (onboardingStatus === 'CONSENT_REQUIRED' || reconsentRequired) return '/signup/terms';
+  if (onboardingStatus === 'IN_PROGRESS' && from === '/') return '/situation';
+  return from;
+}

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import FlowLayout, { FlowIcon } from '../../components/layout/FlowLayout.jsx';
-import { steps, regions, savedAnswers, TODAY } from './situationData.js';
+import { useUser } from '../../auth/session.js';
+import ApiErrorView from '../error/ApiErrorView.jsx';
+import { completeOnboarding, loadForm, saveStep, unsupportedRegion } from './situationApi.js';
 import './SituationInputPage.css';
 
 // "왜 묻나요?" 버튼의 동그라미 물음표. 색은 버튼 글자색을 따라가요.
@@ -19,8 +21,9 @@ function HelpIcon() {
 // 7단계 질문지. 주소 뒤에 ?step=3 을 붙이면 Figma와 같은 3단계 화면이 열려요.
 
 function age(year, month) {
-  let a = TODAY.getFullYear() - Number(year);
-  if (TODAY.getMonth() + 1 < Number(month)) a -= 1;
+  const today = new Date();
+  let a = today.getFullYear() - Number(year);
+  if (today.getMonth() + 1 < Number(month)) a -= 1;
   return a;
 }
 
@@ -44,8 +47,9 @@ function isAnswered(q, a) {
   return !!a[q.id];
 }
 
-// 저장 API가 생기기 전까지는 이 브라우저 탭(sessionStorage)에 임시로 저장해요.
-const DRAFT_KEY = 'hyetaek-situation-draft';
+// 고를 때마다 이 브라우저 탭(sessionStorage)에 저장하고, 로그인했으면 단계를 넘길 때 서버에도 저장해요.
+// 로그아웃하면 session.js가 이 내용을 지워요.
+const DRAFT_KEY = 'hyetaek-situation-draft-v2';
 
 function loadDraft() {
   try {
@@ -54,7 +58,7 @@ function loadDraft() {
   } catch {
     // 저장된 내용이 깨졌으면 처음부터 시작해요.
   }
-  return { answers: savedAnswers, savedAt: new Date() };
+  return { answers: {}, savedAt: null };
 }
 
 function saveDraft(answers) {
@@ -68,7 +72,7 @@ function saveDraft(answers) {
 }
 
 // 필수 답이 비어 있는 첫 단계 (없으면 -1)
-function firstIncompleteStep(a) {
+function firstIncompleteStep(steps, a) {
   return steps.findIndex(s => s.questions.some(q => !q.skipIf?.(a) && !q.optional && !isAnswered(q, a)));
 }
 
@@ -76,9 +80,13 @@ function hhmm(date) {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-function Question({ q, index, answers, setAnswer, showError }) {
+const inputTypes = { NUMBER: 'number', AMOUNT: 'number', DATE: 'date', YEAR_MONTH: 'month' };
+
+function Question({ q, index, regions, answers, setAnswer, showError }) {
   const [whyOpen, setWhyOpen] = useState(false);
   const whyId = `why-${q.id}`;
+  // 화면 질문의 선택지는 글자, 서버 질문의 선택지는 { value, label }이에요.
+  const choices = (q.options ?? []).map(o => (typeof o === 'string' ? { value: o, label: o } : o));
 
   function pick(option) {
     if (!q.multiple) return setAnswer(q.id, option);
@@ -96,10 +104,12 @@ function Question({ q, index, answers, setAnswer, showError }) {
           {q.title}
           {q.optional && <span className="sl-label sl-label-mute">선택</span>}
         </legend>
-        <button type="button" className="si-why" aria-label="왜 묻나요?" title="왜 묻나요?" aria-expanded={whyOpen} aria-controls={whyId}
-          onClick={() => setWhyOpen(v => !v)}>
-          <HelpIcon />
-        </button>
+        {q.why && (
+          <button type="button" className="si-why" aria-label="왜 묻나요?" title="왜 묻나요?" aria-expanded={whyOpen} aria-controls={whyId}
+            onClick={() => setWhyOpen(v => !v)}>
+            <HelpIcon />
+          </button>
+        )}
       </div>
       {whyOpen && <p id={whyId} className="si-why-text">{q.why}</p>}
       {q.note && <p className="fl-note si-note">※ {q.note}</p>}
@@ -120,24 +130,56 @@ function Question({ q, index, answers, setAnswer, showError }) {
             );
           })}
         </div>
+      ) : q.type === 'input' ? (
+        <input className="si-input" type={inputTypes[q.inputType] ?? 'text'} min={q.inputType === 'AMOUNT' ? 0 : undefined}
+          aria-label={q.title} value={answers[q.id] ?? ''} onChange={e => setAnswer(q.id, e.target.value)} />
       ) : (
         <div className="si-options" style={{ '--cols': q.cols || 3 }}>
-          {q.options.map(option => {
-            const on = q.multiple ? (answers[q.id] || []).includes(option) : answers[q.id] === option;
+          {choices.map(({ value, label }) => {
+            const on = q.multiple ? (answers[q.id] || []).includes(value) : answers[q.id] === value;
             return (
-              <button key={option} type="button" className="si-option" aria-pressed={on} onClick={() => pick(option)}>
-                {on && <span aria-hidden="true">✓ </span>}{option}
+              <button key={value} type="button" className="si-option" aria-pressed={on} onClick={() => pick(value)}>
+                {on && <span aria-hidden="true">✓ </span>}{label}
               </button>
             );
           })}
         </div>
       )}
-      {showError && <p className="si-error" role="alert">답을 골라 주세요.</p>}
+      {showError && <p className="si-error" role="alert">{q.type === 'input' ? '답을 입력해 주세요.' : '답을 골라 주세요.'}</p>}
     </fieldset>
   );
 }
 
+// 질문을 불러온 다음 입력 화면을 보여 줘요. 로그인 상태가 바뀌면 처음부터 다시 불러옵니다.
 export default function SituationInputPage() {
+  const user = useUser();
+  return <SituationLoader key={user?.userId ?? 'guest'} user={user} />;
+}
+
+function SituationLoader({ user }) {
+  const isMember = !!user;
+  const [form, setForm] = useState(null);
+  const [error, setError] = useState(null);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    loadForm(isMember).then(
+      loaded => { if (!ignore) setForm(loaded); },
+      e => { if (!ignore) setError(e); },
+    );
+    return () => { ignore = true; };
+  }, [isMember, tick]);
+
+  if (error) return <ApiErrorView error={error} onRetry={() => { setError(null); setTick(n => n + 1); }} />;
+  if (!form) {
+    return <FlowLayout><p className="sl-wrap si-loading" role="status">질문을 불러오고 있어요…</p></FlowLayout>;
+  }
+  return <SituationForm form={form} user={user} />;
+}
+
+function SituationForm({ form, user }) {
+  const { steps, regions } = form;
   const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -146,14 +188,17 @@ export default function SituationInputPage() {
   const step = steps[stepIndex];
 
   const [draft] = useState(loadDraft);
-  const [answers, setAnswers] = useState(draft.answers);
+  // 이 탭에서 입력하던 답이 서버에 저장된 답보다 최신이에요.
+  const [answers, setAnswers] = useState({ ...form.savedAnswers, ...draft.answers });
   const [savedAt, setSavedAt] = useState(draft.savedAt);
   const [tried, setTried] = useState(false);
   const [toast, setToast] = useState('');
+  const [sending, setSending] = useState(false);
+  const [saveError, setSaveError] = useState(null);
   const [confirmExit, setConfirmExit] = useState(false);
 
   // 주소에 ?step=7 처럼 넣어 앞 단계를 건너뛰면, 답이 빈 첫 단계로 돌려보내요.
-  const blockedAt = firstIncompleteStep(answers);
+  const blockedAt = firstIncompleteStep(steps, answers);
   useEffect(() => {
     if (blockedAt !== -1 && stepIndex > blockedAt) {
       setParams({ step: String(blockedAt + 1) }, { replace: true, state: { skipped: true } });
@@ -168,34 +213,67 @@ export default function SituationInputPage() {
 
   const visible = step.questions.filter(q => !q.skipIf?.(answers));
   const missing = visible.filter(q => !q.optional && !isAnswered(q, answers));
+  // 지역을 고르는 첫 단계와 결과를 보기 직전에 알려 줘요.
+  const skippedRegion = [0, steps.length - 1].includes(stepIndex) ? unsupportedRegion(answers, form) : null;
   const remainMin = Math.max(1, Math.ceil((steps.length - stepNo) * 0.5));
 
   function setAnswer(name, value) {
     const next = { ...answers, [name]: value };
     if (name === 'sido') next.sigungu = '';
     setAnswers(next);
-    setSavedAt(saveDraft(next)); // 자동 저장 API가 생기면 여기서 보냅니다.
+    setSavedAt(saveDraft(next));
+    setSaveError(null);
+  }
+
+  // 서버에 보내는 동안 버튼을 막고, 실패하면 이 화면에 그대로 머물며 이유를 알려 줘요. 성공하면 true
+  async function sendToServer(task) {
+    setSending(true);
+    setSaveError(null);
+    try {
+      await task();
+      return true;
+    } catch (error) {
+      setSaveError(error);
+      return false;
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function saveNow() {
+    setSavedAt(saveDraft(answers));
+    if (user && !(await sendToServer(() => saveStep(step, answers, form)))) return;
+    setToast(user ? '임시 저장했어요.' : '임시 저장했어요. 이 브라우저 탭을 닫기 전까지 이어서 입력할 수 있어요.');
   }
 
   function goTo(index) {
     setTried(false);
+    setSaveError(null);
     setParams({ step: String(index + 1) });
     window.scrollTo(0, 0);
   }
 
-  function next() {
+  async function next() {
+    if (sending) return;
     if (missing.length) {
       setTried(true);
       return;
     }
-    if (stepIndex < steps.length - 1) goTo(stepIndex + 1);
-    else if (blockedAt !== -1) goTo(blockedAt);
-    else navigate('/situation/result');
+    if (stepIndex < steps.length - 1) {
+      if (!user || await sendToServer(() => saveStep(step, answers, form))) goTo(stepIndex + 1);
+    } else if (blockedAt !== -1) {
+      goTo(blockedAt);
+    } else if (!user) {
+      // 판정은 회원만 받을 수 있어요. 로그인하고 돌아오면 입력한 내용이 그대로 있어요.
+      navigate('/login', { state: { from: `/situation?step=${stepNo}` } });
+    } else if (await sendToServer(() => completeOnboarding(answers, form))) {
+      navigate('/situation/result');
+    }
   }
 
   const actions = (
     <>
-      <button type="button" className="fl-action" onClick={() => { setSavedAt(saveDraft(answers)); setToast('임시 저장했어요. 이 브라우저 탭을 닫기 전까지 이어서 입력할 수 있어요.'); }}>
+      <button type="button" className="fl-action" disabled={sending} onClick={saveNow}>
         <FlowIcon name="save" />임시 저장
       </button>
       <button type="button" className="fl-action" aria-expanded={confirmExit} onClick={() => setConfirmExit(true)}>
@@ -238,18 +316,29 @@ export default function SituationInputPage() {
           )}
           <div className="si-card">
             {visible.map((q, i) => (
-              <Question key={q.id} q={q} index={i} answers={answers} setAnswer={setAnswer}
+              <Question key={q.id} q={q} index={i} regions={regions} answers={answers} setAnswer={setAnswer}
                 showError={tried && missing.includes(q)} />
             ))}
           </div>
 
+          {skippedRegion && (
+            <p className="fl-note si-skipped" role="status">
+              ※ ‘{skippedRegion}’ 지역은 아직 준비 중이에요. 다음 단계로 갈 수 있지만, 지역 조건은 결과에 반영되지 않아요.
+            </p>
+          )}
+          {saveError && (
+            <p className="si-error si-save-error" role="alert">
+              {saveError.fieldErrors?.[0]?.message ?? saveError.message}
+              {saveError.status === 401 && <> <Link to="/login" state={{ from: `/situation?step=${stepNo}` }}>다시 로그인하기</Link></>}
+            </p>
+          )}
           <div className="si-nav">
             <button type="button" className="sl-btn si-prev" disabled={stepIndex === 0} onClick={() => goTo(stepIndex - 1)}>
               ← 이전
             </button>
-            <span className="si-saved"><FlowIcon name="save" size={13} />{hhmm(savedAt)} 자동 저장됨</span>
-            <button type="button" className="sl-btn sl-btn-primary si-next" onClick={next}>
-              {stepIndex === steps.length - 1 ? '결과 보기' : '다음'}
+            <span className="si-saved">{savedAt && <><FlowIcon name="save" size={13} />{hhmm(savedAt)} 자동 저장됨</>}</span>
+            <button type="button" className="sl-btn sl-btn-primary si-next" disabled={sending} onClick={next}>
+              {sending ? '저장하는 중…' : stepIndex < steps.length - 1 ? '다음' : user ? '결과 보기' : '로그인하고 결과 보기'}
             </button>
           </div>
         </div>

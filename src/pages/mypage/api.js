@@ -2,16 +2,23 @@
 // VITE_API_BASE_URL이 비어 있으면(예: 아직 서버가 없는 배포 사이트) mockData.js의 예시 데이터를 그대로 보여줘요.
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../api/client.js";
+import { api } from "../../api/memberApi.js";
 
 export const USE_API = Boolean(import.meta.env.VITE_API_BASE_URL);
 
 // 개발용 로그인: 서버가 AUTH_DEV_HEADER_ENABLED=true일 때만 통해요. 배포 빌드에서는 보내지 않아요.
 const DEV_MEMBER_ID = import.meta.env.DEV ? import.meta.env.VITE_DEV_MEMBER_ID : undefined;
 
-// TODO(API) 로그인 연동 후: Authorization: Bearer {accessToken} 넣기, 401 TOKEN_EXPIRED면 API-007로 재발급 후 다시 요청
-function request(path, options = {}) {
-  const headers = DEV_MEMBER_ID ? { ...options.headers, "X-Member-Id": DEV_MEMBER_ID } : options.headers;
-  return apiRequest(path, { ...options, headers });
+// 로그인해야 볼 수 있는지. 예시 데이터나 개발용 회원 번호로 볼 때는 로그인 없이 열려요.
+export const NEEDS_LOGIN = USE_API && !DEV_MEMBER_ID;
+
+// 토큰 붙이기와 재발급은 공통 api(memberApi.js)가 해요
+function request(path, { method = "GET", query, body, signal } = {}) {
+  if (DEV_MEMBER_ID) {
+    return apiRequest(path, { method, query, body, signal, headers: { "X-Member-Id": DEV_MEMBER_ID } });
+  }
+  if (method === "GET") return api.get(path, { query, signal });
+  return api[method.toLowerCase()](path, body);
 }
 
 // 화면을 열 때 데이터를 불러오는 훅. load는 컴포넌트 밖에 둔 함수여야 해요(바뀌면 다시 불러와요).

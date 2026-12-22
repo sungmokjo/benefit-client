@@ -22,7 +22,8 @@ export default function UnauthorizedPage() {
           onClick={() => navigate('/login', { state: { from } })}>
           로그인
         </button>
-        <SocialCircles onSelect={socialLogin} />
+        <SocialCircles onSelect={socialLogin.start} />
+        {socialLogin.error && <p className="au-fail" role="alert">{socialLogin.error}</p>}
       </div>
     </ErrorView>
   );

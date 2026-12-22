@@ -28,7 +28,9 @@
 .cs-answer { display: flex; gap: 12px; padding: 16px 12px 18px; background: var(--sl-gray); border-top: 1px solid var(--sl-line); font-size: 14px; }
 .cs-answer[hidden] { display: none; }
 .cs-answer p { margin: 0; color: #33373b; }
-.cs-empty { padding: 48px 12px; text-align: center; color: var(--sl-sub); }
+.cs-empty { margin: 0; padding: 48px 12px; border-bottom: 1px solid var(--sl-line); text-align: center; color: var(--sl-sub); }
+.cs-empty p { margin: 0; }
+.cs-retry { margin-top: 12px; }
 .cs-empty a { color: var(--sl-primary); text-decoration: underline; }
 
 .cs-side { display: grid; gap: 16px; }
@@ -46,5 +48,7 @@
 .cs-full { width: 100%; }
 
 @media (max-width: 960px) {
-  .cs-layout { grid-template-columns: 1fr; }
+  .cs-layout { grid-template-columns: minmax(0, 1fr); }
+  /* 만족도 조사 입력칸의 기본 너비가 좁은 화면을 밀어내지 않게 합니다. */
+  .cs .sl-survey-row input { min-width: 0; }
 }

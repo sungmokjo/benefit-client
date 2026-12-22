@@ -5,7 +5,7 @@ import ErrorView from './ErrorView.jsx';
 
 // Figma "E03 500 — 일시적 오류"
 // 화면을 그리다 오류가 나면 ErrorBoundary가 이 화면을 보여 줍니다.
-// 서버가 오류 번호를 주면 errorId로 넘기고, 없으면 화면에서 하나 만듭니다.
+// 서버가 오류 번호(traceId)를 주면 errorId로 넘기고, 없으면 화면에서 하나 만듭니다.
 
 function makeErrorId() {
   const d = new Date();

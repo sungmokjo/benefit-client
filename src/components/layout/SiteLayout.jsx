@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useUser, logout } from '../../auth/session.js';
+import useApi from '../../api/useApi.js';
 import './SiteLayout.css';
 
 // Figma "00 컴포넌트 (헤더·푸터·메뉴)" v8.1 디자인을 옮긴 공통 레이아웃입니다.
@@ -147,9 +148,11 @@ function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const user = useUser();
   const navigate = useNavigate();
+  const { data: inbox } = useApi(user ? '/me/notifications?unreadOnly=true&size=1' : null);
+  const unread = inbox?.unreadCount ?? 0;
 
-  function signOut() {
-    logout();
+  async function signOut() {
+    await logout();
     navigate('/');
   }
 
@@ -183,8 +186,8 @@ function SiteHeader() {
         </nav>
         <div className="sl-icons">
           {user && (
-            <Link to="/notifications" className="sl-bell" aria-label="알림 3건">
-              <span className="sl-bell-icon"><SiteIcon name="bell" size={24} /><i>3</i></span><small>알림</small>
+            <Link to="/notifications" className="sl-bell" aria-label={unread ? `안 읽은 알림 ${unread}건` : '알림'}>
+              <span className="sl-bell-icon"><SiteIcon name="bell" size={24} />{unread > 0 && <i>{unread > 99 ? '99+' : unread}</i>}</span><small>알림</small>
             </Link>
           )}
           <Link to="/policies"><SiteIcon name="search" size={24} /><small>검색</small></Link>

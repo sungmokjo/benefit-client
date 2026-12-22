@@ -20,7 +20,11 @@ export function isNickname(value) {
   return length >= 2 && length <= 10;
 }
 
+export function isEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
 export const providers = {
-  kakao: { label: '카카오', email: 'jiwon***@kakao.com' },
-  naver: { label: '네이버', email: 'jiwon***@naver.com' },
+  kakao: { label: '카카오' },
+  naver: { label: '네이버' },
 };

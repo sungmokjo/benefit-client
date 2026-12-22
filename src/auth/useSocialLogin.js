@@ -1,18 +1,18 @@
-import { useNavigate } from 'react-router-dom';
-import { findMember, login } from './session.js';
+import { useState } from 'react';
+import { startSocialLogin } from './oauth.js';
 
-// 카카오·네이버 버튼을 눌렀을 때 하는 일 (로그인 화면 U02, 로그인 필요 화면 E05에서 같이 씀)
-// 처음 온 사람은 추가 정보(U05)로, 이미 가입한 사람은 바로 로그인해서 보던 화면(from)으로 보냅니다.
-// 소셜 로그인(OAuth) 연동 전이라, 이 브라우저에서 가입을 마쳤는지로 구분합니다(임시).
+// 카카오·네이버 버튼을 눌렀을 때 하는 일 (로그인, 회원가입, 로그인 필요 화면 E05에서 같이 씀)
+// from: 로그인한 뒤 돌아갈 주소
+const names = { kakao: '카카오', naver: '네이버' };
+
 export default function useSocialLogin(from = '/') {
-  const navigate = useNavigate();
-  return provider => {
-    const member = findMember(provider);
-    if (!member) {
-      navigate(`/register/social?provider=${provider}`);
-      return;
-    }
-    login(member);
-    navigate(from, { replace: true });
-  };
+  const [error, setError] = useState('');
+
+  function start(provider) {
+    if (startSocialLogin(provider, from)) return;
+    console.warn(`VITE_${provider.toUpperCase()}_CLIENT_ID가 비어 있어요. .env.example을 보고 .env.local에 넣어 주세요.`);
+    setError(`${names[provider]} 로그인을 아직 준비하고 있어요.`);
+  }
+
+  return { start, error };
 }
