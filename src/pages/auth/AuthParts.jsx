@@ -66,16 +66,17 @@ export function BirthField({ year, month, onYear, onMonth, error, hint }) {
 }
 
 const socialButtons = [
-  { key: 'kakao', label: '카카오로 시작하기', mark: <Icon name="kakao" size={22} /> },
-  { key: 'naver', label: '네이버로 시작하기', mark: <NaverMark size={15} /> },
+  { key: 'kakao', name: '카카오', mark: <Icon name="kakao" size={22} /> },
+  { key: 'naver', name: '네이버', mark: <NaverMark size={15} /> },
 ];
 
-export function SocialButtons({ onSelect }) {
+// action: 버튼 글자 뒷부분 (로그인은 '시작하기', 회원가입은 '가입하기')
+export function SocialButtons({ onSelect, action = '시작하기' }) {
   return (
     <div className="au-social">
       {socialButtons.map(b => (
         <button key={b.key} type="button" className={`au-social-btn au-${b.key}`} onClick={() => onSelect(b.key)}>
-          {b.mark}{b.label}
+          {b.mark}{b.name}로 {action}
         </button>
       ))}
     </div>
@@ -88,7 +89,7 @@ export function SocialCircles({ onSelect }) {
     <div className="au-social-circles">
       {socialButtons.map(b => (
         <button key={b.key} type="button" className={`au-circle au-${b.key}`} onClick={() => onSelect(b.key)}
-          aria-label={b.label}>
+          aria-label={`${b.name}로 시작하기`}>
           {b.mark}
         </button>
       ))}
