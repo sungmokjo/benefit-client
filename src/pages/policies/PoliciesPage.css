@@ -11,17 +11,19 @@
 .pl-filter-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0; }
 .pl-filter-head h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 30px; }
 .pl-filter-head button { padding: 0; border: 0; background: none; font-size: 15px; color: var(--sl-sub) !important; text-decoration: underline; }
-.pl-filter fieldset { display: grid; gap: 12px; margin: 0; padding: 20px 0; border: 0; border-top: 1px solid var(--bx-line); }
-.pl-filter fieldset:last-child { padding-bottom: 0; }
-.pl-filter-head + fieldset { margin-top: 0; border-top: 0; }
-.pl-filter legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font-size: 17px; font-weight: 700; line-height: 28px; }
+.pl-filter-error { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: var(--bx-gray); font-size: 15px; }
+.pl-filter-error p { margin: 0 0 8px; }
+.pl-field { display: grid; gap: 8px; margin-top: 20px; }
+.pl-field > span { font-size: 17px; font-weight: 700; line-height: 28px; }
+.pl-field select { width: 100%; font-size: 16px; }
 
-.pl-results-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.pl-results-head { margin-bottom: 16px; }
 .pl-results-head p { margin: 0; font-size: 17px; font-weight: 700; }
-.pl-results-head .bx-select select { height: 40px; border-radius: 8px; font-size: 16px; }
 
 .pl-list { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
 .pl-item { display: grid; grid-template-columns: 420px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 24px 28px; }
+/* 판정 근거가 없으면 제목이 가운데 칸까지 쓰고, 관심 버튼은 오른쪽 끝에 남습니다. */
+.pl-item-plain { grid-template-columns: minmax(0, 1fr) auto; }
 .pl-item-main { display: flex; flex-direction: column; min-width: 0; }
 .pl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pl-item-title { margin-top: 8px; font-size: 20px; font-weight: 700; line-height: 30px; }
@@ -30,12 +32,13 @@
 .pl-reason { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 16px; border-radius: 10px; background: var(--bx-gray); font-size: 16px; line-height: 26px; color: var(--bx-body); }
 .pl-reason svg { flex-shrink: 0; margin-top: 4px; color: #58616a; }
 .pl-empty { margin: 0; padding: 60px 0; border: 1px solid var(--bx-line); border-radius: 12px; text-align: center; color: var(--sl-sub); }
+.pl-empty p { margin: 0 0 12px; }
 
 .pl-pages { display: flex; justify-content: center; gap: 8px; margin-top: 32px; }
 .pl-pages button { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; border: 0; border-radius: 8px; background: none; font-size: 15px; color: var(--bx-body) !important; }
-.pl-pages button:hover:not(:disabled) { background: var(--bx-gray); }
+.pl-pages button:hover:not([aria-disabled='true']) { background: var(--bx-gray); }
 .pl-pages button[aria-current='page'] { background: var(--bx-navy); color: #fff !important; font-weight: 700; }
-.pl-pages button:disabled { opacity: .35; cursor: default; }
+.pl-pages button[aria-disabled='true'] { opacity: .35; cursor: default; }
 
 @media (max-width: 1200px) {
   .pl-item { grid-template-columns: minmax(0, 1fr) auto; }
