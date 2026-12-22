@@ -50,3 +50,6 @@
   .ta-form, .ta-aside { padding: 24px 18px; }
   .ta-steps li { font-size: 12px; }
 }
+
+.ta-content { white-space: pre-line; }
+.ta-loading { padding: 80px 0; text-align: center; color: var(--sl-sub); }

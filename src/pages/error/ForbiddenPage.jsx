@@ -8,8 +8,8 @@ import ErrorView from './ErrorView.jsx';
 export default function ForbiddenPage() {
   const navigate = useNavigate();
 
-  function switchAccount() {
-    logout();
+  async function switchAccount() {
+    await logout();
     navigate('/login');
   }
 

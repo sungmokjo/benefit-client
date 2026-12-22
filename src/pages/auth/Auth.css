@@ -35,6 +35,11 @@
 .au-social-circles { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
 .au-circle { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; }
 
+/* 서버 오류·안내 문구 */
+.au-fail { margin: 16px 0 0; color: var(--sl-danger); font-size: 15px; text-align: center; }
+.au-form .au-fail { margin: 0; }
+.au-fail a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
 /* 로그인 ↔ 회원가입 이동 */
 .au-switch { margin: 24px 0 0; text-align: center; color: var(--sl-sub); font-size: 16px; }
 .au .au-switch a { margin-left: 4px; color: var(--au-blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
