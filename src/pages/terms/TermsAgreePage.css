@@ -49,6 +49,8 @@
 @media (max-width: 560px) {
   .ta-form, .ta-aside { padding: 24px 18px; }
   .ta-steps li { font-size: 12px; }
+  .ta-table th, .ta-table td { padding-inline: 8px; }
+  .ta-table td:first-child, .ta-table td:last-child, .ta-table th:last-child { width: 33%; }
 }
 
 .ta-content { white-space: pre-line; }

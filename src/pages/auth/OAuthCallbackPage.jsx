@@ -4,6 +4,7 @@ import FlowLayout from '../../components/layout/FlowLayout.jsx';
 import { api } from '../../api/memberApi.js';
 import { nextPath, pendingSignup, takePendingLogin } from '../../auth/oauth.js';
 import { signIn } from '../../auth/session.js';
+import { requiredTypes } from '../terms/termsAgreeData.js';
 import './Auth.css';
 
 // 카카오·네이버 로그인 창에서 돌아오는 화면이에요. 받은 인가 코드를 서버에 보내 로그인합니다.
@@ -13,7 +14,7 @@ async function hasRequiredConsents() {
   try {
     const { data } = await api.get('/me/consents');
     return !data.reconsentRequired
-      && ['TERMS', 'PRIVACY_REQUIRED'].every(type => data.consents.some(c => c.type === type && c.agreed));
+      && requiredTypes.every(type => data.consents.some(c => c.type === type && c.agreed));
   } catch {
     return false; // 확인하지 못하면 약관 화면에서 다시 불러와요.
   }

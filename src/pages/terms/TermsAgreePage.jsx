@@ -6,7 +6,7 @@ import useApi from '../../api/useApi.js';
 import { useUser } from '../../auth/session.js';
 import ApiErrorView from '../error/ApiErrorView.jsx';
 import {
-  signupSteps, buildTermItems, initialChecked, consentsToSend, placeholderTerms, placeholderTermsDoc,
+  signupSteps, buildTermItems, hasRequiredTerms, initialChecked, consentsToSend, placeholderTerms, placeholderTermsDoc,
 } from './termsAgreeData.js';
 import './TermsAgreePage.css';
 
@@ -75,6 +75,7 @@ export default function TermsAgreePage() {
   if (!terms.data || mine.loading) {
     return <FlowLayout><p className="sl-wrap ta-loading" role="status">약관을 불러오고 있어요…</p></FlowLayout>;
   }
+  if (!hasRequiredTerms(terms.data.items)) return <ApiErrorView error={{ status: 500 }} onRetry={terms.reload} />;
   return <TermsForm key={user?.userId ?? 'guest'} items={buildTermItems(terms.data.items)} consents={mine.data?.consents ?? []} />;
 }
 
