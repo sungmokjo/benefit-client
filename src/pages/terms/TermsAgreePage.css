@@ -6,6 +6,10 @@
 .ta h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
 .ta-sub { margin: 4px 0 24px; color: var(--sl-sub); }
 
+.ta-state { margin: 0; padding: 48px 12px; border-top: 1px solid var(--sl-line-strong); text-align: center; color: var(--sl-sub); }
+.ta-state p { margin: 0; }
+.ta-retry { margin-top: 12px; }
+
 .ta-all { display: flex; gap: 12px; padding: 18px 20px; border: 1px solid var(--sl-line); background: var(--sl-gray); cursor: pointer; }
 .ta-all b { display: block; font-size: 17px; }
 .ta-all small { display: block; color: var(--sl-sub); font-size: 13px; line-height: 1.5; }
@@ -49,4 +53,6 @@
 @media (max-width: 560px) {
   .ta-form, .ta-aside { padding: 24px 18px; }
   .ta-steps li { font-size: 12px; }
+  .ta-table th, .ta-table td { padding-inline: 8px; }
+  .ta-table td:first-child, .ta-table td:last-child, .ta-table th:last-child { width: 33%; }
 }
