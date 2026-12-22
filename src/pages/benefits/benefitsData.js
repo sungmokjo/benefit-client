@@ -30,6 +30,15 @@ export const todos = [
   },
 ];
 
+// 국가장학금을 '신청 완료'로 바꾼 뒤, 서류가 남아 있으면 위의 national 대신 보여 줘요.
+export const nationalDocsTodo = {
+  id: 'national-docs',
+  label: 'D-26', tone: 'plain',
+  title: '국가장학금, 신청 뒤 할 일이 남았어요',
+  desc: '1월 14일(목) 18시 마감', // 뒤에 남은 서류 이름이 붙어요
+  action: { kind: 'link', label: '남은 서류 챙기기', to: '/mypage?tab=documents', primary: true },
+};
+
 export const tabs = [
   ['all', '전체'],
   ['LIKELY', '바로 신청 가능'],

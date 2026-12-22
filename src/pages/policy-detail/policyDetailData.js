@@ -43,16 +43,18 @@ export const policies = {
       { title: '소득 조사·결과 확인', desc: '재단이 문자로 안내' },
     ],
     documents: [
-      { name: '가족관계증명서', done: true },
-      { name: '재학증명서', done: true },
-      { name: '가구원 정보제공 동의', done: false },
-      { name: '성적증명서(해당 시)', done: false },
+      // id는 마이페이지 서류 체크리스트와 같아요. 체크 상태는 application/nationalScholarship.js에 저장해요.
+      { id: 'n1', name: '가족관계증명서' },
+      { id: 'n2', name: '재학증명서' },
+      { id: 'n3', name: '가구원 정보제공 동의' },
+      { id: 'n4', name: '성적증명서(해당 시)' },
     ],
     schedule: [
       { dday: 19, title: '학생 신청 마감', date: '2027.1.7(목) 18:00' },
       { dday: 26, title: '서류 제출·가구원 동의 마감', date: '2027.1.14(목) 18:00' },
     ],
     applyLabel: '한국장학재단에서 신청하기',
+    applyUrl: 'https://www.kosaf.go.kr',
     source: { name: '정부24 공공서비스(혜택) 정보', updated: '2026.11.20', collected: '12.19', reviewed: '12.18' },
   },
   // 다른 페이지(맞춤 혜택·전체 정책·혜택 비교)에서 링크되는 예시 정책

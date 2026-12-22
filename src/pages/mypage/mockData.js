@@ -45,8 +45,21 @@ export const todos = [
     desc: "‘신청 완료’로 바꾸면 서류 마감일을 따로 알려드려요",
     action: "상태 바꾸기",
     to: "applications",
+    national: true, // 국가장학금 신청 상태에 따라 바뀌는 할 일
   },
 ];
+
+// 국가장학금을 '신청 완료'로 바꾼 뒤, 서류가 남아 있으면 위의 할 일 대신 보여줘요
+export const nationalDocsTodo = {
+  id: 4,
+  badge: "D-26",
+  tone: "gray",
+  title: "국가장학금, 신청 뒤 할 일이 남았어요",
+  desc: "1월 14일(목) 18시 마감", // 뒤에 남은 서류 이름이 붙어요
+  action: "남은 서류 챙기기",
+  to: "documents",
+  primary: true,
+};
 
 // 최근 판정이 바뀐 정책 (type: match 새로 맞음 / unmatch 더 이상 맞지 않음)
 export const judgeChanges = [
@@ -82,10 +95,7 @@ export const applications = [
     id: 1,
     org: "한국장학재단",
     name: "2027학년도 1학기 국가장학금(I유형)",
-    step: 1, // 0부터 시작: 1 = 신청 완료
-    memo: "12.16 신청 완료 · 신청번호 메모함",
-    next: "1.14(목)까지 가구원 정보제공 동의",
-    group: "progress",
+    national: true, // step·memo·next·group은 application/nationalScholarship.js의 상태로 채워요
   },
   {
     id: 2,
@@ -113,12 +123,12 @@ export const documentGroups = [
     id: "national",
     tab: "국가장학금",
     name: "2027학년도 1학기 국가장학금(I유형)",
-    dday: "D-19",
+    dday: "D-26", // 서류·가구원 동의 마감(1.14) 기준. 체크 상태는 application/nationalScholarship.js에 저장
     docs: [
-      { id: "n1", name: "가족관계증명서", type: "필수", desc: "정부24 · 온라인 발급", issuer: "정부24", done: true },
-      { id: "n2", name: "재학증명서", type: "필수", desc: "대학 포털 · 온라인 발급", issuer: "대학 포털", done: true },
-      { id: "n3", name: "가구원 정보제공 동의", type: "필수", desc: "부모님이 각각 공동인증서로 동의해야 해요 · 1.14(목) 18:00까지", issuer: "한국장학재단 누리집", done: false },
-      { id: "n4", name: "성적증명서", type: "조건부", desc: "신입생·편입생은 제출하지 않아요", issuer: "대학 포털", done: false },
+      { id: "n1", name: "가족관계증명서", type: "필수", desc: "정부24 · 온라인 발급", issuer: "정부24" },
+      { id: "n2", name: "재학증명서", type: "필수", desc: "대학 포털 · 온라인 발급", issuer: "대학 포털" },
+      { id: "n3", name: "가구원 정보제공 동의", type: "필수", desc: "부모님이 각각 공동인증서로 동의해야 해요 · 1.14(목) 18:00까지", issuer: "한국장학재단 누리집" },
+      { id: "n4", name: "성적증명서", type: "조건부", desc: "신입생·편입생은 제출하지 않아요", issuer: "대학 포털" },
     ],
   },
   {
