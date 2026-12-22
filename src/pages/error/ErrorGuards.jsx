@@ -1,5 +1,7 @@
 import { Component, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ApiError } from '../../api/client.js';
+import ApiErrorView from './ApiErrorView.jsx';
 import ServerErrorPage from './ServerErrorPage.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import './ErrorPage.css';
@@ -33,7 +35,9 @@ class Boundary extends Component {
   }
 
   render() {
-    if (this.state.error) return <ServerErrorPage onRetry={this.reset} />;
+    const { error } = this.state;
+    if (error instanceof ApiError) return <ApiErrorView error={error} onRetry={this.reset} />;
+    if (error) return <ServerErrorPage onRetry={this.reset} />;
     return this.props.children;
   }
 }

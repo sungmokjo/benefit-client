@@ -3,40 +3,58 @@ import { Link, useNavigate } from 'react-router-dom';
 import SiteLayout from '../../components/layout/SiteLayout.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { useUser } from '../../auth/session.js';
+import useApi from '../../api/useApi.js';
 import {
-  popularKeywords, startSteps, quickServices, closingThisWeek, peerGroups,
-  categories, notices, howWeJudge,
+  popularKeywords, startSteps, quickServices, peerGroups, categories, howWeJudge,
+  closingSoon, ddayText, monthDay,
 } from './homeData.js';
 import './MainPage.css';
 
 // Figma "U01 홈 (비로그인)" (01 사용자 — 홈·로그인·회원가입)
 
-function DdayBadge({ dday }) {
-  if (dday === null || dday === undefined) return <span className="hm-dday hm-dday-always">상시</span>;
-  return <span className={`hm-dday${dday <= 7 ? ' hm-dday-urgent' : ''}`}>D-{dday}</span>;
+const categoryLabels = Object.fromEntries(categories.map(c => [c.code, c.label]));
+
+function DdayBadge({ policy }) {
+  const { dDay, applyPeriod } = policy;
+  const hasDday = typeof dDay === 'number' && dDay >= 0 && !applyPeriod?.alwaysOpen;
+  const tone = !hasDday ? ' hm-dday-always' : dDay <= 7 ? ' hm-dday-urgent' : '';
+  return <span className={`hm-dday${tone}`}>{ddayText(policy)}</span>;
 }
 
-function PolicyRow({ item }) {
-  // 상세 정보가 없는 정책은 전체 정책 화면에서 이름으로 찾게 보내요.
-  const to = item.id ? `/benefits/${item.id}` : `/policies?q=${encodeURIComponent(item.title)}`;
+function PolicyRow({ policy }) {
   return (
     <li>
-      <Link to={to} className="hm-policy">
-        <DdayBadge dday={item.dday} />
+      <Link to={`/benefits/${policy.policyId}`} className="hm-policy">
+        <DdayBadge policy={policy} />
         <span className="hm-policy-text">
-          <b>{item.title}</b>
-          <small>{item.org} · {item.summary}</small>
+          <b>{policy.name}</b>
+          <small>{[policy.organization, policy.amountText].filter(Boolean).join(' · ')}</small>
         </span>
-        <span className="hm-chip">{item.category}</span>
+        {categoryLabels[policy.category] && <span className="hm-chip">{categoryLabels[policy.category]}</span>}
         <Icon name="chevron" size={16} className="hm-policy-arrow" />
       </Link>
     </li>
   );
 }
 
+// 서버에서 받은 목록의 상태(불러오는 중 · 오류 · 비어 있음)를 알려 주는 상자
+function ListState({ request, empty }) {
+  if (request.loading) return <p className="hm-state" role="status">불러오는 중이에요…</p>;
+  if (request.error) {
+    return (
+      <p className="hm-state" role="alert">
+        {request.error.message} <button type="button" onClick={request.reload}>다시 시도</button>
+      </p>
+    );
+  }
+  return <p className="hm-state">{empty}</p>;
+}
+
 function Hero({ user }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const { data: dashboard } = useApi(user ? '/me/dashboard' : null);
+  const judged = dashboard?.onboardingStatus === 'COMPLETED';
 
   function search(event) {
     event.preventDefault();
@@ -80,11 +98,19 @@ function Hero({ user }) {
               </li>
             ))}
           </ol>
-          <Link to={user ? '/situation' : '/register'} className="hm-btn hm-btn-primary hm-btn-block">
-            내 상황 입력하고 혜택 찾기
-          </Link>
+          {judged ? (
+            <Link to="/benefits" className="hm-btn hm-btn-primary hm-btn-block">
+              내 맞춤 혜택 {dashboard.matchedBenefitCount}개 보기
+            </Link>
+          ) : (
+            <Link to={user ? '/situation' : '/register'} className="hm-btn hm-btn-primary hm-btn-block">
+              내 상황 입력하고 혜택 찾기
+            </Link>
+          )}
           {user ? (
-            <p className="hm-start-foot"><Link to="/benefits">저장한 맞춤 혜택 보기</Link></p>
+            <p className="hm-start-foot">
+              {judged ? <Link to="/situation">내 상황 다시 입력하기</Link> : <Link to="/benefits">저장한 맞춤 혜택 보기</Link>}
+            </p>
           ) : (
             <p className="hm-start-foot">이미 가입했나요? <Link to="/login">로그인</Link></p>
           )}
@@ -96,7 +122,7 @@ function Hero({ user }) {
 
 function PeerPolicies() {
   const [groupKey, setGroupKey] = useState(peerGroups[0].key);
-  const group = peerGroups.find(g => g.key === groupKey);
+  const request = useApi(`/segments/${groupKey}/policies?size=3`);
 
   return (
     <section className="hm-section" aria-labelledby="hm-peer-title">
@@ -115,15 +141,33 @@ function PeerPolicies() {
           </button>
         ))}
       </div>
-      <ul className="hm-list" id="hm-peer-panel" role="tabpanel" aria-labelledby={`hm-tab-${groupKey}`}>
-        {group.items.map(item => <PolicyRow key={item.title} item={item} />)}
-      </ul>
+      <div id="hm-peer-panel" role="tabpanel" aria-labelledby={`hm-tab-${groupKey}`}>
+        {request.data?.length ? (
+          <ul className="hm-list">{request.data.map(p => <PolicyRow key={p.policyId} policy={p} />)}</ul>
+        ) : (
+          <ListState request={request} empty="아직 등록된 정책이 없어요." />
+        )}
+      </div>
     </section>
+  );
+}
+
+function CategoryCard({ category }) {
+  const { meta } = useApi(`/policies?category=${category.code}&size=1`);
+  return (
+    <Link to={`/policies?category=${encodeURIComponent(category.label)}`}>
+      <Icon name={category.icon} size={24} />
+      <b>{category.label}</b>
+      <small>{meta ? `${meta.totalElements.toLocaleString('ko-KR')}개` : '–'}</small>
+    </Link>
   );
 }
 
 export default function MainPage() {
   const user = useUser();
+  const home = useApi('/home');
+  const notices = useApi('/notices?size=3');
+  const closing = closingSoon(home.data?.sections);
 
   return (
     <SiteLayout>
@@ -154,9 +198,11 @@ export default function MainPage() {
                 </div>
                 <Link to="/application-schedule" className="hm-more">전체보기 <Icon name="chevron" size={13} /></Link>
               </div>
-              <ul className="hm-list">
-                {closingThisWeek.map(item => <PolicyRow key={item.title} item={item} />)}
-              </ul>
+              {closing.length ? (
+                <ul className="hm-list">{closing.map(p => <PolicyRow key={p.policyId} policy={p} />)}</ul>
+              ) : (
+                <ListState request={home} empty="이번 주에 마감되는 정책이 없어요." />
+              )}
               {!user && (
                 <p className="hm-login-tip">
                   <Icon name="list" size={16} />
@@ -173,13 +219,7 @@ export default function MainPage() {
             <h2 id="hm-cat-title">분야별 바로가기</h2>
             <ul className="hm-cats">
               {categories.map(c => (
-                <li key={c.label}>
-                  <Link to={`/policies?category=${encodeURIComponent(c.label)}`}>
-                    <Icon name={c.icon} size={24} />
-                    <b>{c.label}</b>
-                    <small>{c.count}개</small>
-                  </Link>
-                </li>
+                <li key={c.code}><CategoryCard category={c} /></li>
               ))}
             </ul>
           </section>
@@ -190,14 +230,18 @@ export default function MainPage() {
                 <h2 id="hm-notice-title">공지사항</h2>
                 <Link to="/notices" className="hm-more">전체보기 <Icon name="chevron" size={13} /></Link>
               </div>
-              <ul className="hm-notices">
-                {notices.map(n => (
-                  <li key={n.id}>
-                    <time>{n.date}</time>
-                    <Link to={`/notices/${n.id}`}>{n.title}</Link>
-                  </li>
-                ))}
-              </ul>
+              {notices.data?.length ? (
+                <ul className="hm-notices">
+                  {notices.data.map(n => (
+                    <li key={n.noticeId}>
+                      <time dateTime={n.publishedAt}>{monthDay(n.publishedAt)}</time>
+                      <Link to={`/notices/${n.noticeId}`}>{n.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ListState request={notices} empty="등록된 공지사항이 없어요." />
+              )}
             </section>
 
             <section className="hm-section" aria-labelledby="hm-how-title">

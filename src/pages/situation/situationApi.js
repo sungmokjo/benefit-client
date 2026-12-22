@@ -1,0 +1,111 @@
+import { api } from '../../api/memberApi.js';
+import randomId from '../../api/randomId.js';
+import { regions as localRegions } from './regionData.js';
+import { steps as localSteps } from './situationData.js';
+
+// 상황 입력 화면과 서버(API-013 ~ 018)를 이어 주는 함수들입니다.
+// - 서버가 질문을 주는 단계는 그 질문을 쓰고, 아직 비어 있는 단계는 화면에 있던 질문을 그대로 보여 줘요.
+// - 서버에 없는 질문의 답은 보낼 곳이 없어서 이 브라우저 탭에만 남아요.
+
+// 서버 질문(key)과 짝이 되는 화면 질문. 값의 모양이 달라서 따로 바꿔 줘요.
+const paired = { birthYearMonth: 'birth', regionCode: 'region' };
+
+function toQuestion(q) {
+  const base = { id: q.key, serverKey: q.key, title: q.label, why: q.helpText, optional: !q.required };
+  if (q.options?.length) {
+    return { ...base, options: q.options, multiple: q.inputType === 'MULTI_SELECT', cols: Math.min(q.options.length, 3) };
+  }
+  return { ...base, type: 'input', inputType: q.inputType };
+}
+
+function mergeStep(local, server) {
+  const questions = server?.questions ?? [];
+  const extra = questions.filter(q => !paired[q.key]).map(toQuestion);
+  const hasPaired = local.questions.some(q => Object.values(paired).includes(q.id));
+  if (hasPaired) return { ...local, questions: [...local.questions, ...extra] };
+  return extra.length ? { ...local, questions: extra } : local;
+}
+
+// 서버 지역 코드에 있는 시·군·구를 화면 목록에 더해요. (예: 서버에만 있는 '수원시 장안구')
+function mergeRegions(codes) {
+  const merged = { ...localRegions };
+  codes.forEach(sido => {
+    const names = (sido.children ?? []).map(c => c.name);
+    merged[sido.name] = [...new Set([...(merged[sido.name] ?? []), ...names])];
+  });
+  return merged;
+}
+
+function regionCodeOf(codes, answers) {
+  const sido = codes.find(s => s.name === answers.sido);
+  const children = sido?.children ?? [];
+  const sigungu = children.find(c => c.name === answers.sigungu);
+  if (sigungu) return sigungu.code;
+  // 세종처럼 아래 단계가 없는 곳은 시·도 코드를 그대로 써요.
+  return sido && !children.length && answers.sigungu === '전체' ? sido.code : null;
+}
+
+function answersFromProfile(profile, form) {
+  const flat = Object.assign({}, ...Object.values(profile?.answers ?? {}));
+  const answers = {};
+  const birth = /^(\d{4})-(\d{2})/.exec(flat.birthYearMonth ?? '');
+  if (birth) {
+    answers.birthYear = birth[1];
+    answers.birthMonth = String(Number(birth[2]));
+  }
+  form.regionCodes.forEach(sido => {
+    if (sido.code === flat.regionCode) Object.assign(answers, { sido: sido.name, sigungu: '전체' });
+    const child = sido.children?.find(c => c.code === flat.regionCode);
+    if (child) Object.assign(answers, { sido: sido.name, sigungu: child.name });
+  });
+  form.steps.flatMap(s => s.questions).forEach(q => {
+    if (q.serverKey && flat[q.serverKey] !== undefined && flat[q.serverKey] !== null) answers[q.id] = flat[q.serverKey];
+  });
+  return answers;
+}
+
+// 질문 목록과 지역 코드, (로그인했으면) 전에 저장한 답을 함께 불러옵니다.
+export async function loadForm(isMember) {
+  const [questions, codes, profile] = await Promise.all([
+    api.get('/onboarding/questions'),
+    api.get('/codes/regions'),
+    isMember ? api.get('/me/profile') : null,
+  ]);
+  const serverSteps = questions.data.steps ?? [];
+  const steps = localSteps.map(s => mergeStep(s, serverSteps.find(x => x.step === s.serverStep)));
+  const serverKeys = new Set(serverSteps.flatMap(s => s.questions ?? []).map(q => q.key));
+  const form = { steps, serverKeys, regionCodes: codes.data ?? [], regions: mergeRegions(codes.data ?? []) };
+  return { ...form, savedAnswers: answersFromProfile(profile?.data, form) };
+}
+
+// 한 단계의 답을 서버가 받는 모양으로 바꿉니다. { birthYearMonth: '2003-05', regionCode: '11110', ... }
+function toServerAnswers(step, answers, form) {
+  const out = {};
+  const visible = step.questions.filter(q => !q.skipIf?.(answers));
+  visible.forEach(q => {
+    if (q.id === 'birth' && form.serverKeys.has('birthYearMonth') && answers.birthYear && answers.birthMonth) {
+      out.birthYearMonth = `${answers.birthYear}-${answers.birthMonth.padStart(2, '0')}`;
+    }
+    if (q.id === 'region' && form.serverKeys.has('regionCode') && answers.sigungu) {
+      const code = regionCodeOf(form.regionCodes, answers);
+      if (!code) throw new Error(`'${answers.sido} ${answers.sigungu}'은(는) 아직 서버에 등록되지 않은 지역이라 저장하지 못했어요.`);
+      out.regionCode = code;
+    }
+    const value = answers[q.id];
+    if (q.serverKey && value !== undefined && value !== '') {
+      out[q.serverKey] = ['NUMBER', 'AMOUNT'].includes(q.inputType) ? Number(value) : value;
+    }
+  });
+  return out;
+}
+
+export async function saveStep(step, answers, form) {
+  const body = toServerAnswers(step, answers, form);
+  if (Object.keys(body).length) await api.put(`/me/onboarding/steps/${step.serverStep}`, { answers: body });
+}
+
+// 모든 단계를 저장하고 판정을 요청합니다. 로그인 전에 입력한 답도 여기서 한꺼번에 보내요.
+export async function completeOnboarding(answers, form) {
+  for (const step of form.steps) await saveStep(step, answers, form);
+  await api.post('/me/onboarding/complete', undefined, { 'Idempotency-Key': randomId() });
+}

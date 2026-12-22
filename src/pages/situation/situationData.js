@@ -1,4 +1,5 @@
-// 상황 입력 화면(Figma U09)용 임시 데이터입니다.
+// 상황 입력 화면(Figma U09)의 질문입니다. serverStep은 서버의 단계 이름이에요.
+// 서버가 질문을 주는 단계는 서버 질문으로 바뀌어요(situationApi.js).
 // Figma에는 3단계(학업)만 그려져 있어서, 3단계 질문·선택지·안내 문구는 Figma 그대로이고
 // 나머지 단계(기본 정보, 가구, 일자리, 주거, 소득·재산, 추가 상황)의 질문과 '왜 묻나요?' 설명은 임의로 만든 예시입니다(추측).
 
@@ -7,11 +8,9 @@ import { regions } from './regionData.js';
 const years = Array.from({ length: 50 }, (_, i) => `${2012 - i}`);
 const months = Array.from({ length: 12 }, (_, i) => `${i + 1}`);
 
-export { regions } from './regionData.js';
-
 export const steps = [
   {
-    key: 'basic', label: '기본 정보', title: '기본 정보',
+    key: 'basic', serverStep: 'BASIC', label: '기본 정보', title: '기본 정보',
     questions: [
       {
         id: 'birth', type: 'select', title: '언제 태어났나요?',
@@ -37,7 +36,7 @@ export const steps = [
     ],
   },
   {
-    key: 'family', label: '가구', title: '가구',
+    key: 'family', serverStep: 'HOUSEHOLD', label: '가구', title: '가구',
     questions: [
       {
         id: 'familySize', title: '함께 사는 가구원은 몇 명인가요?',
@@ -52,7 +51,7 @@ export const steps = [
     ],
   },
   {
-    key: 'school', label: '학업', title: '학업 상태',
+    key: 'school', serverStep: 'EDUCATION', label: '학업', title: '학업 상태',
     questions: [
       {
         id: 'schoolStatus', title: '현재 학업 상태를 알려주세요',
@@ -81,7 +80,7 @@ export const steps = [
     ],
   },
   {
-    key: 'job', label: '일자리', title: '일자리',
+    key: 'job', serverStep: 'EMPLOYMENT', label: '일자리', title: '일자리',
     questions: [
       {
         id: 'jobStatus', title: '지금 일하고 있나요?',
@@ -96,7 +95,7 @@ export const steps = [
     ],
   },
   {
-    key: 'house', label: '주거', title: '주거',
+    key: 'house', serverStep: 'HOUSING', label: '주거', title: '주거',
     questions: [
       {
         id: 'houseType', title: '지금 사는 집은 어떤 형태인가요?',
@@ -111,7 +110,7 @@ export const steps = [
     ],
   },
   {
-    key: 'income', label: '소득·재산', title: '소득·재산',
+    key: 'income', serverStep: 'ECONOMY', label: '소득·재산', title: '소득·재산',
     questions: [
       {
         id: 'incomeBand', title: '가구의 월 소득은 어느 정도인가요?',
@@ -127,7 +126,7 @@ export const steps = [
     ],
   },
   {
-    key: 'extra', label: '추가 상황', title: '추가 상황',
+    key: 'extra', serverStep: 'OTHER', label: '추가 상황', title: '추가 상황',
     questions: [
       {
         id: 'extra', title: '해당하는 상황을 모두 골라 주세요', optional: true, multiple: true,
@@ -137,14 +136,3 @@ export const steps = [
     ],
   },
 ];
-
-// 이전에 임시 저장한 내용 (Figma 오른쪽 '지금까지 입력한 내용' 예시)
-export const savedAnswers = {
-  birthYear: '2003', birthMonth: '5',
-  sido: '서울특별시', sigungu: '마포구',
-  marriage: '미혼',
-  familySize: '4인 가구', livingWith: '부모님과 함께',
-  schoolStatus: '재학 중', schoolType: '4년제 대학', grade: '3학년',
-};
-
-export const TODAY = new Date(2026, 11, 20); // 만 나이 계산 기준일 (임시)
