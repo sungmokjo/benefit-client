@@ -1,0 +1,371 @@
+// 마이페이지에서 쓰는 백엔드 API와, 서버 응답을 화면용 값으로 바꾸는 함수들
+// VITE_API_BASE_URL이 비어 있으면(예: 아직 서버가 없는 배포 사이트) mockData.js의 예시 데이터를 그대로 보여줘요.
+import { useCallback, useEffect, useState } from "react";
+import { apiRequest } from "../../api/client.js";
+
+export const USE_API = Boolean(import.meta.env.VITE_API_BASE_URL);
+
+// 개발용 로그인: 서버가 AUTH_DEV_HEADER_ENABLED=true일 때만 통해요. 배포 빌드에서는 보내지 않아요.
+const DEV_MEMBER_ID = import.meta.env.DEV ? import.meta.env.VITE_DEV_MEMBER_ID : undefined;
+
+// TODO(API) 로그인 연동 후: Authorization: Bearer {accessToken} 넣기, 401 TOKEN_EXPIRED면 API-007로 재발급 후 다시 요청
+function request(path, options = {}) {
+  const headers = DEV_MEMBER_ID ? { ...options.headers, "X-Member-Id": DEV_MEMBER_ID } : options.headers;
+  return apiRequest(path, { ...options, headers });
+}
+
+// 화면을 열 때 데이터를 불러오는 훅. load는 컴포넌트 밖에 둔 함수여야 해요(바뀌면 다시 불러와요).
+export function useLoad(load, mock) {
+  const [state, setState] = useState(
+    USE_API ? { status: "loading", data: null, error: null } : { status: "ready", data: mock, error: null },
+  );
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!USE_API) return undefined;
+    const controller = new AbortController();
+    load(controller.signal).then(
+      (data) => {
+        if (!controller.signal.aborted) setState({ status: "ready", data, error: null });
+      },
+      (error) => {
+        if (!controller.signal.aborted) setState({ status: "error", data: null, error });
+      },
+    );
+    return () => controller.abort();
+  }, [load, attempt]);
+
+  const reload = useCallback(() => {
+    setState({ status: "loading", data: null, error: null });
+    setAttempt((n) => n + 1);
+  }, []);
+  const setData = useCallback((update) => setState((prev) => ({ ...prev, data: update(prev.data) })), []);
+
+  return { ...state, reload, setData };
+}
+
+// 목록이 여러 쪽이면 끝까지 이어서 불러와요
+async function fetchAllPages(path, pick, signal, query) {
+  const items = [];
+  for (let page = 0; ; page += 1) {
+    const { data, meta } = await request(path, { query: { ...query, page, size: 50 }, signal });
+    items.push(...pick(data));
+    if (page + 1 >= (meta?.totalPages ?? 0)) return items;
+  }
+}
+
+// ---------- 날짜 ----------
+const DATE_PARTS = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+// "2026-12-18T21:04:00+09:00" → "2026.12.18" (withTime이면 "2026.12.18 21:04")
+export function formatDate(iso, withTime = false) {
+  if (!iso) return "";
+  const p = Object.fromEntries(DATE_PARTS.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]));
+  const date = `${p.year}.${p.month}.${p.day}`;
+  return withTime ? `${date} ${p.hour}:${p.minute}` : date;
+}
+
+// ---------- 계정 (API-112, API-027) ----------
+export async function loadAccount(signal) {
+  const { data } = await request("/me/account", { signal });
+  return data;
+}
+
+export async function loadSegments(signal) {
+  const { data } = await request("/me/segments", { signal });
+  return data.segments.filter((s) => s.code !== "DEFAULT").map((s) => s.label);
+}
+
+const PROVIDER_NAME = { kakao: "카카오", naver: "네이버" };
+
+export async function loadSignupAccount(signal) {
+  const account = await loadAccount(signal);
+  const provider = account.provider.toLowerCase();
+  return {
+    provider,
+    name: PROVIDER_NAME[provider],
+    desc: [`${formatDate(account.createdAt)} 가입`, account.email].filter(Boolean).join(" · "),
+  };
+}
+
+// ---------- 관심 정책 (API-048, API-050) ----------
+function toDday({ dDay, applyPeriod }) {
+  if (applyPeriod?.alwaysOpen) return "상시";
+  if (dDay === null || dDay === undefined) return "기간 미정";
+  if (dDay < 0) return "마감";
+  return dDay === 0 ? "D-DAY" : `D-${dDay}`;
+}
+
+function toInterest(card) {
+  return {
+    id: card.policyId,
+    name: card.name,
+    org: card.organization,
+    status: card.status,
+    statusLabel: card.statusLabel,
+    dday: toDday(card),
+    urgent: card.deadlineSoon,
+  };
+}
+
+function loadFavorites(signal) {
+  return fetchAllPages("/me/favorites", (data) => data.items.map(toInterest), signal, { sort: "DEADLINE" });
+}
+
+// 정책마다 따로 정하는 알림은 없어서, 알림 설정의 마감 알림 값을 모든 줄에 똑같이 보여줘요
+function toAlarmText({ notificationConsent, categories, deadlineAlerts }) {
+  const on = notificationConsent && categories.applicationSchedule && deadlineAlerts.enabled;
+  if (!on || deadlineAlerts.offsets.length === 0) return "알림 없음";
+  return deadlineAlerts.offsets.map((n) => (n === 0 ? "당일" : `D-${n}`)).join("·");
+}
+
+export async function loadInterests(signal) {
+  const [items, settings] = await Promise.all([loadFavorites(signal), loadNotificationSettings(signal)]);
+  const alarm = toAlarmText(settings);
+  return items.map((item) => ({ ...item, alarm }));
+}
+
+export function removeFavorite(policyId) {
+  return request(`/me/favorites/${policyId}`, { method: "DELETE" });
+}
+
+// ---------- 신청 현황 (API-060, API-062) ----------
+// 화면의 단계 번호 순서와 같아요 (APPLY_STEPS)
+const STEP_STATUS = ["PREPARING", "APPLIED", "UNDER_REVIEW", "SELECTED", "PAID"];
+const REJECTED_STEP = STEP_STATUS.indexOf("UNDER_REVIEW"); // 미선정은 심사 중에서 멈춘 것으로 보여줘요
+
+function toApplication(item) {
+  const rejected = item.status === "NOT_SELECTED";
+  let group = "progress";
+  if (rejected) group = "rejected";
+  else if (item.status === "PAID") group = "done";
+  return {
+    id: item.applicationId,
+    name: item.policyName,
+    step: rejected ? REJECTED_STEP : STEP_STATUS.indexOf(item.status),
+    memo: item.memo || (item.appliedAt ? `${item.appliedAt.replaceAll("-", ".")} 신청` : "메모 없음"),
+    group,
+  };
+}
+
+export function loadApplications(signal) {
+  return fetchAllPages("/me/applications", (data) => data.map(toApplication), signal);
+}
+
+// value: 단계 번호(0~4) 또는 "rejected"(미선정)
+export async function updateApplication(applicationId, value) {
+  const status = value === "rejected" ? "NOT_SELECTED" : STEP_STATUS[Number(value)];
+  const { data } = await request(`/me/applications/${applicationId}`, { method: "PATCH", body: { status } });
+  return toApplication(data);
+}
+
+// ---------- 서류 체크리스트 (API-044, API-043) ----------
+const REQUIREMENT_LABEL = { REQUIRED: "필수", OPTIONAL: "선택", CONDITIONAL: "조건부" };
+
+function toDocDesc({ myNeed, govCheck, validityText }) {
+  if (govCheck) return "기관이 직접 확인해서 따로 내지 않아도 돼요";
+  if (!myNeed) return "내 상황에는 필요하지 않은 서류예요";
+  return validityText ?? "";
+}
+
+// 서버는 서류별로 묶어서 주고, 화면은 정책별로 보여줘요
+function toDocumentGroups(items) {
+  const groups = new Map();
+  items.forEach((item) =>
+    item.policies.forEach((policy) => {
+      if (!groups.has(policy.policyId)) {
+        groups.set(policy.policyId, { id: policy.policyId, tab: policy.name, name: policy.name, docs: [] });
+      }
+      groups.get(policy.policyId).docs.push({
+        id: item.documentId,
+        name: item.name,
+        type: REQUIREMENT_LABEL[policy.requirement],
+        desc: toDocDesc(policy),
+        issuer: item.issuer,
+        issueUrl: item.issueUrl,
+        done: policy.checked,
+        counted: policy.myNeed && !policy.govCheck, // 준비율에 넣는 서류 (서버 기준과 같음)
+      });
+    }),
+  );
+  return [...groups.values()];
+}
+
+export async function loadDocuments(signal) {
+  const { data } = await request("/me/documents", { signal });
+  return toDocumentGroups(data.items);
+}
+
+export function checkDocument(policyId, documentId, checked) {
+  return request(`/me/policies/${policyId}/documents/${documentId}`, { method: "PUT", body: { checked } });
+}
+
+// ---------- 알림 설정 (API-052, API-053) ----------
+export async function loadNotificationSettings(signal) {
+  const { data } = await request("/me/notification-settings", { signal });
+  return data;
+}
+
+// 통째로 저장하는 API라, 화면에 없는 값(마감 알림 날짜 등)도 받은 그대로 다시 보내요
+export async function saveNotificationSettings({ deadlineAlerts, documentReminder, newPolicyDigest, categories }) {
+  const { data } = await request("/me/notification-settings", {
+    method: "PUT",
+    body: { deadlineAlerts, documentReminder, newPolicyDigest, categories },
+  });
+  return data;
+}
+
+// ---------- 동의 (API-011, API-012) ----------
+const CONSENT_INFO = {
+  TERMS: { title: "서비스 이용약관", required: true },
+  PRIVACY_REQUIRED: { title: "개인정보 수집·이용", required: true },
+  SENSITIVE: { title: "민감정보(장애·질병 등) 처리" },
+  DOCUMENT_UPLOAD: { title: "서류 검토 파일 처리" },
+  NOTIFICATION: { title: "맞춤 정책·일정 알림 수신" },
+};
+
+function toConsent(item) {
+  const info = CONSENT_INFO[item.type];
+  return {
+    id: item.type,
+    title: info.title,
+    required: Boolean(info.required),
+    type: info.required ? "필수" : "선택",
+    desc: item.agreed ? `${formatDate(item.agreedAt)} 동의` : "동의하지 않음",
+    on: item.agreed,
+    version: item.version,
+  };
+}
+
+export async function loadConsents(signal) {
+  const { data } = await request("/me/consents", { signal });
+  return data.consents.filter((item) => CONSENT_INFO[item.type]).map(toConsent);
+}
+
+export async function saveConsent({ id, version }, agreed) {
+  const { data } = await request("/me/consents", {
+    method: "PUT",
+    body: { consents: [{ type: id, version, agreed }] },
+  });
+  return toConsent(data.consents.find((item) => item.type === id));
+}
+
+// ---------- 내 상황 정보 (API-018, 질문 이름은 API-013, 지역 이름은 지역 코드 API) ----------
+const NO_ANSWER = { UNKNOWN: "모름", DECLINED: "응답 안 함" };
+
+function regionName(regions, code) {
+  for (const sido of regions) {
+    if (sido.code === code) return sido.name;
+    const child = sido.children?.find((c) => c.code === code);
+    if (child) return `${sido.name} ${child.name}`;
+  }
+  return code;
+}
+
+function birthText(yearMonth) {
+  const [year, month] = yearMonth.split("-").map(Number);
+  const [nowYear, nowMonth] = formatDate(new Date().toISOString()).split(".").map(Number);
+  const age = nowYear - year - (nowMonth < month ? 1 : 0);
+  return `${year}년 ${month}월 (만 ${age}세)`;
+}
+
+// 금액 답: { mode: AMOUNT|RANGE|UNKNOWN|DECLINED, ... }
+function amountText({ amount, min, max }) {
+  const won = (n) => `${n.toLocaleString("ko-KR")}원`;
+  if (typeof amount === "number") return won(amount);
+  const range = [typeof min === "number" ? won(min) : "", typeof max === "number" ? won(max) : ""];
+  return range.some(Boolean) ? range.join("~") : "입력함";
+}
+
+// [질문 이름, 답, 모름·응답 안 함 여부]
+function toSituationRow(question, value, regions) {
+  if (value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0)) {
+    return [question.label, "입력 안 함", true];
+  }
+  const noAnswer = NO_ANSWER[value?.mode ?? value];
+  if (noAnswer) return [question.label, noAnswer, true];
+  if (question.key === "regionCode") return [question.label, regionName(regions, value)];
+  if (question.inputType === "YEAR_MONTH" && question.key === "birthYearMonth") return [question.label, birthText(value)];
+  if (value?.mode) return [question.label, amountText(value)];
+  const optionLabel = (v) => question.options?.find((o) => o.value === v)?.label ?? String(v);
+  return [question.label, Array.isArray(value) ? value.map(optionLabel).join(", ") : optionLabel(value)];
+}
+
+export async function loadSituation(signal) {
+  const [profile, questions, regions, summary] = await Promise.all([
+    request("/me/profile", { signal }),
+    request("/onboarding/questions", { signal }),
+    request("/codes/regions", { signal }),
+    request("/me/eligibility/summary", { signal }),
+  ]);
+  const steps = questions.data.steps
+    .filter((step) => step.questions.length > 0)
+    .map((step) => ({
+      step: step.order,
+      title: step.label,
+      rows: step.questions.map((q) => toSituationRow(q, profile.data.answers[step.step]?.[q.key], regions.data)),
+    }));
+  return { steps, judgedAt: formatDate(summary.data.judgedAt, true) };
+}
+
+// ---------- 마이페이지 홈 (API-059, API-048, API-044, API-028) ----------
+function toTodos({ dashboard, groups, summary }) {
+  const docsLeft = new Set(groups.flatMap((g) => g.docs.filter((d) => d.counted && !d.done).map((d) => d.id))).size;
+  const todos = [];
+  if (dashboard.onboardingStatus !== "COMPLETED") {
+    todos.push({
+      id: "onboarding",
+      title: "내 상황 정보 입력 마치기",
+      desc: "입력을 마치면 받을 수 있는 혜택을 판정해 드려요",
+      action: "내 상황 보기",
+      to: "situation",
+    });
+  }
+  if (docsLeft > 0) {
+    todos.push({
+      id: "documents",
+      title: `서류 ${docsLeft}개 준비하기`,
+      desc: "서류 체크리스트에서 발급처를 확인해요",
+      action: "서류 준비하기",
+      to: "documents",
+    });
+  }
+  if (summary.followUpQuestions > 0) {
+    todos.push({
+      id: "followUp",
+      title: `보완 질문 ${summary.followUpQuestions}개에 답하기`,
+      desc: "‘추가 정보 확인 필요’ 정책을 다시 판정해요",
+      action: "질문 답하기",
+      to: "situation",
+    });
+  }
+  if (dashboard.applications.preparing > 0) {
+    todos.push({
+      id: "applications",
+      title: `준비 중인 신청 ${dashboard.applications.preparing}건 확인하기`,
+      desc: "신청했다면 상태를 ‘신청 완료’로 바꿔요",
+      action: "상태 바꾸기",
+      to: "applications",
+    });
+  }
+  return todos.map((todo, i) => ({ ...todo, primary: i === 0 }));
+}
+
+// 대시보드의 favoriteCount·documentTodoCount는 서버에서 아직 0으로 고정이라, 목록에서 직접 세요.
+export async function loadHome(signal) {
+  const [dashboard, favorites, groups, summary] = await Promise.all([
+    request("/me/dashboard", { signal }),
+    loadFavorites(signal),
+    loadDocuments(signal),
+    request("/me/eligibility/summary", { signal }),
+  ]);
+  return { todos: toTodos({ dashboard: dashboard.data, groups, summary: summary.data }), favorites };
+}

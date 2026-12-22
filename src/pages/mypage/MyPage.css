@@ -1374,4 +1374,15 @@ html:has(.mp-root) {
   }
 }
 
+/* 불러오기·저장 실패 안내 */
+.mp-load-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.mp-action-error {
+  color: var(--mp-red);
+  font-size: 14px;
+}
 } /* .mp-root 끝 */

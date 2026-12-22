@@ -1,7 +1,8 @@
 // M07 개인정보 관리 (PRF-02 열람·내보내기·삭제, ONB-02 동의 관리)
 import { useState } from "react";
-import { PageHeader, Card, Toggle, IconBubble } from "../components/ui.jsx";
-import { consents as initialConsents, privacyLogs } from "../mockData.js";
+import { PageHeader, Card, Toggle, IconBubble, LoadView, ActionError } from "../components/ui.jsx";
+import { USE_API, loadConsents, saveConsent, useLoad } from "../api.js";
+import { consents as mockConsents, privacyLogs } from "../mockData.js";
 
 // TODO(API) 열람하기: API-022 GET /api/v1/me/privacy
 // TODO(API) 파일 요청: API-023 POST /api/v1/me/privacy/exports (202 + exportId) → API-024 GET /api/v1/me/privacy/exports/{exportId} 로 상태 확인·다운로드
@@ -17,15 +18,34 @@ const ACTIONS = [
   { icon: "ban", tone: "gray", title: "처리 정지 요청", desc: "판정에 내 정보를 쓰지 않도록 멈춰요", button: "요청하기", danger: true },
 ];
 
-// TODO(API) 동의 조회: API-011 GET /api/v1/me/consents, 동의·철회 저장: API-012 PUT /api/v1/me/consents
-//   ConsentType: PRIVACY_REQUIRED(필수) · SENSITIVE · DOCUMENT_UPLOAD · NOTIFICATION
 function PrivacySection({ go }) {
-  const [consents, setConsents] = useState(initialConsents);
+  const consents = useLoad(loadConsents, mockConsents);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  const setConsent = (id, on) =>
-    setConsents((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, on, desc: on ? "2026.12.19 동의" : "동의하지 않음" } : c)),
-    );
+  const setConsent = async (consent, on) => {
+    // 민감정보 동의를 철회하면 서버가 입력해 둔 항목을 바로 파기해서 되돌릴 수 없어요
+    if (
+      USE_API &&
+      consent.id === "SENSITIVE" &&
+      !on &&
+      !window.confirm("동의를 철회하면 입력한 장애 등 민감정보가 바로 삭제되고 되돌릴 수 없어요. 철회할까요?")
+    ) {
+      return;
+    }
+    setError("");
+    setSaving(true);
+    try {
+      const next = USE_API
+        ? await saveConsent(consent, on)
+        : { ...consent, on, desc: on ? "2026.12.19 동의" : "동의하지 않음" };
+      consents.setData((prev) => prev.map((c) => (c.id === consent.id ? next : c)));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <>
@@ -44,49 +64,56 @@ function PrivacySection({ go }) {
         ))}
       </div>
 
-      <Card title="동의 관리">
-        <ul className="mp-list">
-          {consents.map((c) => (
-            <li key={c.id} className="mp-list-row">
-              <div className="mp-grow">
-                <p className="mp-row-title">
-                  {c.title}
-                  <span className={`mp-tag ${c.required ? "mp-tone-blue" : "mp-tone-gray"}`}>{c.type}</span>
-                </p>
-                <p className="mp-row-sub">{c.desc}</p>
-              </div>
-              {c.required ? (
-                <button type="button" className="mp-link-muted" onClick={() => go("withdraw")}>
-                  철회하려면 탈퇴
-                </button>
-              ) : (
-                <Toggle checked={c.on} onChange={(on) => setConsent(c.id, on)} label={c.title} />
-              )}
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      <Card title="최근 처리 기록">
-        <table className="mp-table mp-table-simple">
-          <thead>
-            <tr>
-              <th>일시</th>
-              <th>내용</th>
-              <th>처리자</th>
-            </tr>
-          </thead>
-          <tbody>
-            {privacyLogs.map((l) => (
-              <tr key={l.at}>
-                <td className="mp-nowrap">{l.at}</td>
-                <td>{l.what}</td>
-                <td>{l.who}</td>
-              </tr>
+      <ActionError message={error} />
+      {consents.status !== "ready" && <LoadView {...consents} />}
+      {consents.status === "ready" && (
+        <Card title="동의 관리">
+          <ul className="mp-list">
+            {consents.data.map((c) => (
+              <li key={c.id} className="mp-list-row">
+                <div className="mp-grow">
+                  <p className="mp-row-title">
+                    {c.title}
+                    <span className={`mp-tag ${c.required ? "mp-tone-blue" : "mp-tone-gray"}`}>{c.type}</span>
+                  </p>
+                  <p className="mp-row-sub">{c.desc}</p>
+                </div>
+                {c.required ? (
+                  <button type="button" className="mp-link-muted" onClick={() => go("withdraw")}>
+                    철회하려면 탈퇴
+                  </button>
+                ) : (
+                  <Toggle checked={c.on} disabled={saving} onChange={(on) => setConsent(c, on)} label={c.title} />
+                )}
+              </li>
             ))}
-          </tbody>
-        </table>
-      </Card>
+          </ul>
+        </Card>
+      )}
+
+      {/* TODO(API) 처리 기록을 주는 API가 아직 없어서 서버 연결 시에는 숨겨요 */}
+      {!USE_API && (
+        <Card title="최근 처리 기록">
+          <table className="mp-table mp-table-simple">
+            <thead>
+              <tr>
+                <th>일시</th>
+                <th>내용</th>
+                <th>처리자</th>
+              </tr>
+            </thead>
+            <tbody>
+              {privacyLogs.map((l) => (
+                <tr key={l.at}>
+                  <td className="mp-nowrap">{l.at}</td>
+                  <td>{l.what}</td>
+                  <td>{l.who}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
     </>
   );
 }

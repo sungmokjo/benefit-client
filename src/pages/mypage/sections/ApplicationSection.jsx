@@ -1,7 +1,8 @@
 // M04 신청 현황 (MY-01: 준비 중 → 신청 완료 → 심사 중 → 선정 → 지급 완료)
 import { useState } from "react";
 import Icon from "../components/Icon.jsx";
-import { PageHeader } from "../components/ui.jsx";
+import { PageHeader, LoadView, ActionError } from "../components/ui.jsx";
+import { USE_API, loadApplications, updateApplication, useLoad } from "../api.js";
 import { applications, APPLY_STEPS } from "../mockData.js";
 import { getProgress, setStep, useNationalScholarship } from "../../../application/nationalScholarship.js";
 
@@ -45,11 +46,11 @@ function Stepper({ step }) {
   );
 }
 
-// TODO(API) 목록: API-060 GET /api/v1/me/applications
-//   진행 단계는 서버 enum ApplicationStatus: PREPARING · APPLIED · UNDER_REVIEW · SELECTED · NOT_SELECTED(미선정 탭) · PAID
 function ApplicationSection({ go }) {
   const [tab, setTab] = useState("progress");
-  const [localItems, setItems] = useState(applications);
+  const loaded = useLoad(loadApplications, applications);
+  const [error, setError] = useState("");
+  const localItems = loaded.data ?? [];
   const national = useNationalScholarship();
   const items = localItems.map((a) => (a.national ? { ...a, ...nationalItem(national) } : a));
   const [editing, setEditing] = useState(null);
@@ -57,15 +58,24 @@ function ApplicationSection({ go }) {
   const visible = items.filter((a) => a.group === tab);
   const count = (key) => items.filter((a) => a.group === key).length;
 
-  // TODO(API) 상태 변경: API-062 PATCH /api/v1/me/applications/{applicationId} { status }
-  // value: 단계 번호(0~4) 또는 "rejected"(미선정 → 서버 NOT_SELECTED). 미선정은 멈춘 단계를 그대로 보여줘요.
-  const changeStep = (id, value) => {
+  // value: 단계 번호(0~4) 또는 "rejected"(미선정). 예시 데이터의 미선정은 멈춘 단계를 그대로 보여줘요.
+  const changeStep = async (id, value) => {
     setEditing(null);
+    if (USE_API) {
+      setError("");
+      try {
+        const updated = await updateApplication(id, value);
+        loaded.setData((prev) => prev.map((a) => (a.id === id ? updated : a)));
+      } catch (e) {
+        setError(e.message);
+      }
+      return;
+    }
     if (localItems.find((a) => a.id === id)?.national) {
       setStep(value);
       return;
     }
-    setItems((prev) =>
+    loaded.setData((prev) =>
       prev.map((a) => {
         if (a.id !== id) return a;
         if (value === "rejected") return { ...a, group: "rejected" };
@@ -75,9 +85,22 @@ function ApplicationSection({ go }) {
     );
   };
 
+  const header = (
+    <PageHeader title="신청 현황" crumb="신청 현황" desc="신청한 정책의 진행 상태를 기록하고 다음 할 일을 확인해요." />
+  );
+  if (loaded.status !== "ready") {
+    return (
+      <>
+        {header}
+        <LoadView {...loaded} />
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader title="신청 현황" crumb="신청 현황" desc="신청한 정책의 진행 상태를 기록하고 다음 할 일을 확인해요." />
+      {header}
+      <ActionError message={error} />
 
       <div className="mp-tabs" role="tablist">
         {TABS.map((t) => (
@@ -99,7 +122,7 @@ function ApplicationSection({ go }) {
           <div key={a.id} className="mp-card mp-apply">
             <div className="mp-apply-top">
               <div>
-                <p className="mp-row-sub">{a.org}</p>
+                {a.org && <p className="mp-row-sub">{a.org}</p>}
                 <p className="mp-apply-name">{a.name}</p>
               </div>
               <Stepper step={a.step} />

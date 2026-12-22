@@ -1,7 +1,6 @@
-// 마이페이지 화면용 임시 데이터 (서버 연결 전까지 사용)
-// 실제 API가 준비되면 이 파일 대신 서버 응답으로 바꾸면 됩니다.
+// 마이페이지 예시 데이터. 서버 주소(VITE_API_BASE_URL)가 비어 있을 때만 화면에 나와요.
+// 서버 연결 코드는 api.js에 있어요.
 
-// TODO(API) 프로필 카드: API-112 GET /api/v1/me/account + API-027 GET /api/v1/me/segments
 export const user = {
   name: "이지원",
   email: "jiwon.lee@example.com",
@@ -13,6 +12,15 @@ export const STATUS = {
   high: { label: "신청 가능성 높음", tone: "green", icon: "checkCircle" },
   check: { label: "추가 정보 확인 필요", tone: "orange", icon: "helpCircle" },
   upcoming: { label: "모집 예정", tone: "blue", icon: "calendar" },
+  // 서버 MatchStatus
+  LIKELY: { label: "신청 가능성 높음", tone: "green" },
+  NEEDS_INFO: { label: "추가 정보 확인 필요", tone: "orange" },
+  DUPLICATE_CHECK: { label: "중복 확인 필요", tone: "orange" },
+  PARTIAL: { label: "일부 조건 불일치", tone: "orange" },
+  UPCOMING: { label: "모집 예정", tone: "blue" },
+  NOT_ELIGIBLE: { label: "대상 아님", tone: "red" },
+  CLOSED: { label: "마감", tone: "gray" },
+  NOT_JUDGED: { label: "판정 전", tone: "gray" },
 };
 
 // M01 마이페이지 홈
