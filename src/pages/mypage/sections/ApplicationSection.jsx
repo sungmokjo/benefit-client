@@ -54,6 +54,7 @@ function ApplicationSection({ go }) {
   const national = useNationalScholarship();
   const items = localItems.map((a) => (a.national ? { ...a, ...nationalItem(national) } : a));
   const [editing, setEditing] = useState(null);
+  const [saving, setSaving] = useState([]); // 저장 중인 신청 id
 
   const visible = items.filter((a) => a.group === tab);
   const count = (key) => items.filter((a) => a.group === key).length;
@@ -63,11 +64,14 @@ function ApplicationSection({ go }) {
     setEditing(null);
     if (USE_API) {
       setError("");
+      setSaving((prev) => [...prev, id]);
       try {
         const updated = await updateApplication(id, value);
         loaded.setData((prev) => prev.map((a) => (a.id === id ? updated : a)));
       } catch (e) {
         setError(e.message);
+      } finally {
+        setSaving((prev) => prev.filter((x) => x !== id));
       }
       return;
     }
@@ -164,8 +168,13 @@ function ApplicationSection({ go }) {
                     <option value="rejected">미선정</option>
                   </select>
                 ) : (
-                  <button type="button" className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => setEditing(a.id)}>
-                    상태 변경
+                  <button
+                    type="button"
+                    className="mp-btn mp-btn-outline mp-btn-sm"
+                    disabled={saving.includes(a.id)}
+                    onClick={() => setEditing(a.id)}
+                  >
+                    {saving.includes(a.id) ? "저장 중…" : "상태 변경"}
                   </button>
                 )}
               </div>

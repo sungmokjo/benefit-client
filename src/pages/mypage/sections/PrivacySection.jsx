@@ -1,5 +1,6 @@
 // M07 개인정보 관리 (PRF-02 열람·내보내기·삭제, ONB-02 동의 관리)
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { PageHeader, Card, Toggle, IconBubble, LoadView, ActionError } from "../components/ui.jsx";
 import { USE_API, loadConsents, saveConsent, useLoad } from "../api.js";
 import { consents as mockConsents, privacyLogs } from "../mockData.js";
@@ -18,21 +19,41 @@ const ACTIONS = [
   { icon: "ban", tone: "gray", title: "처리 정지 요청", desc: "판정에 내 정보를 쓰지 않도록 멈춰요", button: "요청하기", danger: true },
 ];
 
+// 철회하면 서버가 바로 지우는 것이 있는 동의 (benefit-server DocumentReviewWithdrawalHandler)
+const WITHDRAW_WARNING = {
+  SENSITIVE:
+    "동의를 철회하면 건강 정보가 담긴 서류의 검토 결과가 바로 삭제되고 되돌릴 수 없어요. 내 상황 정보에 입력한 장애 등의 항목은 지워지지 않아요. 철회할까요?",
+  DOCUMENT_UPLOAD: "동의를 철회하면 지금까지 받은 서류 검토 결과가 모두 바로 삭제되고 되돌릴 수 없어요. 철회할까요?",
+};
+
+// 지금 적용 중인 약관 내용
+function TermDetail({ term }) {
+  const rows = [
+    ["수집 항목", term.items?.join(", ")],
+    ["목적", term.purpose],
+    ["보유 기간", term.retention],
+  ].filter(([, value]) => value);
+  return (
+    <details className="mp-term">
+      <summary>약관 내용 보기</summary>
+      <p>{term.summary}</p>
+      {rows.map(([label, value]) => (
+        <p key={label}>
+          <b>{label}</b> {value}
+        </p>
+      ))}
+      <p>버전 {term.version}</p>
+    </details>
+  );
+}
+
 function PrivacySection({ go }) {
   const consents = useLoad(loadConsents, mockConsents);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const setConsent = async (consent, on) => {
-    // 민감정보 동의를 철회하면 서버가 입력해 둔 항목을 바로 파기해서 되돌릴 수 없어요
-    if (
-      USE_API &&
-      consent.id === "SENSITIVE" &&
-      !on &&
-      !window.confirm("동의를 철회하면 입력한 장애 등 민감정보가 바로 삭제되고 되돌릴 수 없어요. 철회할까요?")
-    ) {
-      return;
-    }
+    if (USE_API && !on && WITHDRAW_WARNING[consent.id] && !window.confirm(WITHDRAW_WARNING[consent.id])) return;
     setError("");
     setSaving(true);
     try {
@@ -68,6 +89,15 @@ function PrivacySection({ go }) {
       {consents.status !== "ready" && <LoadView {...consents} />}
       {consents.status === "ready" && (
         <Card title="동의 관리">
+          {/* 필수 약관에 다시 동의하기 전에는 서버가 선택 동의 변경도 거절해요 */}
+          {consents.data.some((c) => c.required && c.outdated) && (
+            <p className="mp-partial-error">
+              필수 약관이 바뀌었어요. 다시 동의해야 선택 동의도 바꿀 수 있어요.{" "}
+              <Link to="/signup/terms" className="mp-link">
+                약관 다시 동의하기
+              </Link>
+            </p>
+          )}
           <ul className="mp-list">
             {consents.data.map((c) => (
               <li key={c.id} className="mp-list-row">
@@ -75,8 +105,15 @@ function PrivacySection({ go }) {
                   <p className="mp-row-title">
                     {c.title}
                     <span className={`mp-tag ${c.required ? "mp-tone-blue" : "mp-tone-gray"}`}>{c.type}</span>
+                    {c.outdated && <span className="mp-tag mp-tone-orange">약관 변경됨</span>}
                   </p>
                   <p className="mp-row-sub">{c.desc}</p>
+                  {c.term && <TermDetail term={c.term} />}
+                  {c.outdated && !c.required && (
+                    <button type="button" className="mp-link" disabled={saving} onClick={() => setConsent(c, true)}>
+                      바뀐 약관에 다시 동의
+                    </button>
+                  )}
                 </div>
                 {c.required ? (
                   <button type="button" className="mp-link-muted" onClick={() => go("withdraw")}>

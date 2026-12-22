@@ -1,6 +1,6 @@
 // M01 마이페이지 홈 — 다음에 할 일 / 관심 정책 미리보기 / 최근 판정이 바뀐 정책
 import Icon from "../components/Icon.jsx";
-import { PageHeader, StatusBadge, DdayBadge, LoadView } from "../components/ui.jsx";
+import { PageHeader, StatusBadge, DdayBadge, LoadView, PartialError } from "../components/ui.jsx";
 import { USE_API, loadHome, useLoad } from "../api.js";
 import { todos as baseTodos, nationalDocsTodo, judgeChanges, interestPolicies } from "../mockData.js";
 import { getProgress, useNationalScholarship } from "../../../application/nationalScholarship.js";
@@ -33,7 +33,9 @@ function HomeSection({ go }) {
   }
 
   // 미리보기 3개: 서버 목록은 마감 가까운 순이라 앞에서부터, 예시 데이터는 피그마에 나온 정책
-  const { favorites } = home.data;
+  const { todosFailed } = home.data;
+  const favorites = home.data.favorites ?? [];
+  const favoritesFailed = home.data.favorites === null;
   const topInterest = USE_API ? favorites.slice(0, 3) : favorites.filter((p) => [2, 4, 5].includes(p.id));
 
   return (
@@ -43,6 +45,7 @@ function HomeSection({ go }) {
       {/* 다음에 할 일 */}
       <section className="mp-home-block">
         <h2 className="mp-home-title">다음에 할 일 {todos.length}가지</h2>
+        {todosFailed && <PartialError message="할 일 일부를 불러오지 못했어요." reload={home.reload} />}
         <ul className="mp-card mp-home-list">
           {todos.map((t) => (
             <li key={t.id} className="mp-home-row">
@@ -63,7 +66,7 @@ function HomeSection({ go }) {
               </button>
             </li>
           ))}
-          {todos.length === 0 && <li className="mp-empty">지금 할 일이 없어요.</li>}
+          {todos.length === 0 && <li className="mp-empty">{todosFailed ? "할 일을 확인하지 못했어요." : "지금 할 일이 없어요."}</li>}
         </ul>
       </section>
 
@@ -71,7 +74,7 @@ function HomeSection({ go }) {
       <section className="mp-home-block">
         <div className="mp-home-head">
           <h2 className="mp-home-title">
-            관심 정책 <small>{favorites.length}개 · 마감 가까운 순</small>
+            관심 정책 {!favoritesFailed && <small>{favorites.length}개 · 마감 가까운 순</small>}
           </h2>
           <button type="button" className="mp-link-muted" onClick={() => go("interest")}>
             전체 보기 <Icon name="chevronRight" size={14} />
@@ -87,7 +90,12 @@ function HomeSection({ go }) {
               <StatusBadge status={p.status} label={p.statusLabel} />
             </li>
           ))}
-          {topInterest.length === 0 && <li className="mp-empty">아직 저장한 관심 정책이 없어요.</li>}
+          {favoritesFailed && (
+            <li className="mp-empty">
+              <PartialError message="관심 정책을 불러오지 못했어요." reload={home.reload} />
+            </li>
+          )}
+          {!favoritesFailed && topInterest.length === 0 && <li className="mp-empty">아직 저장한 관심 정책이 없어요.</li>}
         </ul>
       </section>
 

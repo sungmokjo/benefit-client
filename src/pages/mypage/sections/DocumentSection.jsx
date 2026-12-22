@@ -6,10 +6,14 @@ import { USE_API, checkDocument, loadDocuments, useLoad } from "../api.js";
 import { documentGroups } from "../mockData.js";
 import { toggleDoc as toggleNationalDoc, useNationalScholarship } from "../../../application/nationalScholarship.js";
 
+// 같은 서류가 여러 정책에 있을 수 있어서 정책까지 묶어 구분해요
+const savingKey = (groupId, docId) => `${groupId}:${docId}`;
+
 function DocumentSection() {
   const [filter, setFilter] = useState("all");
   const loaded = useLoad(loadDocuments, documentGroups);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState([]); // 저장 중인 서류 (savingKey)
   // 국가장학금 체크 상태는 정책 상세 화면과 같이 써요
   const national = useNationalScholarship();
   const groups = (loaded.data ?? []).map((g) =>
@@ -21,12 +25,19 @@ function DocumentSection() {
       toggleNationalDoc(docId);
       return;
     }
+    const key = savingKey(groupId, docId);
+    if (saving.includes(key)) return;
     setError("");
-    try {
-      if (USE_API) await checkDocument(groupId, docId, done);
-    } catch (e) {
-      setError(e.message);
-      return;
+    if (USE_API) {
+      setSaving((prev) => [...prev, key]);
+      try {
+        await checkDocument(groupId, docId, done);
+      } catch (e) {
+        setError(e.message);
+        return;
+      } finally {
+        setSaving((prev) => prev.filter((x) => x !== key));
+      }
     }
     loaded.setData((prev) =>
       prev.map((g) =>
@@ -104,6 +115,8 @@ function DocumentSection() {
                       type="checkbox"
                       className="mp-checkbox"
                       checked={d.done}
+                      // disabled로 막으면 키보드 초점이 사라져서, 저장 중 클릭은 toggleDoc에서 무시해요
+                      aria-disabled={saving.includes(savingKey(g.id, d.id))}
                       onChange={(e) => toggleDoc(g.id, d.id, e.target.checked)}
                       aria-label={`${d.name} 준비 완료`}
                     />
@@ -122,7 +135,11 @@ function DocumentSection() {
                       )}
                     </p>
                     <div className="mp-doc-state">
-                      {d.done ? (
+                      {saving.includes(savingKey(g.id, d.id)) ? (
+                        <span className="mp-muted" role="status">
+                          저장 중…
+                        </span>
+                      ) : d.done ? (
                         <span className="mp-text-green">준비 완료</span>
                       ) : d.issueUrl ? (
                         <a className="mp-link mp-inline-icon" href={d.issueUrl} target="_blank" rel="noreferrer">

@@ -1385,4 +1385,26 @@ html:has(.mp-root) {
   color: var(--mp-red);
   font-size: 14px;
 }
+
+.mp-partial-error {
+  margin-bottom: 10px;
+  color: var(--mp-text-2);
+  font-size: 13px;
+}
+.mp-empty .mp-partial-error {
+  margin-bottom: 0;
+}
+
+/* 동의 관리: 현재 약관 내용 */
+.mp-term {
+  margin-top: 6px;
+  color: var(--mp-text-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.mp-term summary {
+  width: fit-content;
+  color: var(--mp-text-3);
+  cursor: pointer;
+}
 } /* .mp-root 끝 */

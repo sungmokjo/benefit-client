@@ -51,6 +51,14 @@ export function useLoad(load, mock) {
   return { ...state, reload, setData };
 }
 
+// 없어도 화면을 쓸 수 있는 부가 요청: 실패하면 null. 로그인 문제는 화면 전체에서 안내해야 해서 그대로 던져요
+function optional(promise) {
+  return promise.catch((error) => {
+    if (error.status === 401) throw error;
+    return null;
+  });
+}
+
 // 목록이 여러 쪽이면 끝까지 이어서 불러와요
 async function fetchAllPages(path, pick, signal, query) {
   const items = [];
@@ -104,10 +112,12 @@ export async function loadSignupAccount(signal) {
 }
 
 // ---------- 관심 정책 (API-048, API-050) ----------
-function toDday({ dDay, applyPeriod }) {
+// 서버는 마감이 지난 정책도 dDay를 null로 줘서, 마감 여부는 마감일(applyPeriod.end)로 판단해요
+function toDday({ dDay, applyPeriod, available }) {
+  if (available === false) return "제공 중단";
   if (applyPeriod?.alwaysOpen) return "상시";
+  if (applyPeriod?.end && new Date(applyPeriod.end) < new Date()) return "마감";
   if (dDay === null || dDay === undefined) return "기간 미정";
-  if (dDay < 0) return "마감";
   return dDay === 0 ? "D-DAY" : `D-${dDay}`;
 }
 
@@ -135,8 +145,8 @@ function toAlarmText({ notificationConsent, categories, deadlineAlerts }) {
 }
 
 export async function loadInterests(signal) {
-  const [items, settings] = await Promise.all([loadFavorites(signal), loadNotificationSettings(signal)]);
-  const alarm = toAlarmText(settings);
+  const [items, settings] = await Promise.all([loadFavorites(signal), optional(loadNotificationSettings(signal))]);
+  const alarm = settings ? toAlarmText(settings) : "불러오지 못했어요";
   return items.map((item) => ({ ...item, alarm }));
 }
 
@@ -156,7 +166,8 @@ function toApplication(item) {
   else if (item.status === "PAID") group = "done";
   return {
     id: item.applicationId,
-    name: item.policyName,
+    // 서버가 아직 정책 이름을 비워서 줘요. 채워 주면 그대로 나와요
+    name: item.policyName || `정책 이름 준비 중 (번호 ${item.policyId})`,
     step: rejected ? REJECTED_STEP : STEP_STATUS.indexOf(item.status),
     memo: item.memo || (item.appliedAt ? `${item.appliedAt.replaceAll("-", ".")} 신청` : "메모 없음"),
     group,
@@ -230,7 +241,7 @@ export async function saveNotificationSettings({ deadlineAlerts, documentReminde
   return data;
 }
 
-// ---------- 동의 (API-011, API-012) ----------
+// ---------- 동의 (API-011, API-012, 현재 약관은 API-010) ----------
 const CONSENT_INFO = {
   TERMS: { title: "서비스 이용약관", required: true },
   PRIVACY_REQUIRED: { title: "개인정보 수집·이용", required: true },
@@ -239,7 +250,8 @@ const CONSENT_INFO = {
   NOTIFICATION: { title: "맞춤 정책·일정 알림 수신" },
 };
 
-function toConsent(item) {
+// term: 지금 적용 중인 약관. 내 동의 내역의 version은 예전에 동의한 버전일 수 있어요
+function toConsent(item, term) {
   const info = CONSENT_INFO[item.type];
   return {
     id: item.type,
@@ -248,27 +260,35 @@ function toConsent(item) {
     type: info.required ? "필수" : "선택",
     desc: item.agreed ? `${formatDate(item.agreedAt)} 동의` : "동의하지 않음",
     on: item.agreed,
-    version: item.version,
+    version: term?.version ?? item.version, // 저장할 때 보내는 버전. 현재 약관과 다르면 서버가 거절해요
+    outdated: Boolean(item.agreed && term && term.version !== item.version),
+    term,
   };
 }
 
 export async function loadConsents(signal) {
-  const { data } = await request("/me/consents", { signal });
-  return data.consents.filter((item) => CONSENT_INFO[item.type]).map(toConsent);
+  const [mine, terms] = await Promise.all([
+    request("/me/consents", { signal }),
+    optional(request("/terms", { signal })),
+  ]);
+  return mine.data.consents
+    .filter((item) => CONSENT_INFO[item.type])
+    .map((item) => toConsent(item, terms?.data.items.find((t) => t.type === item.type)));
 }
 
-export async function saveConsent({ id, version }, agreed) {
+export async function saveConsent({ id, version, term }, agreed) {
   const { data } = await request("/me/consents", {
     method: "PUT",
     body: { consents: [{ type: id, version, agreed }] },
   });
-  return toConsent(data.consents.find((item) => item.type === id));
+  return toConsent(data.consents.find((item) => item.type === id), term);
 }
 
 // ---------- 내 상황 정보 (API-018, 질문 이름은 API-013, 지역 이름은 지역 코드 API) ----------
 const NO_ANSWER = { UNKNOWN: "모름", DECLINED: "응답 안 함" };
 
 function regionName(regions, code) {
+  if (!regions) return "지역 이름을 불러오지 못했어요";
   for (const sido of regions) {
     if (sido.code === code) return sido.name;
     const child = sido.children?.find((c) => c.code === code);
@@ -310,24 +330,25 @@ export async function loadSituation(signal) {
   const [profile, questions, regions, summary] = await Promise.all([
     request("/me/profile", { signal }),
     request("/onboarding/questions", { signal }),
-    request("/codes/regions", { signal }),
-    request("/me/eligibility/summary", { signal }),
+    optional(request("/codes/regions", { signal })),
+    optional(request("/me/eligibility/summary", { signal })),
   ]);
   const steps = questions.data.steps
     .filter((step) => step.questions.length > 0)
     .map((step) => ({
       step: step.order,
       title: step.label,
-      rows: step.questions.map((q) => toSituationRow(q, profile.data.answers[step.step]?.[q.key], regions.data)),
+      rows: step.questions.map((q) => toSituationRow(q, profile.data.answers[step.step]?.[q.key], regions?.data)),
     }));
-  return { steps, judgedAt: formatDate(summary.data.judgedAt, true) };
+  return { steps, judgedAt: formatDate(summary?.data.judgedAt, true) };
 }
 
 // ---------- 마이페이지 홈 (API-059, API-048, API-044, API-028) ----------
+// 불러오지 못한 값은 null이고, 그 값으로 만드는 할 일만 빠져요
 function toTodos({ dashboard, groups, summary }) {
-  const docsLeft = new Set(groups.flatMap((g) => g.docs.filter((d) => d.counted && !d.done).map((d) => d.id))).size;
+  const docsLeft = new Set((groups ?? []).flatMap((g) => g.docs.filter((d) => d.counted && !d.done).map((d) => d.id))).size;
   const todos = [];
-  if (dashboard.onboardingStatus !== "COMPLETED") {
+  if (dashboard && dashboard.onboardingStatus !== "COMPLETED") {
     todos.push({
       id: "onboarding",
       title: "내 상황 정보 입력 마치기",
@@ -345,7 +366,7 @@ function toTodos({ dashboard, groups, summary }) {
       to: "documents",
     });
   }
-  if (summary.followUpQuestions > 0) {
+  if (summary?.followUpQuestions > 0) {
     todos.push({
       id: "followUp",
       title: `보완 질문 ${summary.followUpQuestions}개에 답하기`,
@@ -354,7 +375,7 @@ function toTodos({ dashboard, groups, summary }) {
       to: "situation",
     });
   }
-  if (dashboard.applications.preparing > 0) {
+  if (dashboard?.applications.preparing > 0) {
     todos.push({
       id: "applications",
       title: `준비 중인 신청 ${dashboard.applications.preparing}건 확인하기`,
@@ -367,12 +388,20 @@ function toTodos({ dashboard, groups, summary }) {
 }
 
 // 대시보드의 favoriteCount·documentTodoCount는 서버에서 아직 0으로 고정이라, 목록에서 직접 세요.
+// 하나가 실패해도 나머지는 보여주고, 모두 실패했을 때만 화면 전체를 오류로 바꿔요.
 export async function loadHome(signal) {
-  const [dashboard, favorites, groups, summary] = await Promise.all([
+  const requests = [
     request("/me/dashboard", { signal }),
     loadFavorites(signal),
     loadDocuments(signal),
     request("/me/eligibility/summary", { signal }),
-  ]);
-  return { todos: toTodos({ dashboard: dashboard.data, groups, summary: summary.data }), favorites };
+  ];
+  const results = await Promise.all(requests.map(optional));
+  if (results.every((r) => r === null)) await requests[0]; // 첫 요청의 오류를 그대로 던져요
+  const [dashboard, favorites, groups, summary] = results;
+  return {
+    todos: toTodos({ dashboard: dashboard?.data, groups, summary: summary?.data }),
+    todosFailed: !dashboard || !groups || !summary,
+    favorites, // null이면 불러오지 못한 것
+  };
 }

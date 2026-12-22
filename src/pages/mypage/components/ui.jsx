@@ -97,6 +97,18 @@ export function ActionError({ message }) {
   ) : null;
 }
 
+// 일부만 불러오지 못했을 때 그 자리에 보여주는 안내
+export function PartialError({ message, reload }) {
+  return (
+    <p className="mp-partial-error" role="alert">
+      {message}{" "}
+      <button type="button" className="mp-link" onClick={reload}>
+        다시 불러오기
+      </button>
+    </p>
+  );
+}
+
 // 켜기/끄기 스위치
 export function Toggle({ checked, onChange, disabled, label }) {
   return (
