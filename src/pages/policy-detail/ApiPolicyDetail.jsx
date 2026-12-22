@@ -6,7 +6,7 @@ import { useUser } from '../../auth/session.js';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { Disclaimer, Icon, Mark, StatusBadge, Tag } from '../benefits/ui/BenefitsUi.jsx';
 import { categories } from '../main/homeData.js';
-import { alertMessage, deadlineOf, formatDate, formatPeriod, getApplyUrl, isBeforeStart, toSafeUrl } from './policyDetailFormat.js';
+import { alertMessage, deadlineOf, formatDate, formatPeriod, getApplyUrl, isAfterEnd, isBeforeStart, toSafeUrl } from './policyDetailFormat.js';
 
 const CHECK_NOTICE = '공식 공고를 확인해 주세요.';
 
@@ -263,7 +263,7 @@ export default function ApiPolicyDetail({ detail }) {
   }, [toast]);
 
   const statuses = [card.status, eligibility.status];
-  const isClosed = card.dDay < 0 || statuses.includes('CLOSED');
+  const isClosed = isAfterEnd(card) || card.dDay < 0 || statuses.includes('CLOSED');
   const isUpcoming = isBeforeStart(card) || statuses.includes('UPCOMING');
   const deadline = deadlineOf(card, { isClosed, isUpcoming });
   // 판정 배지가 이미 '모집 예정'이면 같은 문구의 마감 태그를 겹쳐 보여 주지 않습니다.
@@ -363,7 +363,7 @@ export default function ApiPolicyDetail({ detail }) {
         <section className="pd-next" aria-label="다음 할 일">
           <div className="pd-next-title">
             <h2>다음 할 일</h2>
-            <p>{card.primaryReason || (isClosed ? '신청 기간이 끝났어요' : '신청 방법과 필요한 서류를 확인해 보세요')}</p>
+            <p>{isClosed ? '신청 기간이 끝났어요' : card.primaryReason || '신청 방법과 필요한 서류를 확인해 보세요'}</p>
           </div>
           <ApplyAction apply={apply} className="bx-btn-lg" />
         </section>

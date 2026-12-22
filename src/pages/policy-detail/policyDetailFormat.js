@@ -46,6 +46,12 @@ export function isBeforeStart({ applyPeriod }) {
   return new Date(applyPeriod?.start ?? '').getTime() > Date.now();
 }
 
+// 마감이 지나면 서버가 dDay를 비워 보내서 종료 시각으로도 확인합니다. 상시 신청은 종료 시각을 보지 않습니다.
+export function isAfterEnd({ applyPeriod }) {
+  if (applyPeriod?.alwaysOpen) return false;
+  return new Date(applyPeriod?.end ?? '').getTime() < Date.now();
+}
+
 export function deadlineOf(card, { isClosed, isUpcoming }) {
   if (isClosed) return { text: '마감', tone: 'plain' };
   if (isUpcoming) return { text: '모집 예정', tone: 'plain' };
