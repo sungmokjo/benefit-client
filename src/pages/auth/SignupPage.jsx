@@ -17,7 +17,8 @@ export default function SignupPage() {
         <section className="au-card au-card-login" aria-labelledby="signup-title">
           <h1 id="signup-title" className="au-center">회원가입</h1>
           <p className="au-sub au-center">쓰던 계정으로 가입하고 내게 맞는 혜택을 찾아보세요</p>
-          <SocialButtons onSelect={socialLogin} action="가입하기" />
+          <SocialButtons onSelect={socialLogin.start} action="가입하기" />
+          {socialLogin.error && <p className="au-fail" role="alert">{socialLogin.error}</p>}
           <p className="au-switch">이미 가입했나요? <Link to="/login" state={location.state}>로그인</Link></p>
         </section>
 

@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FlowLayout from '../../components/layout/FlowLayout.jsx';
-import { signupSteps, termItems, termDocs, termsMeta } from './termsAgreeData.js';
+import { api } from '../../api/memberApi.js';
+import useApi from '../../api/useApi.js';
+import { useUser } from '../../auth/session.js';
+import ApiErrorView from '../error/ApiErrorView.jsx';
+import {
+  signupSteps, buildTermItems, hasRequiredTerms, initialChecked, consentsToSend, placeholderTerms, placeholderTermsDoc,
+} from './termsAgreeData.js';
 import './TermsAgreePage.css';
 
 // Figma "U08 약관 동의" (02 사용자 — 약관·상황 입력·분류 결과)
@@ -9,14 +15,21 @@ import './TermsAgreePage.css';
 
 const CURRENT_STEP = 2; // 0부터 셈: 3. 약관 동의
 
-function TermDoc({ doc }) {
+function TermDoc({ item }) {
+  const { doc } = item;
+  // 이용약관은 전문을 따로 불러와요. 다른 항목은 목록에 받은 내용(수집 항목·목적·보유 기간)으로 충분해요.
+  const full = useApi(item.id === 'TERMS' ? `/legal-documents/TERMS?version=${item.version}` : null, placeholderTermsDoc);
   return (
     <section className="ta-doc" aria-live="polite">
       <h2>
         {doc.title}
-        <span className={`sl-label ${doc.required ? 'sl-label-info' : 'sl-label-mute'}`}>{doc.required ? '필수' : '선택'}</span>
+        <span className={`sl-label ${item.required ? 'sl-label-info' : 'sl-label-mute'}`}>{item.required ? '필수' : '선택'}</span>
       </h2>
       <p className="ta-doc-lead">{doc.lead}</p>
+
+      {full.loading && <p>약관을 불러오고 있어요…</p>}
+      {full.error && <p role="alert">{full.error.message} <button type="button" className="ta-view" onClick={full.reload}>다시 시도</button></p>}
+      {full.data && <p className="ta-content">{full.data.content}</p>}
 
       {doc.table && (
         <table className="ta-table">
@@ -46,33 +59,59 @@ function TermDoc({ doc }) {
         </div>
       )}
 
-      <p className="ta-meta">{termsMeta}</p>
+      {item.version && <p className="ta-meta">버전 {item.version}</p>}
     </section>
   );
 }
 
 export default function TermsAgreePage() {
-  const navigate = useNavigate();
-  // 동의 항목은 처음에 모두 비워 둡니다(미리 체크해 두지 않음).
-  const [checked, setChecked] = useState(() => Object.fromEntries(termItems.map(t => [t.id, false])));
-  const [docKey, setDocKey] = useState('privacy');
-  const [tried, setTried] = useState(false);
+  const user = useUser();
+  const terms = useApi('/terms', placeholderTerms);
+  // 로그인했으면 전에 동의한 내역을 불러와 채워요.
+  const mine = useApi(user ? '/me/consents' : null, { data: { consents: [] } });
 
-  const allChecked = termItems.every(t => checked[t.id]);
-  const missing = termItems.filter(t => t.required && !checked[t.id]);
-
-  function toggleAll(value) {
-    setChecked(Object.fromEntries(termItems.map(t => [t.id, value])));
+  const failed = [terms, mine].find(r => r.error);
+  if (failed) return <ApiErrorView error={failed.error} onRetry={failed.reload} />;
+  if (!terms.data || mine.loading) {
+    return <FlowLayout><p className="sl-wrap ta-loading" role="status">약관을 불러오고 있어요…</p></FlowLayout>;
   }
+  if (!hasRequiredTerms(terms.data.items)) return <ApiErrorView error={{ status: 500 }} onRetry={terms.reload} />;
+  return <TermsForm key={user?.userId ?? 'guest'} items={buildTermItems(terms.data.items)} consents={mine.data?.consents ?? []} />;
+}
 
-  function submit(event) {
+function TermsForm({ items, consents }) {
+  const navigate = useNavigate();
+  const user = useUser();
+  // 전에 동의한 적이 없는 항목은 모두 비워 둡니다(미리 체크해 두지 않음).
+  const [checked, setChecked] = useState(() => initialChecked(items, consents));
+  const [docId, setDocId] = useState('PRIVACY_REQUIRED');
+  const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState('');
+
+  const allChecked = items.every(t => checked[t.id]);
+  const missing = items.filter(t => t.required && !checked[t.id]);
+
+  async function submit(event) {
     event.preventDefault();
     if (missing.length) {
       setTried(true);
       return;
     }
-    // 동의 내용 저장 API가 생기면 여기서 보냅니다.
-    navigate('/situation');
+    if (sending) return;
+    if (!user) {
+      navigate('/login', { state: { from: '/signup/terms' } });
+      return;
+    }
+    setSending(true);
+    setFailure('');
+    try {
+      await api.put('/me/consents', { consents: consentsToSend(items, consents, checked) });
+      navigate('/situation');
+    } catch (error) {
+      setFailure(error.message);
+      setSending(false);
+    }
   }
 
   return (
@@ -93,7 +132,8 @@ export default function TermsAgreePage() {
           <p className="ta-sub">필수 항목에 동의해야 다음 단계로 갈 수 있어요.</p>
 
           <label className="ta-all">
-            <input type="checkbox" checked={allChecked} onChange={e => toggleAll(e.target.checked)} />
+            <input type="checkbox" checked={allChecked}
+              onChange={e => setChecked(Object.fromEntries(items.map(t => [t.id, e.target.checked])))} />
             <span>
               <b>전체 동의하기</b>
               <small>선택 항목을 포함해 모두 동의합니다. 선택 항목은 동의하지 않아도 가입할 수 있어요.</small>
@@ -101,10 +141,10 @@ export default function TermsAgreePage() {
           </label>
 
           <ul className="ta-list">
-            {termItems.map(item => (
+            {items.map(item => (
               <li key={item.id} className={tried && item.required && !checked[item.id] ? 'is-error' : ''}>
                 <label>
-                  <input type="checkbox" checked={checked[item.id]}
+                  <input type="checkbox" checked={!!checked[item.id]}
                     onChange={e => setChecked(prev => ({ ...prev, [item.id]: e.target.checked }))} />
                   <span>
                     <span className="ta-item-title">
@@ -113,12 +153,9 @@ export default function TermsAgreePage() {
                     {item.desc && <small>{item.desc}</small>}
                   </span>
                 </label>
-                {item.doc && (
-                  <button type="button" className="ta-view" aria-pressed={docKey === item.doc}
-                    onClick={() => setDocKey(item.doc)}>
-                    보기
-                  </button>
-                )}
+                <button type="button" className="ta-view" aria-pressed={docId === item.id} onClick={() => setDocId(item.id)}>
+                  보기
+                </button>
               </li>
             ))}
           </ul>
@@ -126,12 +163,15 @@ export default function TermsAgreePage() {
           {tried && missing.length > 0 && (
             <p className="ta-error" role="alert">필수 항목({missing.map(m => m.title).join(', ')})에 동의해 주세요.</p>
           )}
+          {failure && <p className="ta-error" role="alert">{failure}</p>}
 
-          <button type="submit" className="sl-btn sl-btn-primary ta-submit">동의하고 계속하기</button>
+          <button type="submit" className="sl-btn sl-btn-primary ta-submit" disabled={sending}>
+            {sending ? '저장하는 중…' : '동의하고 계속하기'}
+          </button>
         </form>
 
         <aside className="ta-aside">
-          <TermDoc doc={termDocs[docKey]} />
+          <TermDoc key={docId} item={items.find(t => t.id === docId) ?? items[0]} />
         </aside>
       </div>
     </FlowLayout>
