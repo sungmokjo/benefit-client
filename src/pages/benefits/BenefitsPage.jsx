@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { BookmarkButton, Disclaimer, DdayTag, Icon, Mark, PageHead, SelectBox, StatusBadge, UnderlineTabs } from './ui/BenefitsUi.jsx';
-import { summary, todos, tabs, policies, excluded, questions, initialSavedIds } from './benefitsData.js';
+import { summary, todos as baseTodos, nationalDocsTodo, tabs, policies, excluded, questions, initialSavedIds } from './benefitsData.js';
+import { getProgress, useNationalScholarship } from '../../application/nationalScholarship.js';
 import './BenefitsPage.css';
 
 const categories = ['전체', ...new Set(policies.map(p => p.category))];
@@ -20,6 +21,14 @@ function BenefitsPage() {
   const [answered, setAnswered] = useState(false);
   const [toast, setToast] = useState('');
   const dialogRef = useRef(null);
+
+  // 국가장학금 할 일은 신청 상태를 따라 바뀌어요: 신청 전 → 남은 서류 → (다 챙기면) 없음
+  const { phase, missing } = getProgress(useNationalScholarship());
+  const todos = baseTodos.flatMap(todo => {
+    if (todo.id !== 'national' || phase === 'before') return [todo];
+    if (phase !== 'docs') return [];
+    return [{ ...nationalDocsTodo, desc: `${nationalDocsTodo.desc} · ${missing.join(', ')}` }];
+  });
 
   // 질문 창: 열리면 첫 번째 선택지로 포커스, Esc로 닫기
   useEffect(() => {

@@ -1,7 +1,8 @@
 // M01 마이페이지 홈 — 다음에 할 일 / 관심 정책 미리보기 / 최근 판정이 바뀐 정책
 import Icon from "../components/Icon.jsx";
 import { PageHeader, StatusBadge, DdayBadge } from "../components/ui.jsx";
-import { todos, judgeChanges, interestPolicies } from "../mockData.js";
+import { todos as baseTodos, nationalDocsTodo, judgeChanges, interestPolicies } from "../mockData.js";
+import { getProgress, useNationalScholarship } from "../../../application/nationalScholarship.js";
 
 const CHANGE_STYLE = {
   match: { icon: "check", tone: "green" },
@@ -12,6 +13,14 @@ const CHANGE_STYLE = {
 function HomeSection({ go }) {
   // 홈 미리보기에 보여줄 관심 정책 3개 (서버 연결 시 '홈 노출' 기준으로 교체)
   const topInterest = interestPolicies.filter((p) => [2, 4, 5].includes(p.id));
+
+  // 국가장학금 할 일은 신청 상태를 따라 바뀌어요: 신청 전 → 남은 서류 → (다 챙기면) 없음
+  const { phase, missing } = getProgress(useNationalScholarship());
+  const todos = baseTodos.flatMap((t) => {
+    if (!t.national || phase === "before") return [t];
+    if (phase !== "docs") return [];
+    return [{ ...nationalDocsTodo, desc: `${nationalDocsTodo.desc} · ${missing.join(", ")}` }];
+  });
 
   return (
     <>

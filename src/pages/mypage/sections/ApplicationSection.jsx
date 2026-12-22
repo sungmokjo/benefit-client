@@ -3,12 +3,31 @@ import { useState } from "react";
 import Icon from "../components/Icon.jsx";
 import { PageHeader } from "../components/ui.jsx";
 import { applications, APPLY_STEPS } from "../mockData.js";
+import { getProgress, setStep, useNationalScholarship } from "../../../application/nationalScholarship.js";
 
 const TABS = [
   { key: "progress", label: "진행 중" },
   { key: "done", label: "완료" },
   { key: "rejected", label: "미선정" },
 ];
+
+// 단계에 맞는 묶음(탭)
+function groupOf(step, rejected) {
+  if (rejected) return "rejected";
+  return step === APPLY_STEPS.length - 1 ? "done" : "progress";
+}
+
+// 저장된 국가장학금 상태를 목록 한 줄에 필요한 값으로 바꿔요
+function nationalItem(state) {
+  const { phase, missing } = getProgress(state);
+  const text = {
+    before: { memo: "아직 신청 전이에요", next: "1.7(목) 18시까지 한국장학재단에서 신청", to: null },
+    docs: { memo: "신청 완료로 기록했어요", next: `1.14(목) 18시까지 ${missing.join(", ")}`, to: "documents" },
+    waiting: { memo: "필요한 서류를 모두 체크했어요", next: null, to: null },
+    finished: { memo: "심사 결과를 기록했어요", next: null, to: null },
+  }[phase];
+  return { ...text, step: state.step, group: groupOf(state.step, state.rejected) };
+}
 
 function Stepper({ step }) {
   return (
@@ -28,9 +47,11 @@ function Stepper({ step }) {
 
 // TODO(API) 목록: API-060 GET /api/v1/me/applications
 //   진행 단계는 서버 enum ApplicationStatus: PREPARING · APPLIED · UNDER_REVIEW · SELECTED · NOT_SELECTED(미선정 탭) · PAID
-function ApplicationSection() {
+function ApplicationSection({ go }) {
   const [tab, setTab] = useState("progress");
-  const [items, setItems] = useState(applications);
+  const [localItems, setItems] = useState(applications);
+  const national = useNationalScholarship();
+  const items = localItems.map((a) => (a.national ? { ...a, ...nationalItem(national) } : a));
   const [editing, setEditing] = useState(null);
 
   const visible = items.filter((a) => a.group === tab);
@@ -39,15 +60,19 @@ function ApplicationSection() {
   // TODO(API) 상태 변경: API-062 PATCH /api/v1/me/applications/{applicationId} { status }
   // value: 단계 번호(0~4) 또는 "rejected"(미선정 → 서버 NOT_SELECTED). 미선정은 멈춘 단계를 그대로 보여줘요.
   const changeStep = (id, value) => {
+    setEditing(null);
+    if (localItems.find((a) => a.id === id)?.national) {
+      setStep(value);
+      return;
+    }
     setItems((prev) =>
       prev.map((a) => {
         if (a.id !== id) return a;
         if (value === "rejected") return { ...a, group: "rejected" };
         const step = Number(value);
-        return { ...a, step, group: step === APPLY_STEPS.length - 1 ? "done" : "progress" };
+        return { ...a, step, group: groupOf(step, false) };
       }),
     );
-    setEditing(null);
   };
 
   return (
@@ -90,7 +115,13 @@ function ApplicationSection() {
                     <span className="mp-dot-alert" aria-hidden="true">
                       !
                     </span>
-                    {a.next}
+                    {a.to ? (
+                      <button type="button" className="mp-link" onClick={() => go(a.to)}>
+                        {a.next}
+                      </button>
+                    ) : (
+                      a.next
+                    )}
                   </span>
                 )}
                 {editing === a.id ? (

@@ -3,6 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { DdayTag, Disclaimer, Icon, Mark, StatusBadge, Tag } from '../benefits/ui/BenefitsUi.jsx';
 import { policies, defaultPolicyId } from './policyDetailData.js';
+import { POLICY_ID, getProgress, setStep, toggleDoc, useNationalScholarship } from '../../application/nationalScholarship.js';
+import AppliedDialog from './AppliedDialog.jsx';
 import './PolicyDetailPage.css';
 
 const criteriaLabel = { pass: '충족', check: '확인 필요', fail: '미충족' };
@@ -18,6 +20,13 @@ const tabs = [
   ['duplicate', '중복 수혜', 'pd-source'],
   ['source', '원문·출처', 'pd-source'],
 ];
+
+// 신청한 뒤 '다음 할 일' 제목 (phase: application/nationalScholarship.js의 getProgress)
+const nextTitles = {
+  docs: missing => `신청은 끝났지만 아직 남았어요: ${missing.join(', ')}`,
+  waiting: () => '필요한 서류를 모두 체크했어요. 이제 재단의 결과 안내를 기다리면 돼요',
+  finished: () => '심사 결과가 나온 신청으로 기록했어요',
+};
 
 // 마감일이 없는 상시 정책은 dday가 null이에요. 모집 예정처럼 '상시'가 아닌 경우는 ddayLabel로 문구를 정해요.
 
@@ -37,7 +46,14 @@ function PolicyDetail({ policy }) {
   const [saved, setSaved] = useState(false);
   const [tab, setTab] = useState('summary');
   const [toast, setToast] = useState('');
-  const [docs, setDocs] = useState(() => policy?.documents ?? []);
+  const [localDocs, setLocalDocs] = useState(() => policy?.documents ?? []);
+  const [askApplied, setAskApplied] = useState(false);
+
+  // 신청 상태를 저장하는 정책은 아직 국가장학금뿐이에요. 나머지는 이 화면 안에서만 체크돼요.
+  const national = useNationalScholarship();
+  const tracked = policy?.id === POLICY_ID;
+  const { phase, missing, applied } = tracked ? getProgress(national) : { phase: 'before', missing: [], applied: false };
+  const docs = tracked ? localDocs.map(doc => ({ ...doc, done: national.docs[doc.id] })) : localDocs;
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -65,7 +81,36 @@ function PolicyDetail({ policy }) {
     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  function toggleDocAt(index) {
+    if (tracked) toggleDoc(docs[index].id);
+    else setLocalDocs(list => list.map((d, j) => (j === index ? { ...d, done: !d.done } : d)));
+  }
+
+  function confirmApplied() {
+    setStep(1);
+    setAskApplied(false);
+    notify('신청 완료로 기록했어요. 남은 할 일을 확인해 주세요');
+  }
+
+  function undoApplied() {
+    setStep(0);
+    notify('신청 전으로 되돌렸어요');
+  }
+
+  // 공식 사이트 주소가 있으면 새 탭으로 열고, 아직 신청 전이면 돌아왔을 때 볼 질문을 띄워 둬요.
+  function renderApply(className, label, iconSize) {
+    const content = <>{label} <Icon name="external" size={iconSize} /></>;
+    if (!policy.applyUrl) return <button type="button" className={className} onClick={goApply}>{content}</button>;
+    return (
+      <a className={className} href={policy.applyUrl} target="_blank" rel="noopener noreferrer"
+        onClick={() => { if (!applied) setAskApplied(true); }}>{content}</a>
+    );
+  }
+
+  // 신청을 마쳤으면 첫 번째 마감(학생 신청) 대신 다음 마감을 보여 줘요.
+  const headDday = phase === 'docs' ? policy.schedule[1].dday : policy.dday;
   const doneCount = docs.filter(doc => doc.done).length;
+  const stepsDone = { before: 0, docs: 1, waiting: 2, finished: 3 }[phase];
 
   return (
     <SiteLayout>
@@ -74,7 +119,8 @@ function PolicyDetail({ policy }) {
           <Breadcrumb items={policy.path} />
           <div className="pd-chips">
             <StatusBadge status={policy.status} />
-            <DdayTag days={policy.dday} label={policy.ddayLabel} />
+            {applied && <Tag tone="line">신청 완료</Tag>}
+            {(phase === 'before' || phase === 'docs') && <DdayTag days={headDday} label={policy.ddayLabel} />}
             {policy.tags.map((tag, i) => <Tag key={tag} tone={i === 0 ? 'plain' : 'line'}>{tag}</Tag>)}
           </div>
           <div className="pd-title-row">
@@ -105,13 +151,26 @@ function PolicyDetail({ policy }) {
         </dl>
 
         <section className="pd-next" aria-label="다음 할 일">
-          <div className="pd-next-title"><h2>다음 할 일</h2><p>{policy.nextAction.title}</p></div>
+          <div className="pd-next-title"><h2>다음 할 일</h2><p>{applied ? nextTitles[phase](missing) : policy.nextAction.title}</p></div>
           <ol>
-            {policy.nextAction.steps.map((step, i) => (
-              <li key={step.title}><span className="pd-num" aria-hidden="true">{i + 1}</span><div><b>{step.title}</b><small>{step.desc}</small></div></li>
-            ))}
+            {policy.nextAction.steps.map((step, i) => {
+              const done = stepsDone > i;
+              return (
+                <li key={step.title} className={done ? 'is-done' : ''}>
+                  <span className="pd-num" aria-hidden="true">{done ? <Icon name="check" size={16} /> : i + 1}</span>
+                  <div><b>{step.title}</b><small>{done ? '완료로 기록했어요' : step.desc}</small></div>
+                </li>
+              );
+            })}
           </ol>
-          <button type="button" className="sl-btn sl-btn-primary bx-btn-lg" onClick={goApply}>신청하러 가기 <Icon name="external" size={18} /></button>
+          {applied ? (
+            <div className="pd-next-action">
+              {phase === 'docs'
+                ? <Link className="sl-btn sl-btn-primary bx-btn-lg" to="/mypage?tab=documents">남은 서류 챙기기</Link>
+                : <Link className="sl-btn bx-btn-lg" to="/mypage?tab=applications">신청 현황 보기</Link>}
+              {phase !== 'finished' && <button type="button" className="pd-undo" onClick={undoApplied}>아직 신청 전이에요</button>}
+            </div>
+          ) : renderApply('sl-btn sl-btn-primary bx-btn-lg', '신청하러 가기', 18)}
         </section>
 
         <div className="pd-layout">
@@ -163,17 +222,15 @@ function PolicyDetail({ policy }) {
             <section className="pd-box bx-card">
               <h3>신청 일정</h3>
               <ul className="pd-schedule">
-                {policy.schedule.map(item => (
+                {policy.schedule.map((item, i) => (
                   <li key={item.title}>
-                    <DdayTag days={item.dday} label={item.ddayLabel} />
+                    <DdayTag days={item.dday} label={stepsDone > i ? '완료' : item.ddayLabel} />
                     <div><b>{item.title}</b><small>{item.date}</small></div>
                   </li>
                 ))}
               </ul>
               <p className="pd-remind"><Icon name="bell-ring" size={16} strokeWidth={1.8} />관심 정책으로 저장하면 시작일, 7일 전, 1일 전에 알려드려요</p>
-              <button type="button" className="sl-btn sl-btn-primary pd-apply" onClick={goApply}>
-                {policy.applyLabel} <Icon name="external" size={20} />
-              </button>
+              {renderApply(`sl-btn pd-apply${applied ? '' : ' sl-btn-primary'}`, applied ? '한국장학재단 누리집 열기' : policy.applyLabel, 20)}
             </section>
 
             <section id="pd-docs" className="pd-box bx-card">
@@ -182,7 +239,7 @@ function PolicyDetail({ policy }) {
               {docs.map((doc, i) => (
                 <label key={doc.name} className="bx-check">
                   <input type="checkbox" checked={doc.done}
-                    onChange={() => setDocs(list => list.map((d, j) => (j === i ? { ...d, done: !d.done } : d)))} />
+                    onChange={() => toggleDocAt(i)} />
                   {doc.name}
                 </label>
               ))}
@@ -195,6 +252,7 @@ function PolicyDetail({ policy }) {
 
         <SatisfactionSurvey />
       </div>
+      {askApplied && <AppliedDialog onYes={confirmApplied} onClose={() => setAskApplied(false)} />}
       {toast && <div className="sl-toast" role="status">{toast}</div>}
     </SiteLayout>
   );

@@ -3,19 +3,30 @@ import { useState } from "react";
 import Icon from "../components/Icon.jsx";
 import { PageHeader, DdayBadge } from "../components/ui.jsx";
 import { documentGroups } from "../mockData.js";
+import { toggleDoc as toggleNationalDoc, useNationalScholarship } from "../../../application/nationalScholarship.js";
 
 // TODO(API) 서류 준비 현황(정책별 묶음): API-044 GET /api/v1/me/documents  (구분 enum: REQUIRED 필수 / OPTIONAL 선택 / CONDITIONAL 조건부)
 function DocumentSection() {
   const [filter, setFilter] = useState("all");
-  const [groups, setGroups] = useState(documentGroups);
+  const [localGroups, setGroups] = useState(documentGroups);
+  // 국가장학금 체크 상태는 정책 상세 화면과 같이 써요
+  const national = useNationalScholarship();
+  const groups = localGroups.map((g) =>
+    g.id !== "national" ? g : { ...g, docs: g.docs.map((d) => ({ ...d, done: national.docs[d.id] })) },
+  );
 
   // TODO(API) 체크: API-043 PUT /api/v1/me/policies/{policyId}/documents/{documentId}
-  const toggleDoc = (groupId, docId) =>
+  const toggleDoc = (groupId, docId) => {
+    if (groupId === "national") {
+      toggleNationalDoc(docId);
+      return;
+    }
     setGroups((prev) =>
       prev.map((g) =>
         g.id !== groupId ? g : { ...g, docs: g.docs.map((d) => (d.id === docId ? { ...d, done: !d.done } : d)) },
       ),
     );
+  };
 
   const visible = filter === "all" ? groups : groups.filter((g) => g.id === filter);
 
