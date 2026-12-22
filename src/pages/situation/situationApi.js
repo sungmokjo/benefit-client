@@ -64,18 +64,36 @@ function answersFromProfile(profile, form) {
   return answers;
 }
 
+// 고른 지역이 서버 지역 코드에 아직 없으면 그 이름을 돌려줘요. 없으면 null이에요.
+export function unsupportedRegion(answers, form) {
+  if (!form.serverKeys.has('regionCode') || !answers.sigungu || regionCodeOf(form.regionCodes, answers)) return null;
+  return `${answers.sido} ${answers.sigungu}`;
+}
+
+function buildForm(serverSteps, regionCodes) {
+  return {
+    steps: localSteps.map(s => mergeStep(s, serverSteps.find(x => x.step === s.serverStep))),
+    serverKeys: new Set(serverSteps.flatMap(s => s.questions ?? []).map(q => q.key)),
+    regionCodes,
+    regions: mergeRegions(regionCodes),
+  };
+}
+
 // 질문 목록과 지역 코드, (로그인했으면) 전에 저장한 답을 함께 불러옵니다.
 export async function loadForm(isMember) {
-  const [questions, codes, profile] = await Promise.all([
-    api.get('/onboarding/questions'),
-    api.get('/codes/regions'),
-    isMember ? api.get('/me/profile') : null,
-  ]);
-  const serverSteps = questions.data.steps ?? [];
-  const steps = localSteps.map(s => mergeStep(s, serverSteps.find(x => x.step === s.serverStep)));
-  const serverKeys = new Set(serverSteps.flatMap(s => s.questions ?? []).map(q => q.key));
-  const form = { steps, serverKeys, regionCodes: codes.data ?? [], regions: mergeRegions(codes.data ?? []) };
-  return { ...form, savedAnswers: answersFromProfile(profile?.data, form) };
+  try {
+    const [questions, codes, profile] = await Promise.all([
+      api.get('/onboarding/questions'),
+      api.get('/codes/regions'),
+      isMember ? api.get('/me/profile') : null,
+    ]);
+    const form = buildForm(questions.data.steps ?? [], codes.data ?? []);
+    return { ...form, savedAnswers: answersFromProfile(profile?.data, form) };
+  } catch (error) {
+    // API 주소가 없는 배포에서만 화면에 있는 질문으로 보여 줘요. 다른 오류는 그대로 알려요.
+    if (error.code === 'CONFIG_ERROR') return { ...buildForm([], []), savedAnswers: {} };
+    throw error;
+  }
 }
 
 // 한 단계의 답을 서버가 받는 모양으로 바꿉니다. { birthYearMonth: '2003-05', regionCode: '11110', ... }
@@ -87,9 +105,9 @@ function toServerAnswers(step, answers, form) {
       out.birthYearMonth = `${answers.birthYear}-${answers.birthMonth.padStart(2, '0')}`;
     }
     if (q.id === 'region' && form.serverKeys.has('regionCode') && answers.sigungu) {
+      // 서버에 아직 없는 지역은 빼고 저장해요. 화면에서 따로 안내합니다(unsupportedRegion).
       const code = regionCodeOf(form.regionCodes, answers);
-      if (!code) throw new Error(`'${answers.sido} ${answers.sigungu}'은(는) 아직 서버에 등록되지 않은 지역이라 저장하지 못했어요.`);
-      out.regionCode = code;
+      if (code) out.regionCode = code;
     }
     const value = answers[q.id];
     if (q.serverKey && value !== undefined && value !== '') {

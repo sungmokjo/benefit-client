@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import FlowLayout, { FlowIcon } from '../../components/layout/FlowLayout.jsx';
 import { useUser } from '../../auth/session.js';
 import ApiErrorView from '../error/ApiErrorView.jsx';
-import { completeOnboarding, loadForm, saveStep } from './situationApi.js';
+import { completeOnboarding, loadForm, saveStep, unsupportedRegion } from './situationApi.js';
 import './SituationInputPage.css';
 
 // "왜 묻나요?" 버튼의 동그라미 물음표. 색은 버튼 글자색을 따라가요.
@@ -213,6 +213,8 @@ function SituationForm({ form, user }) {
 
   const visible = step.questions.filter(q => !q.skipIf?.(answers));
   const missing = visible.filter(q => !q.optional && !isAnswered(q, answers));
+  // 지역을 고르는 첫 단계와 결과를 보기 직전에 알려 줘요.
+  const skippedRegion = [0, steps.length - 1].includes(stepIndex) ? unsupportedRegion(answers, form) : null;
   const remainMin = Math.max(1, Math.ceil((steps.length - stepNo) * 0.5));
 
   function setAnswer(name, value) {
@@ -319,6 +321,11 @@ function SituationForm({ form, user }) {
             ))}
           </div>
 
+          {skippedRegion && (
+            <p className="fl-note si-skipped" role="status">
+              ※ ‘{skippedRegion}’ 지역은 아직 준비 중이에요. 다음 단계로 갈 수 있지만, 지역 조건은 결과에 반영되지 않아요.
+            </p>
+          )}
           {saveError && (
             <p className="si-error si-save-error" role="alert">
               {saveError.fieldErrors?.[0]?.message ?? saveError.message}

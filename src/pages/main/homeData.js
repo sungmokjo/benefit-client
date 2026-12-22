@@ -1,5 +1,5 @@
 // 홈 화면(Figma U01)의 고정 문구와, 서버 응답을 화면에 맞게 바꾸는 함수입니다.
-// 정책·공지사항은 서버에서 받아 오고, 여기에는 API가 없는 문구만 둬요.
+// 정책·공지사항은 서버에서 받아 와요. 맨 아래 placeholder는 API 주소가 없는 배포에서만 쓰는 예시예요.
 
 export const popularKeywords = ['국가장학금', '청년 월세', '기준중위소득', '근로장학금', 'K-패스'];
 
@@ -66,3 +66,58 @@ export function monthDay(iso) {
   if (Number.isNaN(d.getTime())) return '';
   return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 }
+
+// 아래는 서버 응답과 같은 모양의 예시입니다. dDay가 없으면 상시 모집이에요.
+// policyId가 없는 정책은 상세 화면이 없어서, 전체 정책에서 이름으로 찾는 링크가 돼요.
+function example(name, organization, amountText, dDay, category, policyId) {
+  return { policyId, name, organization, amountText, dDay, category, applyPeriod: { alwaysOpen: dDay === null } };
+}
+
+const kPass = example('K-패스 청년 대중교통비 환급', '국토교통부', '대중교통비 30% 환급', null, null, 'k-pass');
+const youthRent = example('서울시 청년월세 지원', '서울특별시', '월 최대 20만 원', 26, 'HOUSING', 'seoul-youth-rent');
+
+export const placeholderHome = {
+  data: {
+    closing: [
+      example('대학생 학자금 대출 이자 지원', '서울특별시', '학자금 대출 이자 전액', 5, 'SCHOLARSHIP_EDU'),
+      example('2027학년도 1학기 국가장학금(I유형)', '한국장학재단', '지원구간별 차등', 19, 'SCHOLARSHIP_EDU', 'national-scholarship-1'),
+      example('2027년 1학기 근로장학금', '한국장학재단', '교내·교외 근로 장학금', 19, 'SCHOLARSHIP_EDU', 'work-scholarship-1'),
+      youthRent,
+    ],
+  },
+};
+
+export const placeholderPeers = {
+  UNIVERSITY_STUDENT: [
+    example('2027학년도 1학기 국가장학금(II유형)', '한국장학재단', '대학 · 대학별 기준', 19, 'SCHOLARSHIP_EDU'),
+    example('주거안정 장학금', '한국장학재단', '월 최대 20만 원', 19, 'HOUSING'),
+    kPass,
+  ],
+  JOB_SEEKER: [
+    example('국민취업지원제도', '고용노동부', '구직촉진수당 월 50만 원', null, 'EMPLOYMENT'),
+    example('서울시 청년수당', '서울특별시', '월 50만 원 · 최대 6개월', 12, 'EMPLOYMENT'),
+    kPass,
+  ],
+  EARLY_CAREER: [
+    example('청년도약계좌', '서민금융진흥원', '정부기여금 월 최대 3.3만 원', 33, 'ASSET'),
+    example('청년 전용 버팀목 전세자금', '주택도시기금', '연 1%대 전세자금 대출', null, 'HOUSING'),
+    youthRent,
+  ],
+  NEWLYWED: [
+    example('신혼부부 전용 전세자금', '주택도시기금', '연 1~2%대 전세자금 대출', null, 'HOUSING'),
+    example('첫만남이용권', '보건복지부', '출생아 1명당 200만 원 이상', null, 'LIVING'),
+    example('신혼희망타운 입주자 모집', '한국토지주택공사', '수도권 공공분양', 41, 'HOUSING'),
+  ],
+};
+
+export const placeholderCounts = {
+  SCHOLARSHIP_EDU: 128, HOUSING: 64, EMPLOYMENT: 92, ASSET: 27, LIVING: 143, HEALTH: 51,
+};
+
+export const placeholderNotices = {
+  data: [
+    { noticeId: 24, publishedAt: '2026-12-18T09:00:00+09:00', title: '2027학년도 1학기 국가장학금 1차 신청 안내 (~1.7 18시)' },
+    { noticeId: 23, publishedAt: '2026-12-10T09:00:00+09:00', title: '2027년 기준중위소득 반영 및 판정 결과 업데이트 안내' },
+    { noticeId: 20, publishedAt: '2026-12-04T09:00:00+09:00', title: '혜택바로 서비스 오픈 안내' },
+  ],
+};

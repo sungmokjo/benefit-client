@@ -7,6 +7,7 @@ import useApi from '../../api/useApi.js';
 import {
   popularKeywords, startSteps, quickServices, peerGroups, categories, howWeJudge,
   closingSoon, ddayText, monthDay,
+  placeholderHome, placeholderPeers, placeholderCounts, placeholderNotices,
 } from './homeData.js';
 import './MainPage.css';
 
@@ -24,7 +25,7 @@ function DdayBadge({ policy }) {
 function PolicyRow({ policy }) {
   return (
     <li>
-      <Link to={`/benefits/${policy.policyId}`} className="hm-policy">
+      <Link to={policy.policyId ? `/benefits/${policy.policyId}` : `/policies?q=${encodeURIComponent(policy.name)}`} className="hm-policy">
         <DdayBadge policy={policy} />
         <span className="hm-policy-text">
           <b>{policy.name}</b>
@@ -122,7 +123,7 @@ function Hero({ user }) {
 
 function PeerPolicies() {
   const [groupKey, setGroupKey] = useState(peerGroups[0].key);
-  const request = useApi(`/segments/${groupKey}/policies?size=3`);
+  const request = useApi(`/segments/${groupKey}/policies?size=3`, { data: placeholderPeers[groupKey] });
 
   return (
     <section className="hm-section" aria-labelledby="hm-peer-title">
@@ -143,7 +144,7 @@ function PeerPolicies() {
       </div>
       <div id="hm-peer-panel" role="tabpanel" aria-labelledby={`hm-tab-${groupKey}`}>
         {request.data?.length ? (
-          <ul className="hm-list">{request.data.map(p => <PolicyRow key={p.policyId} policy={p} />)}</ul>
+          <ul className="hm-list">{request.data.map(p => <PolicyRow key={p.policyId ?? p.name} policy={p} />)}</ul>
         ) : (
           <ListState request={request} empty="아직 등록된 정책이 없어요." />
         )}
@@ -153,7 +154,8 @@ function PeerPolicies() {
 }
 
 function CategoryCard({ category }) {
-  const { meta } = useApi(`/policies?category=${category.code}&size=1`);
+  const example = placeholderCounts[category.code];
+  const { meta } = useApi(`/policies?category=${category.code}&size=1`, { meta: example && { totalElements: example } });
   return (
     <Link to={`/policies?category=${encodeURIComponent(category.label)}`}>
       <Icon name={category.icon} size={24} />
@@ -165,9 +167,9 @@ function CategoryCard({ category }) {
 
 export default function MainPage() {
   const user = useUser();
-  const home = useApi('/home');
-  const notices = useApi('/notices?size=3');
-  const closing = closingSoon(home.data?.sections);
+  const home = useApi('/home', placeholderHome);
+  const notices = useApi('/notices?size=3', placeholderNotices);
+  const closing = home.data?.closing ?? closingSoon(home.data?.sections);
 
   return (
     <SiteLayout>
@@ -199,7 +201,7 @@ export default function MainPage() {
                 <Link to="/application-schedule" className="hm-more">전체보기 <Icon name="chevron" size={13} /></Link>
               </div>
               {closing.length ? (
-                <ul className="hm-list">{closing.map(p => <PolicyRow key={p.policyId} policy={p} />)}</ul>
+                <ul className="hm-list">{closing.map(p => <PolicyRow key={p.policyId ?? p.name} policy={p} />)}</ul>
               ) : (
                 <ListState request={home} empty="이번 주에 마감되는 정책이 없어요." />
               )}

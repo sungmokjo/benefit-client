@@ -28,7 +28,7 @@ function Waiting({ children }) {
 function Result() {
   const user = useUser();
   const { data, error, loading, reload } = useApi('/me/eligibility/summary');
-  const { data: profile } = useApi('/me/profile');
+  const { data: profile, loading: profileLoading } = useApi('/me/profile');
   const running = ['QUEUED', 'RUNNING'].includes(data?.job?.status);
 
   // 판정은 서버에서 따로 돌아가서, 끝날 때까지 2초마다 다시 물어봐요.
@@ -39,7 +39,7 @@ function Result() {
   }, [running, data, reload]);
 
   if (error) return <ApiErrorView error={error} onRetry={reload} />;
-  if (loading || running) {
+  if (loading || running || profileLoading) {
     return (
       <Waiting>
         <h1>정책 조건을 맞춰 보고 있어요</h1>
@@ -47,8 +47,10 @@ function Result() {
       </Waiting>
     );
   }
-  if (data.job?.status === 'FAILED' || (!data.job && !data.judgedAt)) {
-    const failed = !!data.job;
+  const failed = data.job?.status === 'FAILED';
+  // 상황을 입력한 적 없는 회원에게도 job.status가 'DONE'으로 와서, 입력을 마쳤는지도 함께 봐요.
+  const notJudged = !data.judgedAt && (!data.job || (profile && profile.onboardingStatus !== 'COMPLETED'));
+  if (failed || notJudged) {
     return (
       <Waiting>
         <h1>{failed ? '판정을 마치지 못했어요' : '아직 판정한 결과가 없어요'}</h1>
