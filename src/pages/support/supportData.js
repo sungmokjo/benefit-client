@@ -43,14 +43,14 @@ export const placeholderFaqs = [
     category: 'account',
     categoryLabel: '회원·계정',
     question: '로그인 방식을 바꿀 수 있나요?',
-    answer: '마이페이지 > 계정 설정에서 연결된 로그인 방식을 추가하거나 해제할 수 있어요.',
+    answer: '아니요, 바꿀 수 없어요. 가입할 때 쓴 소셜 계정(카카오 또는 네이버) 하나로만 로그인할 수 있어요.',
   },
   {
     faqId: 7,
     category: 'alert',
     categoryLabel: '알림',
     question: '알림을 받는 시간을 바꾸고 싶어요.',
-    answer: '마이페이지 > 알림 설정에서 알림 받는 시간대를 고를 수 있어요.',
+    answer: '알림 받는 시간은 바꿀 수 없어요. 마이페이지 > 알림 설정에서 알림 종류별로 켜고 끌 수 있어요.',
   },
 ];
 
