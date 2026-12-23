@@ -89,7 +89,7 @@ export default function SocialSignupPage() {
               <TextField label="이메일 (선택)" type="email" value={email} onChange={setEmail} maxLength={320}
                 autoComplete="email" placeholder="name@example.com"
                 status={emailError ? 'error' : ''}
-                message={emailError || '문의 답변과 알림을 받을 주소예요.'} />
+                message={emailError || '계정 설정에 표시되는 주소예요. 비워 두어도 가입할 수 있어요.'} />
             )}
 
             <BirthField year={year} month={month} onYear={setYear} onMonth={setMonth}

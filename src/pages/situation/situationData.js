@@ -3,9 +3,11 @@
 // Figma에는 3단계(학업)만 그려져 있어서, 3단계 질문·선택지·안내 문구는 Figma 그대로이고
 // 나머지 단계(기본 정보, 가구, 일자리, 주거, 소득·재산, 추가 상황)의 질문과 '왜 묻나요?' 설명은 임의로 만든 예시입니다(추측).
 
+import { MIN_AGE, yearOptions } from '../auth/authUtils.js';
 import { regions } from './regionData.js';
 
-const years = Array.from({ length: 50 }, (_, i) => `${2012 - i}`);
+// 가입할 때 고를 수 있는 연도와 같아요. 만 14세가 될 수 없는 연도만 빼요.
+const years = yearOptions.filter(year => year <= new Date().getFullYear() - MIN_AGE).map(String);
 const months = Array.from({ length: 12 }, (_, i) => `${i + 1}`);
 
 export const steps = [

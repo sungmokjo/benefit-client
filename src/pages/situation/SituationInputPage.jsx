@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import FlowLayout, { FlowIcon } from '../../components/layout/FlowLayout.jsx';
 import { useUser } from '../../auth/session.js';
 import ApiErrorView from '../error/ApiErrorView.jsx';
-import { completeOnboarding, loadForm, saveStep, unsupportedRegion } from './situationApi.js';
+import { completeOnboarding, loadForm, saveStep, savedNames, unsupportedRegion } from './situationApi.js';
 import './SituationInputPage.css';
 
 // "왜 묻나요?" 버튼의 동그라미 물음표. 색은 버튼 글자색을 따라가요.
@@ -87,6 +87,7 @@ function inputError(q, a) {
 }
 
 // 고를 때마다 이 브라우저 탭(sessionStorage)에 저장하고, 로그인했으면 단계를 넘길 때 서버에도 저장해요.
+// 서버에 저장한 답은 여기서 지워요. 남겨 두면 보완 질문처럼 다른 화면에서 바꾼 답을 예전 답으로 덮어써요.
 // 로그아웃하면 session.js가 이 내용을 지워요.
 const DRAFT_KEY = 'hyetaek-situation-draft-v2';
 
@@ -102,14 +103,33 @@ function loadDraft(userId) {
   return { answers: {}, savedAt: null };
 }
 
-function saveDraft(answers, userId) {
+// 바꾼 답만 초안에 더해요.
+function saveDraft(changes, userId) {
   const savedAt = new Date();
   try {
+    const answers = { ...loadDraft(userId).answers, ...changes };
     window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ answers, savedAt, userId }));
   } catch {
     // 저장 공간을 못 쓰는 환경이면 화면 상태로만 유지해요.
   }
   return savedAt;
+}
+
+// 서버에 저장한 답을 초안에서 지워요. 보내는 동안 다시 고친 답은 아직 저장되지 않았으니 남겨요.
+function removeSavedFromDraft(names, sent, userId) {
+  try {
+    const { answers, savedAt } = loadDraft(userId);
+    if (!savedAt) return;
+    const rest = Object.entries(answers)
+      .filter(([name, value]) => !names.includes(name) || JSON.stringify(value) !== JSON.stringify(sent[name]));
+    if (rest.length) {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ answers: Object.fromEntries(rest), savedAt, userId }));
+    } else {
+      window.sessionStorage.removeItem(DRAFT_KEY);
+    }
+  } catch {
+    // 초안을 읽거나 쓸 수 없으면 그대로 둬요.
+  }
 }
 
 // 로그인 전 초안을 처음 연 계정의 것으로 남겨요. 입력 내용과 저장 시각은 그대로 둡니다.
@@ -244,7 +264,7 @@ function SituationForm({ form, user }) {
 
   const userId = user?.userId ?? null;
   const [draft] = useState(() => loadDraft(userId));
-  // 이 탭에서 입력하던 답이 서버에 저장된 답보다 최신이에요.
+  // 초안에는 아직 서버에 저장하지 않은 답만 있어서, 서버에 저장된 답보다 최신이에요.
   const [answers, setAnswers] = useState({ ...form.savedAnswers, ...draft.answers });
   const [savedAt, setSavedAt] = useState(draft.savedAt);
   const [tried, setTried] = useState(false);
@@ -279,11 +299,20 @@ function SituationForm({ form, user }) {
   const remainMin = Math.max(1, Math.ceil((steps.length - stepNo) * 0.5));
 
   function setAnswer(name, value) {
-    const next = { ...answers, [name]: value };
-    if (name === 'sido') next.sigungu = '';
-    setAnswers(next);
-    setSavedAt(saveDraft(next, userId));
+    const changes = { [name]: value };
+    if (name === 'sido') changes.sigungu = '';
+    setAnswers({ ...answers, ...changes });
+    setSavedAt(saveDraft(changes, userId));
     setSaveError(null);
+  }
+
+  function handleStepSaved(savedStep) {
+    removeSavedFromDraft(savedNames(savedStep, answers, form), answers, userId);
+  }
+
+  async function saveCurrentStep() {
+    await saveStep(step, answers, form);
+    handleStepSaved(step);
   }
 
   // 서버에 보내는 동안 버튼을 막고, 실패하면 이 화면에 그대로 머물며 이유를 알려 줘요. 성공하면 true
@@ -307,8 +336,8 @@ function SituationForm({ form, user }) {
       setTried(true);
       return;
     }
-    setSavedAt(saveDraft(answers, userId));
-    if (user && !(await sendToServer(() => saveStep(step, answers, form)))) return;
+    setSavedAt(saveDraft({}, userId));
+    if (user && !(await sendToServer(saveCurrentStep))) return;
     setToast(user ? '임시 저장했어요.' : '임시 저장했어요. 이 브라우저 탭을 닫기 전까지 이어서 입력할 수 있어요.');
   }
 
@@ -326,13 +355,13 @@ function SituationForm({ form, user }) {
       return;
     }
     if (stepIndex < steps.length - 1) {
-      if (!user || await sendToServer(() => saveStep(step, answers, form))) goTo(stepIndex + 1);
+      if (!user || await sendToServer(saveCurrentStep)) goTo(stepIndex + 1);
     } else if (blockedAt !== -1) {
       goTo(blockedAt);
     } else if (!user) {
       // 판정은 회원만 받을 수 있어요. 로그인하고 돌아오면 입력한 내용이 그대로 있어요.
       navigate('/login', { state: { from: `/situation?step=${stepNo}` } });
-    } else if (await sendToServer(() => completeOnboarding(answers, form))) {
+    } else if (await sendToServer(() => completeOnboarding(answers, form, handleStepSaved))) {
       navigate('/situation/result');
     }
   }

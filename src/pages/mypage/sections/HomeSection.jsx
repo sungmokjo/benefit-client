@@ -55,25 +55,31 @@ function HomeSection({ go }) {
         <h2 className="mp-home-title">다음에 할 일 {todos.length}가지</h2>
         {todosFailed && <PartialError message="할 일 일부를 불러오지 못했어요." reload={home.reload} />}
         <ul className="mp-card mp-home-list">
-          {todos.map((t) => (
-            <li key={t.id} className="mp-home-row">
-              {/* 피그마 v8.1: 시점 배지는 제목 오른쪽 칸에, 시점이 없는 할 일은 비워 둠 */}
-              <div className="mp-home-todo-text">
-                <p className="mp-row-title">{t.title}</p>
-                <p className="mp-row-sub">{t.desc}</p>
-              </div>
-              <span className="mp-home-todo-badge">
-                {t.badge && <span className={`mp-home-badge mp-tone-${t.tone}`}>{t.badge}</span>}
-              </span>
-              <button
-                type="button"
-                className={`mp-btn mp-btn-sm mp-home-action ${t.primary ? "mp-btn-primary" : "mp-btn-outline"}`}
-                onClick={() => go(t.to)}
-              >
-                {t.action}
-              </button>
-            </li>
-          ))}
+          {todos.map((t) => {
+            const actionClass = `mp-btn mp-btn-sm mp-home-action ${t.primary ? "mp-btn-primary" : "mp-btn-outline"}`;
+            return (
+              <li key={t.id} className="mp-home-row">
+                {/* 피그마 v8.1: 시점 배지는 제목 오른쪽 칸에, 시점이 없는 할 일은 비워 둠 */}
+                <div className="mp-home-todo-text">
+                  <p className="mp-row-title">{t.title}</p>
+                  <p className="mp-row-sub">{t.desc}</p>
+                </div>
+                <span className="mp-home-todo-badge">
+                  {t.badge && <span className={`mp-home-badge mp-tone-${t.tone}`}>{t.badge}</span>}
+                </span>
+                {/* href: 마이페이지 밖의 화면으로 가는 할 일 */}
+                {t.href ? (
+                  <Link to={t.href} className={actionClass} onClick={scrollTop}>
+                    {t.action}
+                  </Link>
+                ) : (
+                  <button type="button" className={actionClass} onClick={() => go(t.to)}>
+                    {t.action}
+                  </button>
+                )}
+              </li>
+            );
+          })}
           {todos.length === 0 && <li className="mp-empty">{todosFailed ? "할 일을 확인하지 못했어요." : "지금 할 일이 없어요."}</li>}
         </ul>
       </section>
