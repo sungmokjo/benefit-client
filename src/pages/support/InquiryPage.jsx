@@ -71,7 +71,7 @@ function InquiryDone({ inquiry }) {
       <h2 ref={titleRef} tabIndex={-1}>문의를 등록했어요</h2>
       <p>
         {inquiry.replyByEmail
-          ? `답변은 아래 ‘내 문의 내역’에서 볼 수 있고, 이메일(${inquiry.replyEmail})로도 보내드려요.`
+          ? '답변은 아래 ‘내 문의 내역’에서 확인해 주세요. 적어 주신 이메일 주소는 아직 저장되지 않고, 메일도 가지 않아요.'
           : '답변은 아래 ‘내 문의 내역’에서 볼 수 있어요.'}
       </p>
       <dl>
@@ -92,7 +92,7 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
   const [category, setCategory] = useState(() => typeFromParam(params.get('type')));
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [replyByEmail, setReplyByEmail] = useState(true);
+  const [replyByEmail, setReplyByEmail] = useState(false);
   const [replyEmail, setReplyEmail] = useState('');
   const [errors, setErrors] = useState({});
   const [formErrors, setFormErrors] = useState([]);
@@ -320,7 +320,7 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
           <label className="iq-check">
             <input type="checkbox" checked={replyByEmail} aria-disabled={isSubmitting}
               onChange={e => { if (!isSubmitting) { setReplyByEmail(e.target.checked); clearError('replyEmail'); } }} />
-            답변을 이메일로도 받을게요
+            이메일 답변도 원해요
           </label>
           {replyByEmail && (
             <div className="iq-field">
@@ -330,7 +330,7 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
                 placeholder="예) name@example.com"
                 aria-invalid={!!errors.replyEmail} aria-describedby="iq-reply-email-help" />
               <small id="iq-reply-email-help" className={errors.replyEmail ? 'iq-error' : ''}>
-                {errors.replyEmail ?? '네이버·카카오 계정과 다른 이메일도 괜찮아요. 자주 확인하는 주소를 적어 주세요.'}
+                {errors.replyEmail ?? '이메일 답변은 아직 준비 중이라, 적어 주신 주소는 아직 저장되지 않고 메일도 가지 않아요. 답변은 ‘내 문의 내역’에서 확인해 주세요.'}
               </small>
             </div>
           )}
