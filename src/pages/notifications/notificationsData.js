@@ -4,6 +4,7 @@ export const tabs = [
   ['schedule', '일정'],
   ['new', '새 맞춤 정책'],
   ['change', '정책 변경'],
+  ['inquiry', '문의 답변'],
 ];
 
 export const exampleNotifications = [
@@ -36,6 +37,16 @@ export const exampleNotifications = [
     time: '12.17(목) 10:12',
     read: false,
     to: '/benefits/national-scholarship-1',
+  },
+  {
+    id: 'n4',
+    tab: 'inquiry',
+    label: '문의 답변',
+    title: '1:1 문의 답변이 등록됐어요',
+    body: '"소득 구간을 모를 때는 어떻게 하나요?" 문의에 답변이 달렸어요.',
+    time: '12.15(화) 14:05',
+    read: true,
+    to: '/support/inquiry',
   },
   {
     id: 'n5',

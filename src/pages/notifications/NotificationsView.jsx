@@ -11,7 +11,7 @@ export default function NotificationsView({ onReadAll, isReadAllDisabled, toast,
         <div className="nf-title-row">
           <div>
             <h1>알림함</h1>
-            <p className="nf-sub">일정, 새 맞춤 정책, 정책 변경 소식을 모았어요</p>
+            <p className="nf-sub">일정, 새 맞춤 정책, 정책 변경, 문의 답변 소식을 모았어요</p>
           </div>
           {onReadAll && (
             <button type="button" className="sl-btn" onClick={onReadAll} disabled={isReadAllDisabled}>모두 읽음 처리</button>

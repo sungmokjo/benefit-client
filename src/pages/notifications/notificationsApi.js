@@ -13,9 +13,10 @@ const typeInfo = {
   EXTRA_DEADLINE: ['schedule', '일정', '/application-schedule'],
   DOCUMENT_REMINDER: ['schedule', '일정', '/mypage?tab=documents'],
   NEW_MATCH: ['new', '새 맞춤 정책', '/benefits'],
-  REAPPLY: ['new', '새 맞춤 정책', '/benefits'],
+  REAPPLY: ['schedule', '일정', '/benefits'],
   POLICY_CHANGED: ['change', '정책 변경', null],
-  RESULT_ANNOUNCEMENT: ['change', '정책 변경', '/mypage?tab=applications'],
+  RESULT_ANNOUNCEMENT: ['schedule', '일정', '/mypage?tab=applications'],
+  INQUIRY_ANSWERED: ['inquiry', '문의 답변', '/support/inquiry'],
 };
 
 const seoulFormat = new Intl.DateTimeFormat('ko-KR', {
