@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { Alert, Icon, PageHead, UnderlineTabs } from '../benefits/ui/BenefitsUi.jsx';
+import ApiMissed from './ApiMissed.jsx';
 import { tabs, missedBenefits } from './missedData.js';
 import './MissedPage.css';
 
@@ -12,7 +13,15 @@ const typeInfo = {
   retro: ['과거 신청 가능', 'ok', 'calendar-clock'],
 };
 
+// src/api/client.js가 주소를 읽는 방식과 같아야 합니다.
+const hasApi = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '') !== '';
+
+// API 주소가 없는 배포에서는 예시 화면을 보여 줍니다.
 export default function MissedPage() {
+  return hasApi ? <ApiMissed /> : <ExampleMissed />;
+}
+
+function ExampleMissed() {
   const [params, setParams] = useSearchParams();
   const tab = tabs.some(([key]) => key === params.get('tab')) ? params.get('tab') : 'upcoming';
   const [alerts, setAlerts] = useState(() => Object.fromEntries(missedBenefits.map(b => [b.id, !!b.alerted])));
