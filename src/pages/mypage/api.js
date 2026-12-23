@@ -286,6 +286,60 @@ export async function saveConsent({ id, version, term }, agreed) {
   return toConsent(data.consents.find((item) => item.type === id), term);
 }
 
+// ---------- 개인정보 열람·내보내기·삭제·처리 정지 (API-022~025) ----------
+export async function loadPrivacy(signal) {
+  const { data } = await request("/me/privacy", { signal });
+  return data;
+}
+
+// 돌려주는 값: 맞춤 정책을 다시 판정하는지
+export async function deletePrivacyItem(itemKey) {
+  const { data } = await request(`/me/profile/items/${encodeURIComponent(itemKey)}`, { method: "DELETE" });
+  return Boolean(data?.reJudgment);
+}
+
+const toExport = (data) => ({ ...data, expiresAt: formatDate(data.expiresAt, true) });
+
+export async function requestExport(format) {
+  const { data } = await request("/me/privacy/exports", { method: "POST", body: { format } });
+  return toExport(data);
+}
+
+export async function getExport(exportId, signal) {
+  const { data } = await request(`/me/privacy/exports/${exportId}`, { signal });
+  return toExport(data);
+}
+
+// 서버가 준 주소에는 프록시 뒤의 내부 주소가 들어올 수 있어서, 경로만 쓰고 앞부분은 API 주소로 맞춰요
+export function startDownload(downloadUrl) {
+  const { pathname, search } = new URL(downloadUrl, window.location.href);
+  const link = document.createElement("a");
+  link.href = new URL(pathname + search, new URL(import.meta.env.VITE_API_BASE_URL, window.location.href)).href;
+  link.download = "";
+  link.click();
+}
+
+function toSuspension(item) {
+  return {
+    id: item.requestId,
+    content: item.content,
+    status: item.status,
+    result: item.resultMessage,
+    createdAt: formatDate(item.createdAt),
+    dueAt: formatDate(item.dueAt),
+  };
+}
+
+export async function loadSuspensions(signal) {
+  const { data } = await request("/me/privacy/suspension-requests", { signal });
+  return data.map(toSuspension);
+}
+
+export async function requestSuspension(content) {
+  const { data } = await request("/me/privacy/suspension-requests", { method: "POST", body: { content } });
+  return toSuspension(data);
+}
+
 // 상황 입력 화면의 단계 번호(?step=). 서버와 단계 순서가 달라서 단계 이름으로 찾아요
 const formStepOf = ({ step, order }) => formSteps.findIndex((s) => s.serverStep === step) + 1 || order;
 

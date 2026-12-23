@@ -786,6 +786,29 @@ html:has(.mp-root) {
   cursor: not-allowed;
 }
 
+/* ---------- 개인정보 관리: 버튼 아래에 펼쳐지는 내용 (M07) ---------- */
+.mp-panel {
+  scroll-margin-top: 16px;
+  outline: none;
+}
+
+.mp-panel .mp-card .mp-empty {
+  border: 0;
+}
+
+.mp-panel .mp-kv {
+  margin: 18px 0 12px;
+}
+
+.mp-panel .mp-inline-actions {
+  margin-top: 12px;
+}
+
+.mp-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- 신청 현황 (M04) ---------- */
 .mp-tabs {
   display: flex;
