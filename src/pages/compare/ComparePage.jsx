@@ -3,8 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { Alert, Icon, Mark, PageHead, StatusBadge } from '../benefits/ui/BenefitsUi.jsx';
 import { statusLabel } from '../benefits/ui/statusLabel.js';
+import ApiCompare from './ApiCompare.jsx';
 import { rows, savedPolicies, initialCompareIds, MAX_COMPARE } from './compareData.js';
 import './ComparePage.css';
+
+// src/api/client.js가 주소를 읽는 방식과 같아야 합니다.
+const hasApi = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '') !== '';
 
 // 셀: 판정이 있으면 앞에 ✓(충족) 또는 ?(확인 필요)를 붙여요.
 function Cell({ value }) {
@@ -20,7 +24,12 @@ function Cell({ value }) {
   );
 }
 
+// API 주소가 없는 배포에서는 예시 화면을 보여 줍니다.
 export default function ComparePage() {
+  return hasApi ? <ApiCompare /> : <ExampleCompare />;
+}
+
+function ExampleCompare() {
   // 비교 목록은 주소(/compare?ids=a,b)에 담아요. 정책 상세의 "비교 담기"가 이 주소로 보내 줘요.
   const [searchParams, setSearchParams] = useSearchParams();
   const idsParam = searchParams.get('ids');
