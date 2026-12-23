@@ -26,14 +26,20 @@ export const INCOME_RANGES = [
   { label: '1,000만원 이상', min: 10000000, max: null },
 ];
 
-// 학자금 지원구간 (한국장학재단 산정, 1~10구간)
-export const SCHOLARSHIP_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+// 학자금 지원구간 (한국장학재단 산정, 가~마). value는 API의 kosafBracket 값이고, 앞에 있을수록 낮은 구간입니다.
+export const SCHOLARSHIP_LEVELS = [
+  { value: 'GA', label: '가' },
+  { value: 'NA', label: '나' },
+  { value: 'DA', label: '다' },
+  { value: 'RA', label: '라' },
+  { value: 'MA', label: '마' },
+];
 
 // 정책별 소득 기준 (예시 데이터, 실제 기준은 공고문 확인 필요)
 // type: 'median'이면 기준중위소득 %, 'scholarship'이면 학자금 지원구간
 export const POLICIES = [
   { id: 1, name: '서울시 청년월세 지원', typeLabel: '기준중위소득', type: 'median', limit: 150, criteria: '150% 이하' },
-  { id: 2, name: '국가장학금(I유형)', typeLabel: '학자금 지원구간', type: 'scholarship', limit: 9, criteria: '9구간 이하' },
+  { id: 2, name: '국가장학금(I유형)', typeLabel: '학자금 지원구간', type: 'scholarship', limit: 'RA', criteria: '라구간 이하' },
   { id: 3, name: '청년내일저축계좌', typeLabel: '기준중위소득', type: 'median', limit: 100, criteria: '100% 이하 + 근로소득', needsEarnedIncome: true },
   { id: 4, name: '국민취업지원제도 I유형', typeLabel: '기준중위소득', type: 'median', limit: 60, criteria: '60% 이하' },
 ];
