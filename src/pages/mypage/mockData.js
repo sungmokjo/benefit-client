@@ -86,9 +86,9 @@ export const judgeChanges = [
 ];
 
 // M03 관심 정책
-// id는 비교 화면 예시 데이터(compareData.js)와 같아야 비교할 수 있어요. 1번은 그쪽에 없어서 비교에서 빠져요
+// id는 비교 화면 예시 데이터(compareData.js)와 같아야 비교할 수 있어요. 1번은 그쪽에 없어서 비교를 막아요
 export const interestPolicies = [
-  { id: 1, name: "대학생 학자금 대출 이자 지원", org: "서울특별시", status: "high", dday: "D-5", urgent: true, alarm: "시작일·D-7·D-1" },
+  { id: 1, canCompare: false, name: "대학생 학자금 대출 이자 지원", org: "서울특별시", status: "high", dday: "D-5", urgent: true, alarm: "시작일·D-7·D-1" },
   { id: "national-scholarship-1", name: "2027학년도 1학기 국가장학금(I유형)", org: "한국장학재단", status: "check", dday: "D-19", alarm: "시작일·D-7·D-1" },
   { id: "work-scholarship-1", name: "2027년 1학기 근로장학금", org: "한국장학재단", status: "high", dday: "D-19", alarm: "D-1" },
   { id: "seoul-youth-rent", name: "서울시 청년월세 지원", org: "서울특별시", status: "high", dday: "D-26", alarm: "시작일·D-7·D-1" },

@@ -5,10 +5,9 @@ import Icon from "../components/Icon.jsx";
 import { PageHeader, StatusBadge, DdayBadge, LoadView, ActionError } from "../components/ui.jsx";
 import { USE_API, loadInterests, removeFavorite, useLoad } from "../api.js";
 import { interestPolicies } from "../mockData.js";
+import { MAX_COMPARE } from "../../compare/compareData.js";
 
-const MAX_COMPARE = 4;
-
-const compareUrl = (ids) => `/compare?ids=${ids.join(",")}`;
+const compareUrl = (ids) => `/compare?ids=${ids.map(encodeURIComponent).join(",")}`;
 
 function InterestSection() {
   const navigate = useNavigate();
@@ -98,6 +97,7 @@ function InterestSection() {
                     type="checkbox"
                     className="mp-checkbox"
                     checked={selected.includes(p.id)}
+                    disabled={p.canCompare === false}
                     onChange={() => toggleSelect(p.id)}
                     aria-label={`${p.name} 선택`}
                   />
@@ -120,13 +120,25 @@ function InterestSection() {
                 </td>
                 <td className="mp-col-actions">
                   {/* 비교 화면에서 함께 비교할 정책을 더 골라요 */}
-                  <Link
-                    to={compareUrl([p.id])}
-                    className="mp-btn mp-btn-outline mp-btn-xs"
-                    aria-label={`${p.name} 비교`}
-                  >
-                    비교
-                  </Link>
+                  {p.canCompare === false ? (
+                    <button
+                      type="button"
+                      className="mp-btn mp-btn-outline mp-btn-xs"
+                      disabled
+                      aria-label={`${p.name} 비교`}
+                      title="비교할 수 없는 정책이에요"
+                    >
+                      비교
+                    </button>
+                  ) : (
+                    <Link
+                      to={compareUrl([p.id])}
+                      className="mp-btn mp-btn-outline mp-btn-xs"
+                      aria-label={`${p.name} 비교`}
+                    >
+                      비교
+                    </Link>
+                  )}
                   <button
                     type="button"
                     className="mp-bookmark"

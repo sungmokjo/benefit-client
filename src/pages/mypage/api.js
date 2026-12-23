@@ -131,6 +131,7 @@ function toInterest(card) {
     statusLabel: card.statusLabel,
     dday: toDday(card),
     urgent: card.deadlineSoon,
+    canCompare: card.available !== false, // 제공이 중단된 정책은 비교할 수 없어요
   };
 }
 
@@ -285,8 +286,8 @@ export async function saveConsent({ id, version, term }, agreed) {
   return toConsent(data.consents.find((item) => item.type === id), term);
 }
 
-// 상황 입력 화면의 단계 번호(?step=). 서버와 단계 순서가 달라서 단계 이름으로 찾아요. 없으면 1단계예요
-const formStepOf = (serverStep) => Math.max(formSteps.findIndex((s) => s.serverStep === serverStep), 0) + 1;
+// 상황 입력 화면의 단계 번호(?step=). 서버와 단계 순서가 달라서 단계 이름으로 찾아요
+const formStepOf = ({ step, order }) => formSteps.findIndex((s) => s.serverStep === step) + 1 || order;
 
 // ---------- 내 상황 정보 (API-018, 질문 이름은 API-013, 지역 이름은 지역 코드 API) ----------
 const NO_ANSWER = { UNKNOWN: "모름", DECLINED: "응답 안 함" };
@@ -340,11 +341,11 @@ export async function loadSituation(signal) {
   const steps = questions.data.steps
     .filter((step) => step.questions.length > 0)
     .map((step) => ({
-      step: step.order,
-      formStep: formStepOf(step.step),
+      step: formStepOf(step),
       title: step.label,
       rows: step.questions.map((q) => toSituationRow(q, profile.data.answers[step.step]?.[q.key], regions?.data)),
-    }));
+    }))
+    .sort((a, b) => a.step - b.step);
   return { steps, judgedAt: formatDate(summary?.data.judgedAt, true) };
 }
 

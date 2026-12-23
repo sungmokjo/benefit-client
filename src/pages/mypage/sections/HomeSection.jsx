@@ -10,6 +10,8 @@ const CHANGE_STYLE = {
   unmatch: { icon: "x", tone: "red" },
 };
 
+// 예시 데이터에서 홈에 미리 보여 줄 정책 (피그마)
+const MOCK_PREVIEW_IDS = ["national-scholarship-1", "seoul-youth-rent", "k-pass"];
 const MOCK_HOME = { todos: baseTodos, favorites: interestPolicies };
 
 function HomeSection({ go }) {
@@ -36,7 +38,7 @@ function HomeSection({ go }) {
   const { todosFailed } = home.data;
   const favorites = home.data.favorites ?? [];
   const favoritesFailed = home.data.favorites === null;
-  const topInterest = USE_API ? favorites.slice(0, 3) : favorites.filter((p) => [2, 4, 5].includes(p.id));
+  const topInterest = USE_API ? favorites.slice(0, 3) : favorites.filter((p) => MOCK_PREVIEW_IDS.includes(p.id));
 
   return (
     <>

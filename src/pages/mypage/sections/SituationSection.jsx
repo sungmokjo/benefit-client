@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { PageHeader, Card, LoadView } from "../components/ui.jsx";
-import { loadSituation, useLoad } from "../api.js";
+import { USE_API, loadSituation, useLoad } from "../api.js";
 import { situation as mockSteps } from "../mockData.js";
 
 const MOCK_SITUATION = { steps: mockSteps, judgedAt: "2026.12.18 21:04" };
@@ -19,7 +19,7 @@ function SituationSection() {
       action={
         <Link to="/situation" className="mp-btn mp-btn-outline">
           <Icon name="rotate" size={15} />
-          처음부터 다시 입력
+          처음 단계부터 수정
         </Link>
       }
     />
@@ -42,7 +42,7 @@ function SituationSection() {
         <Icon name="info" size={18} />
         <div>
           <p className="mp-notice-title">정보를 바꾸면 영향을 받는 정책만 다시 판정해요</p>
-          <p className="mp-notice-desc">{judgedAt && `마지막 판정 ${judgedAt} · `}바뀐 결과는 마이페이지 홈과 알림으로 알려드려요.</p>
+          <p className="mp-notice-desc">{judgedAt && `마지막 판정 ${judgedAt} · `}수정한 뒤 마지막 단계에서 ‘결과 보기’를 눌러야 다시 판정해요.</p>
         </div>
       </div>
 
@@ -57,7 +57,8 @@ function SituationSection() {
             }
             extra={
               <Link
-                to={`/situation?step=${s.formStep ?? s.step}`}
+                // 예시 데이터는 저장된 답이 없어서 중간 단계로 바로 갈 수 없어요
+                to={USE_API ? `/situation?step=${s.step}` : "/situation"}
                 className="mp-btn mp-btn-outline mp-btn-sm"
                 aria-label={`${s.title} 수정`}
               >
