@@ -203,10 +203,11 @@ function DocumentList({ policyId, checklist, canCheck, onToast }) {
 
   return (
     <>
-      {canCheck && readiness && (
-        <p className="pd-readiness" role="status">내게 필요한 서류 {readiness.total ?? 0}개 중 {readiness.checked ?? 0}개 준비</p>
+      {/* 판정 전에는 서버가 센 서류가 없어 total이 0입니다. */}
+      {canCheck && readiness?.total > 0 && (
+        <p className="pd-readiness" role="status">내게 필요한 서류 {readiness.total}개 중 {readiness.checked ?? 0}개 준비</p>
       )}
-      {canCheck && readiness?.rate != null && <div className="pd-progress"><i style={{ width: `${readiness.rate}%` }} /></div>}
+      {canCheck && readiness?.total > 0 && readiness.rate != null && <div className="pd-progress"><i style={{ width: `${readiness.rate}%` }} /></div>}
       {/* disabled를 쓰면 방금 누른 체크 상자가 포커스를 잃어서 aria-disabled로 잠급니다. */}
       <ul className="pd-doc-list" aria-busy={isSaving}>
         {documents.map(doc => {
@@ -220,7 +221,8 @@ function DocumentList({ policyId, checklist, canCheck, onToast }) {
           );
           return (
             <li key={doc.documentId}>
-              {canCheck ? (
+              {/* 기관이 직접 확인하는 서류는 회원이 준비하지 않아 체크 상자를 두지 않습니다. */}
+              {canCheck && !doc.govCheck ? (
                 <label className="bx-check">
                   <input type="checkbox" checked={checkedById[doc.documentId]} aria-disabled={isSaving}
                     onChange={() => handleToggle(doc.documentId)} />
