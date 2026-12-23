@@ -63,7 +63,9 @@ function answersFromProfile(profile, form) {
     if (child) Object.assign(answers, { sido: sido.name, sigungu: child.name });
   });
   form.steps.flatMap(s => s.questions).forEach(q => {
-    if (q.serverKey && flat[q.serverKey] !== undefined && flat[q.serverKey] !== null) answers[q.id] = flat[q.serverKey];
+    const saved = flat[q.serverKey];
+    // 보완 질문에서 답한 금액은 { mode: 'AMOUNT', amount }로 저장돼 있어서, 입력칸에 보이게 숫자만 꺼내요.
+    if (q.serverKey && saved !== undefined && saved !== null) answers[q.id] = saved.mode === 'AMOUNT' ? saved.amount : saved;
   });
   return answers;
 }
@@ -119,7 +121,9 @@ function toServerAnswers(step, answers, form) {
     }
     const value = answers[q.id];
     if (q.serverKey && value !== undefined && value !== '') {
-      out[q.serverKey] = ['NUMBER', 'AMOUNT'].includes(q.inputType) ? Number(value) : value;
+      // 숫자가 아닌 답(보완 질문의 '모름' { mode: 'UNKNOWN' } 등)은 지워지지 않게 받은 그대로 보내요.
+      const isNumber = ['NUMBER', 'AMOUNT'].includes(q.inputType) && Number.isFinite(Number(value));
+      out[q.serverKey] = isNumber ? Number(value) : value;
     }
   });
   return out;
