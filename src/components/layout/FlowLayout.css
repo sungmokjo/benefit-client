@@ -27,3 +27,8 @@
   .fl-actions > :last-child { padding-right: 0; }
   .fl-body { padding: 28px 0 64px; }
 }
+@media (max-width: 359px) {
+  .fl-actions > * { padding: 0 6px; }
+  .fl-action { font-size: 13px; }
+  .fl-action svg { display: none; }
+}

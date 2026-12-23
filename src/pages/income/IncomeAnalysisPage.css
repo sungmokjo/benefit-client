@@ -121,7 +121,7 @@ body:has(.income-page) { margin: 0; }
 .ia-compare-state .sl-btn { margin-top: 12px; }
 
 @media (max-width: 960px) {
-  .ia-top { grid-template-columns: 1fr; }
+  .ia-top { grid-template-columns: minmax(0, 1fr); }
   .ia-rows > div { grid-template-columns: 1fr; }
   .ia-ratio { font-size: 48px; line-height: 56px; }
   .ia-ratio.is-span { font-size: 32px; }

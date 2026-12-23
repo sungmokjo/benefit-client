@@ -198,7 +198,7 @@ export default function MainPage() {
                   <h2 id="hm-closing-title">이번 주에 마감돼요</h2>
                   <p>신청 기간이 얼마 남지 않은 정책이에요</p>
                 </div>
-                <Link to="/application-schedule" className="hm-more">전체보기 <Icon name="chevron" size={13} /></Link>
+                <Link to="/policies?sort=DEADLINE" className="hm-more">전체보기 <Icon name="chevron" size={13} /></Link>
               </div>
               {closing.length ? (
                 <ul className="hm-list">{closing.map(p => <PolicyRow key={p.policyId ?? p.name} policy={p} />)}</ul>
