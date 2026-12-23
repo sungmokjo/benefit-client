@@ -5,7 +5,7 @@ import useApi from '../../api/useApi.js';
 import RequireAuth from '../../auth/RequireAuth.jsx';
 import { useUser } from '../../auth/session.js';
 import ApiErrorView from '../error/ApiErrorView.jsx';
-import { groupCounts, totalCount } from './classifyData.js';
+import { directionParticle, groupCounts, totalCount } from './classifyData.js';
 import './ClassifyResultPage.css';
 
 // Figma "U10 분류 결과 요약" (02 사용자 — 약관·상황 입력·분류 결과)
@@ -69,8 +69,9 @@ function Result() {
         <p className="cr-sub">
           {data.disclaimer || '입력한 상황과 정책 조건을 하나씩 맞춰 봤어요. 결과는 참고용이고, 최종 지원 여부는 담당 기관 심사로 결정돼요.'}
         </p>
-        {profile?.segmentLabel && (
-          <p className="cr-tags">{user.name}님은<span className="cr-tag">{profile.segmentLabel}</span>으로 분류됐어요</p>
+        {/* DEFAULT('기본')는 해당하는 분류가 없다는 뜻이라 보여 주지 않아요. */}
+        {profile?.segmentLabel && profile.segment !== 'DEFAULT' && (
+          <p className="cr-tags">{user.name}님은<span className="cr-tag">{profile.segmentLabel}</span>{directionParticle(profile.segmentLabel)} 분류됐어요</p>
         )}
 
         <ul className="cr-groups">
