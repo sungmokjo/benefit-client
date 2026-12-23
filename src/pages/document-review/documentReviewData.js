@@ -35,5 +35,12 @@ export const resultInfo = {
 export const privacyRules = [
   '업로드 즉시 주민등록번호 등 고유식별정보를 가려요',
   '원본 파일은 마스킹 후 바로 삭제해요',
-  '마스킹본과 결과는 30일 뒤 자동으로 파기해요',
+  '마스킹본과 결과, 파일 이름은 30일 뒤 자동으로 파기해요',
 ];
+
+// 서버의 결과 값별 [문구, 색]
+export const resultInfoByCode = {
+  MISSING: ['누락', 'danger'],
+  NEEDS_CHECK: ['확인 필요', 'warn'],
+  NO_ISSUE_FOUND: ['형식상 이상 없음', 'ok'],
+};

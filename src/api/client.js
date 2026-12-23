@@ -55,7 +55,7 @@ function toHttpError(status, payload) {
 }
 
 // 백엔드 API를 호출해 { data, meta }를 돌려주고, 실패하면 ApiError를 던집니다. path는 '/'로 시작합니다.
-// JSON 전용입니다. 파일 업로드(FormData)는 지원하지 않습니다.
+// body가 FormData(파일 업로드)면 그대로 보내고, 그 밖에는 JSON으로 보냅니다.
 export async function apiRequest(path, { method = 'GET', query, body, headers, signal } = {}) {
   if (!BASE_URL) {
     throw new ApiError('VITE_API_BASE_URL이 비어 있어요. .env.local을 확인해 주세요.', {
@@ -69,7 +69,10 @@ export async function apiRequest(path, { method = 'GET', query, body, headers, s
 
   // 직렬화 실패는 코드 오류라서 아래 네트워크 오류 처리에 섞이지 않게 밖에서 합니다.
   let requestBody;
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    // boundary가 붙은 Content-Type은 브라우저가 정하므로 직접 설정하지 않습니다.
+    requestBody = body;
+  } else if (body !== undefined) {
     requestBody = JSON.stringify(body);
     requestHeaders.set('Content-Type', 'application/json');
   }
