@@ -1,4 +1,4 @@
-import { api } from '../../api/memberApi.js';
+import { api, pinAccount } from '../../api/memberApi.js';
 import randomId from '../../api/randomId.js';
 import { regions as localRegions } from './regionData.js';
 import { steps as localSteps } from './situationData.js';
@@ -124,6 +124,12 @@ export async function saveStep(step, answers, form) {
 
 // 모든 단계를 저장하고 판정을 요청합니다. 로그인 전에 입력한 답도 여기서 한꺼번에 보내요.
 export async function completeOnboarding(answers, form) {
-  for (const step of form.steps) await saveStep(step, answers, form);
+  // 저장하는 도중 계정이 바뀌면 남은 단계와 판정 요청을 보내지 않아요.
+  const ensureSameAccount = pinAccount();
+  for (const step of form.steps) {
+    ensureSameAccount();
+    await saveStep(step, answers, form);
+  }
+  ensureSameAccount();
   await api.post('/me/onboarding/complete', undefined, { 'Idempotency-Key': randomId() });
 }

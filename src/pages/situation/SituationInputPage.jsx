@@ -51,24 +51,38 @@ function isAnswered(q, a) {
 // 로그아웃하면 session.js가 이 내용을 지워요.
 const DRAFT_KEY = 'hyetaek-situation-draft-v2';
 
-function loadDraft() {
+// 다른 계정이 남긴 초안은 쓰지 않아요. 로그인 전에 입력한 초안(userId 없음)은 로그인 후에도 이어 씁니다.
+function loadDraft(userId) {
   try {
     const draft = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY));
-    if (draft?.answers) return { answers: draft.answers, savedAt: new Date(draft.savedAt) };
+    const isMine = draft?.userId == null || draft.userId === userId;
+    if (draft?.answers && isMine) return { answers: draft.answers, savedAt: new Date(draft.savedAt) };
   } catch {
     // 저장된 내용이 깨졌으면 처음부터 시작해요.
   }
   return { answers: {}, savedAt: null };
 }
 
-function saveDraft(answers) {
+function saveDraft(answers, userId) {
   const savedAt = new Date();
   try {
-    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ answers, savedAt }));
+    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ answers, savedAt, userId }));
   } catch {
     // 저장 공간을 못 쓰는 환경이면 화면 상태로만 유지해요.
   }
   return savedAt;
+}
+
+// 로그인 전 초안을 처음 연 계정의 것으로 남겨요. 입력 내용과 저장 시각은 그대로 둡니다.
+function claimDraft(userId) {
+  try {
+    const draft = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY));
+    if (draft?.answers && draft.userId == null) {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...draft, userId }));
+    }
+  } catch {
+    // 초안을 읽거나 쓸 수 없으면 그대로 둬요.
+  }
 }
 
 // 필수 답이 비어 있는 첫 단계 (없으면 -1)
@@ -187,7 +201,8 @@ function SituationForm({ form, user }) {
   const stepIndex = stepNo - 1;
   const step = steps[stepIndex];
 
-  const [draft] = useState(loadDraft);
+  const userId = user?.userId ?? null;
+  const [draft] = useState(() => loadDraft(userId));
   // 이 탭에서 입력하던 답이 서버에 저장된 답보다 최신이에요.
   const [answers, setAnswers] = useState({ ...form.savedAnswers, ...draft.answers });
   const [savedAt, setSavedAt] = useState(draft.savedAt);
@@ -196,6 +211,10 @@ function SituationForm({ form, user }) {
   const [sending, setSending] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const [confirmExit, setConfirmExit] = useState(false);
+
+  useEffect(() => {
+    if (userId) claimDraft(userId);
+  }, [userId]);
 
   // 주소에 ?step=7 처럼 넣어 앞 단계를 건너뛰면, 답이 빈 첫 단계로 돌려보내요.
   const blockedAt = firstIncompleteStep(steps, answers);
@@ -221,7 +240,7 @@ function SituationForm({ form, user }) {
     const next = { ...answers, [name]: value };
     if (name === 'sido') next.sigungu = '';
     setAnswers(next);
-    setSavedAt(saveDraft(next));
+    setSavedAt(saveDraft(next, userId));
     setSaveError(null);
   }
 
@@ -241,7 +260,7 @@ function SituationForm({ form, user }) {
   }
 
   async function saveNow() {
-    setSavedAt(saveDraft(answers));
+    setSavedAt(saveDraft(answers, userId));
     if (user && !(await sendToServer(() => saveStep(step, answers, form)))) return;
     setToast(user ? '임시 저장했어요.' : '임시 저장했어요. 이 브라우저 탭을 닫기 전까지 이어서 입력할 수 있어요.');
   }

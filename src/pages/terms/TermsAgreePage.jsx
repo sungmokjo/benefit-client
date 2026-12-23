@@ -64,8 +64,13 @@ function TermDoc({ item }) {
   );
 }
 
+// 계정이 바뀌면 동의 내역을 다시 조회하도록, 조회하는 화면 전체를 계정별로 새로 만들어요.
 export default function TermsAgreePage() {
   const user = useUser();
+  return <TermsLoader key={user?.userId ?? 'guest'} user={user} />;
+}
+
+function TermsLoader({ user }) {
   const terms = useApi('/terms', placeholderTerms);
   // 로그인했으면 전에 동의한 내역을 불러와 채워요.
   const mine = useApi(user ? '/me/consents' : null, { data: { consents: [] } });
@@ -76,7 +81,7 @@ export default function TermsAgreePage() {
     return <FlowLayout><p className="sl-wrap ta-loading" role="status">약관을 불러오고 있어요…</p></FlowLayout>;
   }
   if (!hasRequiredTerms(terms.data.items)) return <ApiErrorView error={{ status: 500 }} onRetry={terms.reload} />;
-  return <TermsForm key={user?.userId ?? 'guest'} items={buildTermItems(terms.data.items)} consents={mine.data?.consents ?? []} />;
+  return <TermsForm items={buildTermItems(terms.data.items)} consents={mine.data?.consents ?? []} />;
 }
 
 function TermsForm({ items, consents }) {
