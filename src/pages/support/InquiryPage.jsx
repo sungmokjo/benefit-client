@@ -12,7 +12,7 @@ import './InquiryPage.css';
 // Figma U23 1:1 문의 작성
 const TITLE_MAX = 50;
 const CONTENT_MAX = 1000; // Figma에 글자 수 제한이 없어서 임시로 정했어요. (서버 한도는 제목 100자, 내용 2,000자)
-const EMAIL_MAX = 254;
+const EMAIL_MAX = 320; // 서버 한도
 const FIELDS = ['category', 'title', 'content', 'replyEmail'];
 // 이 기기와 서버의 시계가 조금 달라도 방금 보낸 문의를 찾을 수 있게 두는 여유 시간
 const CLOCK_GAP_MS = 5 * 60 * 1000;
@@ -36,14 +36,14 @@ function normalize(text) {
 
 function isSamePayload(a, b) {
   return a.category === b.category && a.title === b.title && a.content === b.content
-    && a.replyByEmail === b.replyByEmail && a.replyEmail === b.replyEmail;
+    && a.replyEmail === b.replyEmail;
 }
 
-// 내역 응답에는 답변 받을 이메일이 없어서 유형·제목·내용·시각만 비교합니다.
 function isMatch({ payload, startedAt }, inquiry) {
   return inquiry.category === payload.category
     && normalize(inquiry.title) === normalize(payload.title)
     && normalize(inquiry.content) === normalize(payload.content)
+    && normalize(inquiry.replyEmail) === normalize(payload.replyEmail)
     && new Date(inquiry.createdAt).getTime() >= startedAt - CLOCK_GAP_MS;
 }
 
@@ -70,8 +70,8 @@ function InquiryDone({ inquiry }) {
     <section className="iq-form iq-done">
       <h2 ref={titleRef} tabIndex={-1}>문의를 등록했어요</h2>
       <p>
-        {inquiry.replyByEmail
-          ? '답변은 아래 ‘내 문의 내역’에서 확인해 주세요. 적어 주신 이메일 주소는 아직 저장되지 않고, 메일도 가지 않아요.'
+        {inquiry.replyEmail
+          ? '답변이 등록되면 적어 주신 이메일로도 보내드려요. 메일이 오지 않으면 아래 ‘내 문의 내역’에서 확인해 주세요.'
           : '답변은 아래 ‘내 문의 내역’에서 볼 수 있어요.'}
       </p>
       <dl>
@@ -105,7 +105,7 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
   const isSubmittingRef = useRef(false);
   // 등록됐는지 모르는 시도 [{ payload, startedAt }]. 있으면 다시 보내기 전에 내역부터 확인합니다.
   const unknownAttemptsRef = useRef([]);
-  // 앞서 등록됐다고 이미 알린 내역의 inquiryId. 이메일만 고친 다음 시도를 이 내역으로 착각하지 않게 비교에서 뺍니다.
+  // 앞서 등록됐다고 이미 알린 내역의 inquiryId. 같은 내용으로 다시 보낸 시도를 이 내역으로 착각하지 않게 비교에서 뺍니다.
   const notifiedIdsRef = useRef(new Set());
   // 기다리는 동안 화면이 사라지거나(이동·계정 전환) 로그인이 풀렸는지 보내기 직전에 확인합니다.
   const isMountedRef = useRef(false);
@@ -171,7 +171,7 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
       return;
     }
     // 이메일 칸이 숨겨져 있으면 칸 아래에 보여 줄 수 없어 위쪽 오류로 보냅니다.
-    const visibleFields = FIELDS.filter(field => field !== 'replyEmail' || attempt.payload.replyByEmail);
+    const visibleFields = FIELDS.filter(field => field !== 'replyEmail' || attempt.payload.replyEmail);
     const known = error.fieldErrors.filter(({ field }) => visibleFields.includes(field));
     const unknown = error.fieldErrors.filter(({ field }) => !visibleFields.includes(field));
     if (known.length + unknown.length === 0) {
@@ -241,7 +241,6 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
       category,
       title: title.trim(),
       content: content.trim(),
-      replyByEmail,
       ...(replyByEmail && { replyEmail: replyEmail.trim() }),
     };
     const inputErrors = {};
@@ -328,9 +327,10 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
               <input id="iq-reply-email" type="email" ref={replyEmailRef} value={replyEmail} maxLength={EMAIL_MAX} readOnly={isSubmitting} autoComplete="email"
                 onChange={e => { setReplyEmail(e.target.value); clearError('replyEmail'); }}
                 placeholder="예) name@example.com"
-                aria-invalid={!!errors.replyEmail} aria-describedby="iq-reply-email-help" />
+                aria-invalid={!!errors.replyEmail} aria-describedby="iq-reply-email-privacy iq-reply-email-help" />
+              <small id="iq-reply-email-privacy">답변을 보내는 데만 쓰고 문의와 함께 보관해요. 탈퇴하면 지워요.</small>
               <small id="iq-reply-email-help" className={errors.replyEmail ? 'iq-error' : ''}>
-                {errors.replyEmail ?? '이메일 답변은 아직 준비 중이라, 적어 주신 주소는 아직 저장되지 않고 메일도 가지 않아요. 답변은 ‘내 문의 내역’에서 확인해 주세요.'}
+                {errors.replyEmail ?? '답변이 등록되면 이 주소로도 보내드려요. 메일이 오지 않으면 ‘내 문의 내역’에서 확인해 주세요.'}
               </small>
             </div>
           )}
