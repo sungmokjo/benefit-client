@@ -21,6 +21,12 @@
 .tm-box p { margin: 2px 0 0; }
 .tm-box button { border: 0; padding: 0; background: none; color: var(--sl-primary) !important; text-decoration: underline; font-size: 14px; }
 
+/* 공통 태그가 쓰는 색 변수는 혜택 페이지(.bx-page) 안에만 있어서 약관 색으로 이어 줘요. */
+.tm-box .bx-tag { --bx-input: var(--sl-line); --bx-body: var(--sl-text); }
+
+.tm-status { margin: 20px 0; font-size: 15px; color: var(--sl-sub); }
+.tm-content { margin: 0; padding: 20px 0; font-size: 15px; color: #33373b; white-space: pre-line; overflow-wrap: anywhere; }
+
 .tm-sections { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: tm; }
 .tm-sections li { counter-increment: tm; padding: 20px 0; border-bottom: 1px solid #eceef0; }
 .tm-sections li:last-child { border-bottom: 0; }
@@ -29,7 +35,7 @@
 .tm-sections p { margin: 0 0 4px; font-size: 15px; color: #33373b; }
 
 @media print {
-  .tm-side, .tm-doc-head select { display: none; }
+  .tm-side, .tm-doc-head select, .tm-versions-error { display: none; }
   .tm-layout { display: block; }
 }
 @media (max-width: 860px) {
