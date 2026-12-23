@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { startReauth } from "../../../auth/oauth.js";
-import { logout, useUser } from "../../../auth/session.js";
+import { forgetMember, useUser } from "../../../auth/session.js";
 import Icon from "../components/Icon.jsx";
 import { PageHeader, Card, ActionError } from "../components/ui.jsx";
 import { USE_API, reauthenticate, withdraw } from "../api.js";
@@ -62,7 +62,7 @@ function WithdrawSection({ go }) {
     }
     window.alert("탈퇴를 마쳤어요. 그동안 혜택바로를 이용해 주셔서 감사해요.");
     navigate("/", { replace: true });
-    logout();
+    forgetMember(user.userId);
   };
 
   return (
