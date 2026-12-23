@@ -1,6 +1,6 @@
 /* 혜택 비교: 피그마 v7 U14 시안 기준. 배지·안내 상자는 benefits/ui/benefitsUi.css */
 .cp .bx-head { margin-bottom: 32px; }
-.cp-scroll { overflow-x: auto; }
+.cp-scroll { position: relative; overflow-x: auto; }
 
 .cp-table { width: 100%; min-width: 960px; border-collapse: collapse; table-layout: fixed; }
 .cp-table th, .cp-table td { padding: 20px 24px; text-align: left; vertical-align: top; border-top: 1px solid var(--bx-line); }
@@ -42,3 +42,21 @@
 @media (max-width: 1000px) {
   .cp-notes { grid-template-columns: 1fr; }
 }
+
+/* API 화면 */
+.cp-empty .sl-btn + .sl-btn { margin-left: 8px; }
+.cp-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.cp-table td, .cp-name, .cp-section, .cp-pick li div { overflow-wrap: anywhere; }
+.cp-hl { display: inline-block; padding: 0 6px; border-radius: 5px; background: #eef2f7; font-weight: 700; color: var(--bx-navy); }
+.cp-status { margin: 0 0 12px; color: var(--sl-sub); }
+.cp-section { margin-top: 24px; }
+.cp-section h2 { margin: 0 0 12px; font-size: 20px; }
+.cp-section .bx-alert { margin-bottom: 12px; }
+.cp-pairs { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid var(--bx-line); }
+.cp-pairs li { padding: 14px 4px; border-bottom: 1px solid var(--bx-line); }
+.cp-pairs p { margin: 4px 0 0; }
+.cp-pairs blockquote { margin: 8px 0 0; padding-left: 12px; border-left: 3px solid var(--bx-line); color: var(--bx-body); }
+.cp-source { display: flex; flex-wrap: wrap; gap: 12px; font-size: 15px; color: var(--sl-sub); }
+.cp-source a { text-decoration: underline; }
+.cp-modal { max-height: calc(100vh - 40px); margin: auto; border: 0; overflow-y: auto; color: var(--sl-text); text-align: left; }
+.cp-modal::backdrop { background: rgba(0, 0, 0, .5); }
