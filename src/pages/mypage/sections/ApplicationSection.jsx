@@ -66,7 +66,7 @@ function ApplicationSection({ go }) {
       setError("");
       setSaving((prev) => [...prev, id]);
       try {
-        const updated = await updateApplication(id, value);
+        const updated = await updateApplication(id, value, localItems.find((a) => a.id === id)?.name);
         loaded.setData((prev) => prev.map((a) => (a.id === id ? updated : a)));
       } catch (e) {
         setError(e.message);
