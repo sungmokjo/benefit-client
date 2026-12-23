@@ -49,7 +49,14 @@ function isUpcoming({ applyPeriod }) {
   return !!applyPeriod?.start && applyPeriod.start.slice(0, 10) > koreaToday;
 }
 
+// 서버는 마감이 지나면 dDay를 null로 주므로 종료 시각도 함께 봅니다.
+function isAfterEnd({ applyPeriod }) {
+  if (applyPeriod?.alwaysOpen) return false;
+  return new Date(applyPeriod?.end ?? '').getTime() < Date.now();
+}
+
 function deadlineOf(policy) {
+  if (isAfterEnd(policy)) return { text: '마감', tone: 'plain' };
   if (isUpcoming(policy)) return { text: '모집 예정', tone: 'plain' };
   const text = ddayText(policy);
   if (!text.startsWith('D-')) return { text, tone: 'plain' };
