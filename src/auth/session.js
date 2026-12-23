@@ -122,6 +122,20 @@ export function restoreSession() {
   if (read()) refreshAccessToken().catch(() => {});
 }
 
+// 탈퇴를 마친 뒤, 이 브라우저에 남은 그 회원의 정보를 지웁니다. 서버의 로그인은 탈퇴할 때 이미 지워졌어요.
+export function forgetMember(userId) {
+  const nicknames = readJson(window.localStorage, NICKNAMES_KEY) || {};
+  delete nicknames[userId];
+  window.localStorage.setItem(NICKNAMES_KEY, JSON.stringify(nicknames));
+  // 그 사이 다른 탭에서 다른 계정으로 로그인했으면 그 로그인은 남겨요.
+  if (read()?.userId === userId) {
+    clear();
+  } else {
+    setAccessToken(null);
+    removeSituationDraftOf(userId);
+  }
+}
+
 export async function logout() {
   const userId = read()?.userId ?? null;
   try {

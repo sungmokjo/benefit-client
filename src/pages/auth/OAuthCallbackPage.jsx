@@ -20,8 +20,19 @@ async function hasRequiredConsents() {
   }
 }
 
+// 본인 확인이면 로그인하지 않고, 시작한 화면에 인가 코드를 그대로 넘겨요.
+function reauthResult({ from, state, redirectUri, data }, params) {
+  const authorizationCode = params.get('code');
+  const reauth = params.get('error') || !authorizationCode
+    ? { error: '본인 확인을 취소했어요.', data }
+    : { authorizationCode, redirectUri, state, data };
+  return { to: from, state: { reauth } };
+}
+
+// 돌려주는 값: 이동할 주소 또는 { to, state }
 async function finishLogin(params) {
   const pending = takePendingLogin(params.get('state'));
+  if (pending?.isReauth) return reauthResult(pending, params);
   if (params.get('error')) throw new Error('로그인을 취소했어요.');
   const authorizationCode = params.get('code');
   if (!pending || !authorizationCode) throw new Error('로그인 정보를 확인하지 못했어요. 처음부터 다시 시도해 주세요.');
@@ -54,7 +65,11 @@ export default function OAuthCallbackPage() {
   useEffect(() => {
     let ignore = false;
     finishOnce(params).then(
-      to => { if (!ignore) navigate(to, { replace: true }); },
+      next => {
+        if (ignore) return;
+        const { to, state } = typeof next === 'string' ? { to: next } : next;
+        navigate(to, { replace: true, state });
+      },
       e => { if (!ignore) setError(e.message); },
     );
     return () => { ignore = true; };
@@ -64,7 +79,7 @@ export default function OAuthCallbackPage() {
     <FlowLayout>
       <div className="sl-wrap au">
         <section className="au-card au-card-login" aria-live="polite">
-          <h1 className="au-center">{error ? '로그인하지 못했어요' : '로그인하고 있어요'}</h1>
+          <h1 className="au-center">{error ? '로그인하지 못했어요' : '확인하고 있어요'}</h1>
           <p className="au-sub au-center">{error || '잠시만 기다려 주세요.'}</p>
           {error && <Link to="/login" replace className="au-btn au-btn-primary">로그인 화면으로</Link>}
         </section>
