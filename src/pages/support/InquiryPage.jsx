@@ -146,7 +146,7 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
       setSubmitError(messages.unknown);
       return;
     }
-    if (error.status === 401) {
+    if (error.status === 401 || error.code === 'ACCOUNT_CHANGED') {
       setSubmitError(messages.signedOut);
       return;
     }
@@ -172,7 +172,7 @@ function InquiryWorkspace({ isLoggedIn, onSubmitStart, onSubmitEnd, onDiscard })
         registered = unknownAttemptsRef.current.filter(attempt => isRegistered(attempt, recent));
       } catch (error) {
         // 확인하지 못했는데 다시 보내면 같은 문의가 두 번 등록될 수 있습니다.
-        setSubmitError(error.status === 401 ? messages.signedOut : messages.unknown);
+        setSubmitError(error.status === 401 || error.code === 'ACCOUNT_CHANGED' ? messages.signedOut : messages.unknown);
         return error;
       }
       // 계정이 바뀌면 key가 달라져 이 화면도 사라지므로, 다른 사람 이름으로 보내지 않습니다.
@@ -315,7 +315,7 @@ export default function InquiryPage() {
   const user = useUser();
   const userId = user?.userId ?? null;
   // 등록 중에 로그인이 만료되면 useUser()가 먼저 null이 됩니다. 이때만 쓰던 내용을 남기려고 보낸 사람을 기억합니다.
-  // { userId, isFailed } isFailed: 로그인 만료(401)로 등록이 끝난 상태
+  // { userId, isFailed } isFailed: 로그인 만료(401)나 계정 변경(ACCOUNT_CHANGED)으로 등록이 끝난 상태
   const [sender, setSender] = useState(null);
   const [toast, setToast] = useState('');
   const pageTitleRef = useRef(null);
@@ -341,7 +341,7 @@ export default function InquiryPage() {
   function handleSubmitEnd(error) {
     setSender(previous => {
       if (previous?.userId !== userId) return previous;
-      return error?.status === 401 ? { userId, isFailed: true } : null;
+      return error?.status === 401 || error?.code === 'ACCOUNT_CHANGED' ? { userId, isFailed: true } : null;
     });
   }
 
