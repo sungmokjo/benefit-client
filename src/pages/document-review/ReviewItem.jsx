@@ -182,7 +182,7 @@ export default function ReviewItem({
     if (status === 'PROCESSING') return <p>{review.note || '검토하고 있어요.'}</p>;
     if (status === 'DONE') return <Findings review={review} />;
     if (status === 'RETAKE_REQUIRED') {
-      return <p>다시 올려 주세요. 글자가 선택되는 PDF를 권장해요. 사진·스캔본은 지금 인식할 수 없어요.</p>;
+      return <p>{review.note || '글자를 읽지 못했어요. 파일을 확인하고 다시 올려 주세요.'}</p>;
     }
     if (status === 'TYPE_SELECTION_REQUIRED') return <p>{review.note || '어떤 서류인지 골라 다시 올려 주세요.'}</p>;
     return <p>상태를 확인하지 못했어요.</p>;

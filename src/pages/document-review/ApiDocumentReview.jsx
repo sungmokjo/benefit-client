@@ -252,9 +252,7 @@ function ReviewScreen() {
         >
           <p className="dr-drop-title">서류 파일을 끌어다 놓거나 선택하세요</p>
           <p className="dr-drop-help">
-            <strong>지금은 글자가 선택되는 PDF만 검토할 수 있어요.</strong><br />
-            사진(JPG, PNG)·스캔본은 올릴 수 있지만 지금 인식할 수 없고, 보관 개수에는 포함돼요.<br />
-            파일당 10MB 이하 · 정책마다 {MAX_FILES}개까지 · {RETENTION_DAYS}일 보관<br />
+            PDF, JPG, PNG · 파일당 10MB 이하 · 정책마다 {MAX_FILES}개까지 · {RETENTION_DAYS}일 보관<br />
             건강 관련 서류는 민감정보 동의도 필요해요.
           </p>
           <button type="button" className="sl-btn sl-btn-dark" disabled={!canPick} onClick={() => inputRef.current?.click()}>파일 선택</button>
