@@ -792,6 +792,15 @@ html:has(.mp-root) {
   outline: none;
 }
 
+.mp-panel-status {
+  outline: none;
+}
+
+.mp-panel .mp-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .mp-panel .mp-card .mp-empty {
   border: 0;
 }

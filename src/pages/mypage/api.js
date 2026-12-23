@@ -2,7 +2,7 @@
 // VITE_API_BASE_URL이 비어 있으면(예: 아직 서버가 없는 배포 사이트) mockData.js의 예시 데이터를 그대로 보여줘요.
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../api/client.js";
-import { api } from "../../api/memberApi.js";
+import { api, pinAccount } from "../../api/memberApi.js";
 import { steps as formSteps } from "../situation/situationData.js";
 
 export const USE_API = Boolean(import.meta.env.VITE_API_BASE_URL);
@@ -287,14 +287,43 @@ export async function saveConsent({ id, version, term }, agreed) {
 }
 
 // ---------- 개인정보 열람·내보내기·삭제·처리 정지 (API-022~025) ----------
+// 서버 항목 목록에 아직 없어서 이름 대신 영문 키로 오는 항목 (이름은 서버 FollowUpQuestionCatalog와 같음)
+const PRIVACY_ITEM_LABEL = {
+  disability: "장애 여부",
+  veteran: "국가보훈 대상 여부",
+  multicultural: "다문화가정 여부",
+  northKoreanDefector: "북한이탈주민 여부",
+};
+
+function toPrivacyItem(item) {
+  if (item.label !== item.itemKey) return item;
+  return { ...item, label: PRIVACY_ITEM_LABEL[item.itemKey] ?? `그 밖의 입력 정보 (${item.itemKey})` };
+}
+
 export async function loadPrivacy(signal) {
   const { data } = await request("/me/privacy", { signal });
-  return data;
+  return { ...data, items: data.items.map(toPrivacyItem) };
+}
+
+// 상황 입력 화면이 이 탭에 임시 저장한 답 (SituationInputPage.jsx의 DRAFT_KEY). 서버 질문의 답은 itemKey와 같은 이름으로 들어 있어요
+const SITUATION_DRAFT_KEY = "hyetaek-situation-draft-v2";
+
+// 지운 항목이 임시 저장분에 남아 있으면 다음에 상황을 저장할 때 다시 올라가서, 같이 지워요
+function removeSituationDraftAnswer(itemKey) {
+  try {
+    const draft = JSON.parse(window.sessionStorage.getItem(SITUATION_DRAFT_KEY));
+    if (!draft?.answers || !(itemKey in draft.answers)) return;
+    delete draft.answers[itemKey];
+    window.sessionStorage.setItem(SITUATION_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // 읽을 수 없는 임시 저장분은 상황 입력 화면도 쓰지 않아요
+  }
 }
 
 // 돌려주는 값: 맞춤 정책을 다시 판정하는지
 export async function deletePrivacyItem(itemKey) {
   const { data } = await request(`/me/profile/items/${encodeURIComponent(itemKey)}`, { method: "DELETE" });
+  removeSituationDraftAnswer(itemKey);
   return Boolean(data?.reJudgment);
 }
 
@@ -311,12 +340,24 @@ export async function getExport(exportId, signal) {
 }
 
 // 서버가 준 주소에는 프록시 뒤의 내부 주소가 들어올 수 있어서, 경로만 쓰고 앞부분은 API 주소로 맞춰요
-export function startDownload(downloadUrl) {
+function startDownload(exportId, downloadUrl) {
   const { pathname, search } = new URL(downloadUrl, window.location.href);
+  // 주소에 1회용 토큰이 있어서, 정해진 내려받기 경로가 아니면 보내지 않아요
+  if (pathname !== `/api/v1/privacy/exports/${exportId}/download`) {
+    throw new Error("내려받기 주소를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  }
   const link = document.createElement("a");
   link.href = new URL(pathname + search, new URL(import.meta.env.VITE_API_BASE_URL, window.location.href)).href;
   link.download = "";
   link.click();
+}
+
+// 내려받기 주소는 한 번만 쓸 수 있어서, 누를 때마다 새로 받아요
+export async function downloadExport(exportId) {
+  const ensureSameAccount = pinAccount();
+  const { downloadUrl } = await getExport(exportId);
+  ensureSameAccount(); // 주소를 받는 사이 로그아웃하거나 계정이 바뀌었으면 내려받지 않아요
+  startDownload(exportId, downloadUrl);
 }
 
 function toSuspension(item) {

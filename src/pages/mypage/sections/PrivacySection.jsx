@@ -1,5 +1,5 @@
 // M07 개인정보 관리 (PRF-02 열람·내보내기·삭제, ONB-02 동의 관리)
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader, Card, Toggle, IconBubble, LoadView, ActionError } from "../components/ui.jsx";
 import { USE_API, loadConsents, saveConsent, useLoad } from "../api.js";
@@ -47,7 +47,12 @@ function PrivacySection({ go }) {
   const [error, setError] = useState("");
   const [open, setOpen] = useState(null); // 펼친 버튼의 key
   const [exportJob, setExportJob] = useState(null);
-  const close = () => setOpen(null);
+  const buttons = useRef({});
+  // 닫기 버튼이 사라지므로, 펼칠 때 눌렀던 버튼으로 포커스를 돌려줘요
+  const close = () => {
+    buttons.current[open]?.focus();
+    setOpen(null);
+  };
 
   const setConsent = async (consent, on) => {
     if (USE_API && !on && WITHDRAW_WARNING[consent.id] && !window.confirm(WITHDRAW_WARNING[consent.id])) return;
@@ -78,6 +83,9 @@ function PrivacySection({ go }) {
             <button
               type="button"
               className={`mp-btn mp-btn-block ${a.danger ? "mp-btn-danger-outline" : "mp-btn-outline"}`}
+              ref={(el) => {
+                buttons.current[a.key] = el;
+              }}
               aria-expanded={open === a.key}
               onClick={() => setOpen(open === a.key ? null : a.key)}
             >

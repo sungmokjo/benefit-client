@@ -1,15 +1,15 @@
 // M07 개인정보 관리의 버튼 4개를 누르면 카드 아래에 펼쳐지는 내용 (PRF-02)
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, LoadView, ActionError } from "../components/ui.jsx";
 import {
   USE_API,
   deletePrivacyItem,
+  downloadExport,
   getExport,
   loadPrivacy,
   loadSuspensions,
   requestExport,
   requestSuspension,
-  startDownload,
   useLoad,
 } from "../api.js";
 import { privacyOverview, suspensionRequests } from "../mockData.js";
@@ -37,6 +37,17 @@ function Panel({ title, desc, onClose, children }) {
       </Card>
     </div>
   );
+}
+
+// 누른 버튼이 사라지는 동작 뒤에, 키보드 포커스를 결과 문구로 옮겨요
+function useFocusMove() {
+  const ref = useRef(null);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (count > 0) ref.current?.focus();
+  }, [count]);
+  const moveFocus = useCallback(() => setCount((n) => n + 1), []);
+  return [ref, moveFocus];
 }
 
 // 내 정보 열람 (API-022). 서버는 값이 아니라 저장 여부와 목적·보관 기간을 줘요
@@ -94,6 +105,7 @@ export function ExportPanel({ onClose, job, setJob }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [polls, setPolls] = useState(0);
+  const [statusRef, moveFocus] = useFocusMove();
   const waiting = job?.status === "PROCESSING" && polls < MAX_POLLS;
 
   useEffect(() => {
@@ -117,14 +129,19 @@ export function ExportPanel({ onClose, job, setJob }) {
     };
   }, [waiting, polls, job?.exportId, setJob]);
 
+  // 요청하는 동안 버튼을 disabled로 막으면 포커스가 사라져서, aria-disabled로 표시하고 여기서 막아요
   const run = async (task) => {
+    if (busy) return;
     setError("");
     setBusy(true);
     try {
       await task();
     } catch (e) {
       setError(e.message);
-      if (e.code === "EXPORT_EXPIRED") setJob(null);
+      if (e.code === "EXPORT_EXPIRED") {
+        setJob(null);
+        moveFocus();
+      }
     } finally {
       setBusy(false);
     }
@@ -135,15 +152,15 @@ export function ExportPanel({ onClose, job, setJob }) {
       if (!USE_API) throw new Error("예시 화면에서는 파일을 만들 수 없어요.");
       setJob(await requestExport(format));
       setPolls(0);
+      moveFocus();
     });
 
-  // 내려받기 주소는 한 번만 쓸 수 있어서, 누를 때마다 새로 받아요
-  const download = () => run(async () => startDownload((await getExport(job.exportId)).downloadUrl));
+  const download = () => run(() => downloadExport(job.exportId));
 
   return (
     <Panel title="내보내기" desc="파일에 소득 같은 민감한 정보가 들어 있어요. 여럿이 쓰는 기기에서는 받지 마세요." onClose={onClose}>
       <ActionError message={error} />
-      <div role="status">
+      <div ref={statusRef} tabIndex={-1} role="status" className="mp-panel-status">
         {waiting && <p className="mp-row-sub">파일을 만들고 있어요…</p>}
         {job?.status === "PROCESSING" && !waiting && <p className="mp-row-sub">아직 파일을 만들고 있어요. 잠시 후 확인해 주세요.</p>}
         {job?.status === "READY" && <p className="mp-row-sub">파일이 준비됐어요. {job.expiresAt}까지 받을 수 있어요.</p>}
@@ -151,7 +168,7 @@ export function ExportPanel({ onClose, job, setJob }) {
       </div>
       <div className="mp-inline-actions">
         {job?.status === "READY" && (
-          <button type="button" className="mp-btn mp-btn-primary" disabled={busy} onClick={download}>
+          <button type="button" className="mp-btn mp-btn-primary" aria-disabled={busy} onClick={download}>
             내려받기
           </button>
         )}
@@ -162,6 +179,7 @@ export function ExportPanel({ onClose, job, setJob }) {
             onClick={() => {
               setError("");
               setPolls(0);
+              moveFocus();
             }}
           >
             다시 확인
@@ -169,10 +187,10 @@ export function ExportPanel({ onClose, job, setJob }) {
         )}
         {job?.status !== "PROCESSING" && (
           <>
-            <button type="button" className="mp-btn mp-btn-outline" disabled={busy} onClick={() => create("CSV")}>
+            <button type="button" className="mp-btn mp-btn-outline" aria-disabled={busy} onClick={() => create("CSV")}>
               CSV(엑셀) 파일 만들기
             </button>
-            <button type="button" className="mp-btn mp-btn-outline" disabled={busy} onClick={() => create("JSON")}>
+            <button type="button" className="mp-btn mp-btn-outline" aria-disabled={busy} onClick={() => create("JSON")}>
               JSON 파일 만들기
             </button>
           </>
@@ -188,8 +206,10 @@ export function DeletePanel({ onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  const [doneRef, moveFocus] = useFocusMove();
 
   const remove = async (item) => {
+    if (busy) return;
     if (!window.confirm(`'${item.label}' 정보를 지울까요? 되돌릴 수 없고, 맞춤 정책 결과가 달라질 수 있어요.`)) return;
     setError("");
     setDone("");
@@ -201,6 +221,7 @@ export function DeletePanel({ onClose }) {
         items: prev.items.map((i) => (i.itemKey === item.itemKey ? { ...i, stored: false } : i)),
       }));
       setDone(`'${item.label}' 정보를 지웠어요.${rejudging ? " 맞춤 정책을 다시 판정하고 있어요." : ""}`);
+      moveFocus();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -216,7 +237,7 @@ export function DeletePanel({ onClose }) {
       onClose={onClose}
     >
       <ActionError message={error} />
-      <p className="mp-row-sub" role="status">
+      <p ref={doneRef} tabIndex={-1} className="mp-row-sub mp-panel-status" role="status">
         {done}
       </p>
       {privacy.status !== "ready" ? (
@@ -234,7 +255,7 @@ export function DeletePanel({ onClose }) {
               <button
                 type="button"
                 className="mp-btn mp-btn-danger-outline mp-btn-sm"
-                disabled={busy}
+                aria-disabled={busy}
                 aria-label={`${item.label} 삭제`}
                 onClick={() => remove(item)}
               >
@@ -260,9 +281,12 @@ export function SuspendPanel({ onClose }) {
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [done, setDone] = useState("");
+  const [doneRef, moveFocus] = useFocusMove();
 
   const submit = async (event) => {
     event.preventDefault();
+    if (busy) return;
     const text = content.trim();
     if (!text) {
       setError("정지를 원하는 처리와 이유를 적어 주세요.");
@@ -276,9 +300,14 @@ export function SuspendPanel({ onClose }) {
         : { id: Date.now(), content: text, status: "RECEIVED", createdAt: "2026.12.19", dueAt: "2026.12.29" };
       requests.setData((prev) => [created, ...prev]);
       setContent("");
+      setDone("처리 정지 요청을 접수했어요.");
+      moveFocus();
     } catch (e) {
       setError(e.message);
-      if (e.code === "SUSPENSION_REQUEST_IN_PROGRESS") requests.reload(); // 다른 탭에서 보낸 요청을 보여줘요
+      if (e.code === "SUSPENSION_REQUEST_IN_PROGRESS") {
+        requests.reload(); // 다른 탭에서 보낸 요청을 보여줘요
+        moveFocus();
+      }
     } finally {
       setBusy(false);
     }
@@ -291,12 +320,15 @@ export function SuspendPanel({ onClose }) {
       onClose={onClose}
     >
       <ActionError message={error} />
+      <p ref={doneRef} tabIndex={-1} className="mp-row-sub mp-panel-status" role="status">
+        {done}
+      </p>
       {requests.status !== "ready" ? (
         <LoadView {...requests} />
       ) : (
         <>
           {requests.data.some((r) => r.status === "RECEIVED") ? (
-            <p className="mp-row-sub" role="status">
+            <p className="mp-row-sub">
               처리 중인 요청이 있어요. 결과가 나온 뒤 다시 요청할 수 있어요.
             </p>
           ) : (
@@ -311,7 +343,7 @@ export function SuspendPanel({ onClose }) {
                 onChange={(e) => setContent(e.target.value)}
               />
               <div className="mp-inline-actions">
-                <button type="submit" className="mp-btn mp-btn-danger-outline" disabled={busy}>
+                <button type="submit" className="mp-btn mp-btn-danger-outline" aria-disabled={busy}>
                   처리 정지 요청하기
                 </button>
               </div>
