@@ -5,7 +5,7 @@ import { termsDocs } from './policyDocsData.js';
 
 export const requiredTypes = ['TERMS', 'PRIVACY_REQUIRED'];
 
-export const signupSteps = ['계정 만들기', '이메일 인증', '약관 동의', '내 상황 입력'];
+export const signupSteps = ['계정 만들기', '약관 동의', '내 상황 입력'];
 
 // 서버에는 없는 항목. 화면에서 확인만 하고 서버로 보내지 않아요.
 const ageItem = {

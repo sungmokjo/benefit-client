@@ -224,7 +224,7 @@ export const situation = [
 // M06 알림 설정 (NTF-02, NTF-03)
 // 화면 알림 분류 5개 — id는 API-052/053 categories 키와 같음 (알림함 항목의 category는 서버가 계산해서 줌)
 export const notifyTypes = [
-  { id: "applicationSchedule", title: "신청 일정", desc: "관심 정책의 시작일, 마감 7일 전, 1일 전", on: true }, // APPLICATION_SCHEDULE
+  { id: "applicationSchedule", title: "신청 일정", desc: "관심 정책의 시작일, 마감 7일 전, 3일 전, 1일 전", on: true }, // APPLICATION_SCHEDULE
   { id: "extraDeadline", title: "정책별 추가 마감", desc: "서류 제출·가구원 동의처럼 마감이 여러 개인 경우 각각", on: true }, // EXTRA_DEADLINE
   { id: "newMatch", title: "새 맞춤 정책", desc: "새로 신청 가능성이 높아진 정책을 하루 한 번 묶어서", on: true }, // NEW_MATCH
   { id: "policyChanged", title: "정책 내용 변경", desc: "관심 정책의 기간·조건이 바뀌었을 때", on: true }, // POLICY_CHANGED

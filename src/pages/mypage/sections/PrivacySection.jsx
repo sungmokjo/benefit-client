@@ -108,7 +108,7 @@ function PrivacySection({ go }) {
           {consents.data.some((c) => c.required && c.outdated) && (
             <p className="mp-partial-error">
               필수 약관이 바뀌었어요. 다시 동의해야 선택 동의도 바꿀 수 있어요.{" "}
-              <Link to="/signup/terms" className="mp-link">
+              <Link to="/signup/terms" state={{ from: "/mypage?tab=privacy" }} className="mp-link">
                 약관 다시 동의하기
               </Link>
             </p>

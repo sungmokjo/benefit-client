@@ -2,7 +2,7 @@
 .ta { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 520px); justify-content: center; align-items: start; gap: 24px; }
 
 .ta-form { padding: 32px 36px 36px; border: 1px solid var(--sl-line); border-top: 2px solid var(--sl-line-strong); background: #fff; }
-.ta-steps { grid-template-columns: repeat(4, 1fr); margin-bottom: 28px; }
+.ta-steps { grid-template-columns: repeat(3, 1fr); margin-bottom: 28px; }
 .ta h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
 .ta-sub { margin: 4px 0 24px; color: var(--sl-sub); }
 

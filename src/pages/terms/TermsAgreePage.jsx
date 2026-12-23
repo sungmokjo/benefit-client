@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import FlowLayout from '../../components/layout/FlowLayout.jsx';
 import { api } from '../../api/memberApi.js';
 import useApi from '../../api/useApi.js';
@@ -13,7 +13,17 @@ import './TermsAgreePage.css';
 // Figma "U08 약관 동의" (02 사용자 — 약관·상황 입력·분류 결과)
 // 왼쪽: 동의 항목, 오른쪽: '보기'를 누른 약관 내용 (처음에는 개인정보 수집·이용 동의)
 
-const CURRENT_STEP = 2; // 0부터 셈: 3. 약관 동의
+const CURRENT_STEP = 1; // 0부터 셈: 2. 약관 동의
+
+// 바뀐 약관에 다시 동의한 회원은 상황을 이미 입력했으므로, 보던 화면으로 돌려보내요. 확인하지 못하면 상황 입력으로 가요.
+async function pathAfterConsent(from) {
+  try {
+    const { data } = await api.get('/me/profile');
+    return data?.onboardingStatus === 'COMPLETED' ? from ?? '/' : '/situation';
+  } catch {
+    return '/situation';
+  }
+}
 
 function TermDoc({ item }) {
   const { doc } = item;
@@ -86,6 +96,7 @@ function TermsLoader({ user }) {
 
 function TermsForm({ items, consents }) {
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
   const user = useUser();
   // 전에 동의한 적이 없는 항목은 모두 비워 둡니다(미리 체크해 두지 않음).
   const [checked, setChecked] = useState(() => initialChecked(items, consents));
@@ -112,7 +123,7 @@ function TermsForm({ items, consents }) {
     setFailure('');
     try {
       await api.put('/me/consents', { consents: consentsToSend(items, consents, checked) });
-      navigate('/situation');
+      navigate(await pathAfterConsent(from));
     } catch (error) {
       setFailure(error.message);
       setSending(false);
