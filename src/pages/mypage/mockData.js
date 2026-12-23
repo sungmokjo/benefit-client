@@ -86,13 +86,14 @@ export const judgeChanges = [
 ];
 
 // M03 관심 정책
+// id는 비교 화면 예시 데이터(compareData.js)와 같아야 비교할 수 있어요. 1번은 그쪽에 없어서 비교를 막아요
 export const interestPolicies = [
-  { id: 1, name: "대학생 학자금 대출 이자 지원", org: "서울특별시", status: "high", dday: "D-5", urgent: true, alarm: "시작일·D-7·D-1" },
-  { id: 2, name: "2027학년도 1학기 국가장학금(I유형)", org: "한국장학재단", status: "check", dday: "D-19", alarm: "시작일·D-7·D-1" },
-  { id: 3, name: "2027년 1학기 근로장학금", org: "한국장학재단", status: "high", dday: "D-19", alarm: "D-1" },
-  { id: 4, name: "서울시 청년월세 지원", org: "서울특별시", status: "high", dday: "D-26", alarm: "시작일·D-7·D-1" },
-  { id: 5, name: "K-패스 청년 대중교통비 환급", org: "국토교통부", status: "high", dday: "상시", alarm: "알림 없음" },
-  { id: 6, name: "청년 마음건강 지원", org: "보건복지부", status: "upcoming", dday: "상시", alarm: "모집 시작" },
+  { id: 1, canCompare: false, name: "대학생 학자금 대출 이자 지원", org: "서울특별시", status: "high", dday: "D-5", urgent: true, alarm: "시작일·D-7·D-1" },
+  { id: "national-scholarship-1", name: "2027학년도 1학기 국가장학금(I유형)", org: "한국장학재단", status: "check", dday: "D-19", alarm: "시작일·D-7·D-1" },
+  { id: "work-scholarship-1", name: "2027년 1학기 근로장학금", org: "한국장학재단", status: "high", dday: "D-19", alarm: "D-1" },
+  { id: "seoul-youth-rent", name: "서울시 청년월세 지원", org: "서울특별시", status: "high", dday: "D-26", alarm: "시작일·D-7·D-1" },
+  { id: "k-pass", name: "K-패스 청년 대중교통비 환급", org: "국토교통부", status: "high", dday: "상시", alarm: "알림 없음" },
+  { id: "youth-mind-health", name: "청년 마음건강 지원", org: "보건복지부", status: "upcoming", dday: "상시", alarm: "모집 시작" },
 ];
 
 // M04 신청 현황 (MY-01 진행 상태)

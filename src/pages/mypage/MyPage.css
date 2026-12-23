@@ -782,6 +782,10 @@ html:has(.mp-root) {
   flex-shrink: 0;
 }
 
+.mp-checkbox:disabled {
+  cursor: not-allowed;
+}
+
 /* ---------- 신청 현황 (M04) ---------- */
 .mp-tabs {
   display: flex;
