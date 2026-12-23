@@ -131,7 +131,9 @@ function toServerAnswers(step, answers, form) {
 
 export async function saveStep(step, answers, form) {
   const body = toServerAnswers(step, answers, form);
-  if (Object.keys(body).length) await api.put(`/me/onboarding/steps/${step.serverStep}`, { answers: body });
+  // 답을 모두 지웠을 때도 보내야 서버에 남은 예전 답이 지워져요. 한 번도 답하지 않은 단계는 보내지 않아요.
+  const wasAnswered = step.questions.some(q => q.serverKey && answers[q.id] !== undefined);
+  if (Object.keys(body).length || wasAnswered) await api.put(`/me/onboarding/steps/${step.serverStep}`, { answers: body });
 }
 
 // 모든 단계를 저장하고 판정을 요청합니다. 로그인 전에 입력한 답도 여기서 한꺼번에 보내요.
