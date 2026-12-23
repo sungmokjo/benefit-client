@@ -1,24 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
+import ApiSchedule from './ApiSchedule.jsx';
+import Icon from './ScheduleIcon.jsx';
+import { buildMonth, dDay, parseKey, shortDate, toKey, urgency, weekdays } from './scheduleFormat.js';
 import { BASE_DATE, scheduleEvents, eventTypes } from './schedulePageData.js';
 import './SchedulePage.css';
-
-// 아이콘은 Figma U16 화면에 쓰인 것과 같은 모양이에요 (선 굵기 1.6).
-const paths = {
-  left: <path d="m15 18-6-6 6-6" />,
-  right: <path d="m9 18 6-6-6-6" />,
-  settings: <><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></>,
-  bellOn: <><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M22 8c0-2.3-.8-4.3-2-6" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /><path d="M4 2C2.8 3.7 2 5.7 2 8" /></>,
-  bellOff: <><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /><path d="m2 2 20 20" /><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" /></>,
-};
-
-function Icon({ name, size = 20 }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
-}
-
-const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
-const DAY = 24 * 60 * 60 * 1000;
 
 // 일정 제목: 누르면 그 정책의 상세 설명으로 이동해요.
 function EventLink({ event }) {
@@ -28,30 +15,15 @@ function EventLink({ event }) {
   return <Link className="sch-event-link" to={to} onClick={scrollTop}>{event.title}</Link>;
 }
 
-function toKey(date) {
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${m}-${d}`;
+// src/api/client.js가 주소를 읽는 방식과 같아야 합니다.
+const hasApi = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '') !== '';
+
+// API 주소가 없는 배포에서는 예시 화면을 보여 줍니다.
+export default function SchedulePage() {
+  return hasApi ? <ApiSchedule /> : <ExampleSchedule />;
 }
 
-function parseKey(key) {
-  const [y, m, d] = key.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function shortDate(key) {
-  const date = parseKey(key);
-  return `${date.getMonth() + 1}.${date.getDate()}(${weekdays[date.getDay()]})`;
-}
-
-// 달력에 보이는 6주(42칸)의 날짜를 만듭니다. 일요일부터 시작합니다.
-function buildMonth(year, month) {
-  const first = new Date(year, month, 1);
-  const start = new Date(year, month, 1 - first.getDay());
-  return Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
-}
-
-function SchedulePage() {
+function ExampleSchedule() {
   // 목업 데이터 기간에 맞춰 기준일을 고정합니다 (schedulePageData.js의 BASE_DATE).
   const today = useMemo(() => parseKey(BASE_DATE), []);
   const todayKey = toKey(today);
@@ -96,16 +68,6 @@ function SchedulePage() {
 
   function toggleNotify(id) {
     setEvents(list => list.map(event => event.id === id ? { ...event, notify: !event.notify } : event));
-  }
-
-  function dDay(key) {
-    const diff = Math.round((parseKey(key) - today) / DAY);
-    return diff === 0 ? 'D-DAY' : diff > 0 ? `D-${diff}` : `D+${-diff}`;
-  }
-
-  function urgency(key) {
-    const diff = Math.round((parseKey(key) - today) / DAY);
-    return diff >= 0 && diff <= 7 ? 'urgent' : 'normal';
   }
 
   const selectedEvents = selectedKey ? byDate[selectedKey] || [] : [];
@@ -169,7 +131,7 @@ function SchedulePage() {
           <section className="sch-card">
             <h3>다가오는 일정</h3>
             {upcoming.length ? <ul className="sch-upcoming">{upcoming.map(event => <li key={event.id}>
-              <span className={`sch-dday ${urgency(event.date)}`}>{dDay(event.date)}</span>
+              <span className={`sch-dday ${urgency(event.date, todayKey)}`}>{dDay(event.date, todayKey)}</span>
               <div><b><EventLink event={event} /></b><small>{shortDate(event.date)}{event.time && ` ${event.time}`}</small></div>
               <button className={`sch-notify${event.notify ? ' on' : ''}`} aria-pressed={event.notify} aria-label={`${event.title} 알림 ${event.notify ? '끄기' : '켜기'}`} title={event.notify ? '알림 켜짐' : '알림 꺼짐'} onClick={() => toggleNotify(event.id)}><Icon name={event.notify ? 'bellOn' : 'bellOff'} size={18} /></button>
             </li>)}</ul> : <p className="sch-empty">다가오는 일정이 없어요.</p>}
@@ -189,5 +151,3 @@ function SchedulePage() {
     </section></div>}
   </SiteLayout>;
 }
-
-export default SchedulePage;
