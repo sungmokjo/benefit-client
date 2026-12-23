@@ -56,7 +56,9 @@ export function startSocialLogin(provider, from) {
 // 로그인은 바뀌지 않고 from 화면으로 돌아와요. 그 화면은 location.state.reauth로 결과를 받아요.
 //   성공: { authorizationCode, redirectUri, state, data }  → POST /auth/reauthenticate에 보내요
 //   취소: { error, data }
-// data: 돌아온 뒤에도 필요한 값(작성하던 내용 등)
+// data: 돌아온 뒤에도 필요한 값(작성하던 내용 등). userId를 넣어 두고, 돌아왔을 때 계정이 다르면 결과를 버려 주세요.
+// 한계: 카카오톡 인앱 브라우저에서는 prompt=login이 동작하지 않아 로그인 창 없이 돌아올 수 있어요.
+//       서버도 같은 소셜 계정인지만 보고, 방금 다시 로그인했는지는 확인하지 않아요.
 export function startReauth(provider, from, data) {
   return openSocialLogin(provider, { from, isReauth: true, data }, providers[provider].reauthQuery);
 }
