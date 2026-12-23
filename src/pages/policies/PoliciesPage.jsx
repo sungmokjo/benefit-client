@@ -12,18 +12,22 @@ import './PoliciesPage.css';
 const PAGE_SIZE = 10;
 const PAGE_BUTTONS = 5;
 const FILTER_KEYS = ['category', 'policyType', 'region', 'segment'];
+// 서버의 정렬 코드. 빈 값은 서버 기본값(최신 등록순)이에요.
+const SORT_LABELS = { '': '최신순', DEADLINE: '마감 가까운 순' };
 const EXCLUDED_STATUSES = ['NOT_ELIGIBLE', 'PARTIAL'];
 
 // 검색 조건은 모두 주소에 둬요. 홈의 분류 카드는 코드 대신 한글 이름(?category=장학금)으로 들어와요.
 function readConditions(params) {
   const category = params.get('category') ?? '';
   const page = params.get('page') ?? '';
+  const sort = params.get('sort') ?? '';
   return {
     q: (params.get('q') ?? '').trim(),
     category: homeCategories.find(c => c.label === category)?.code ?? category,
     policyType: params.get('policyType') ?? '',
     region: params.get('region') ?? '',
     segment: params.get('segment') ?? '',
+    sort: Object.hasOwn(SORT_LABELS, sort) ? sort : '',
     page: /^[1-9]\d{0,5}$/.test(page) ? Number(page) : 1,
   };
 }
@@ -36,9 +40,9 @@ function toSearch({ page, ...conditions }) {
   return withoutEmpty({ ...conditions, page: page > 1 ? page : '' });
 }
 
-function toApiPath({ q, category, policyType, region, segment, page }) {
+function toApiPath({ q, category, policyType, region, segment, sort, page }) {
   const query = withoutEmpty({
-    keyword: q, category, policyType, regionCode: region, segment, page: page - 1, size: PAGE_SIZE,
+    keyword: q, category, policyType, regionCode: region, segment, sort, page: page - 1, size: PAGE_SIZE,
   });
   return `/policies?${query}`;
 }
@@ -168,7 +172,7 @@ function PolicyItem({ policy, categoryLabel, onToast }) {
   );
 }
 
-function PolicyResults({ conditions, categoryLabels, onPageChange, onReset, onToast }) {
+function PolicyResults({ conditions, categoryLabels, onPageChange, onSortChange, onReset, onToast }) {
   const [lastTotalPages, setLastTotalPages] = useState(0);
   const resultsRef = useRef(null);
   const { page } = conditions;
@@ -210,6 +214,8 @@ function PolicyResults({ conditions, categoryLabels, onPageChange, onReset, onTo
           {isLoading && '정책을 불러오고 있어요.'}
           {isReady && `검색 결과 ${meta.totalElements.toLocaleString('ko-KR')}개`}
         </p>
+        <SelectBox label="정렬" value={conditions.sort} onChange={onSortChange}
+          options={Object.keys(SORT_LABELS)} format={code => SORT_LABELS[code]} />
       </div>
 
       {hasFailed && (
@@ -310,7 +316,7 @@ export default function PoliciesPage() {
           <FilterPanel conditions={conditions} options={options} regions={regions} onChange={changeFilters} onReset={resetFilters} />
           {/* 판정과 관심 여부는 사람마다 달라서, 로그인이 바뀌면 목록을 새로 불러옵니다. */}
           <PolicyResults key={user?.userId ?? 'guest'} conditions={conditions} categoryLabels={categoryLabels}
-            onPageChange={page => setParams(toSearch({ ...conditions, page }))} onReset={resetFilters} onToast={setToast} />
+            onPageChange={page => setParams(toSearch({ ...conditions, page }))} onSortChange={sort => changeFilters({ sort })} onReset={resetFilters} onToast={setToast} />
         </div>
 
         <SatisfactionSurvey />

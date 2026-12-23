@@ -25,7 +25,7 @@
 /* 내게 맞는 정책: 탭 + 선택 상자 */
 .bp-list-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .bp-list-head .bx-tabs { flex: 1; }
-.bp-selects { display: flex; gap: 12px; }
+.bp-selects { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* 목록 */
 .bp-box { margin-top: 16px; overflow: hidden; }

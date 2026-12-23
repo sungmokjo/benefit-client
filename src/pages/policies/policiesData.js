@@ -146,7 +146,7 @@ const examplePolicies = [
 const normalize = text => text.replace(/\s+/g, '').toLowerCase();
 
 // 서버 대신 검색·필터·쪽 나누기를 적용한 예시 응답을 만듭니다. page는 1부터 셉니다.
-export function findPlaceholderPolicies({ q, category, policyType, region, segment, page }, size) {
+export function findPlaceholderPolicies({ q, category, policyType, region, segment, sort, page }, size) {
   const keyword = normalize(q);
   const found = examplePolicies.filter(p => (
     (!keyword || [p.name, p.organization, p.keywords].some(text => normalize(text).includes(keyword)))
@@ -155,6 +155,7 @@ export function findPlaceholderPolicies({ q, category, policyType, region, segme
     && (!region || !p.regionCode || p.regionCode === region)
     && (!segment || p.segments.includes(segment))
   ));
+  if (sort === 'DEADLINE') found.sort((a, b) => (a.dDay ?? Infinity) === (b.dDay ?? Infinity) ? 0 : (a.dDay ?? Infinity) - (b.dDay ?? Infinity));
   return {
     data: found.slice((page - 1) * size, page * size),
     meta: { page: page - 1, size, totalElements: found.length, totalPages: Math.ceil(found.length / size) },
