@@ -29,10 +29,12 @@ export function setSessionUserIdReader(reader) {
 }
 
 function accountChangedError() {
-  const message = readSessionUserId() === null
+  // 로그인이 만료된 경우만 401이에요. 계정이 바뀐 경우는 화면이 '로그인 필요'로 안내하지 않게 409로 나눠요.
+  const isSignedOut = readSessionUserId() === null;
+  const message = isSignedOut
     ? '로그인이 만료됐어요. 다시 로그인해 주세요.'
     : '로그인한 계정이 바뀌어 요청을 보내지 않았어요. 화면을 새로고침한 뒤 다시 시도해 주세요.';
-  return new ApiError(message, { status: 401, code: 'ACCOUNT_CHANGED' });
+  return new ApiError(message, { status: isSignedOut ? 401 : 409, code: 'ACCOUNT_CHANGED' });
 }
 
 // /me/account 응답에서 계정을 확인하지 못하면 로그아웃하지 않고 실패로 알려요.
