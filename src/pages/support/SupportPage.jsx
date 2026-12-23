@@ -1,12 +1,72 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../../api/client.js';
+import useApi from '../../api/useApi.js';
+import { useUser } from '../../auth/session.js';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey, SiteIcon } from '../../components/layout/SiteLayout.jsx';
-import { inquiryStatus, myInquiries, placeholderFaqs } from './supportData.js';
+import { formatDate, inquiryStatus, isApiConfigured, typeLabel } from './inquiryData.js';
+import { placeholderFaqs, placeholderInquiries } from './supportData.js';
 import './SupportPage.css';
+
+// 최근 문의 3건. 제목을 누르면 1:1 문의 화면의 내역으로 갑니다.
+function MyInquiries() {
+  const location = useLocation();
+  const user = useUser();
+  const titleRef = useRef(null);
+  const canLoad = !isApiConfigured || !!user;
+  const { data, error, loading, reload } = useApi(canLoad ? '/me/inquiries?page=0&size=3' : null, placeholderInquiries);
+  const inquiries = data ?? [];
+
+  function handleRetry() {
+    reload();
+    // 누른 버튼이 사라지므로 키보드 포커스를 이 영역에 남겨 둡니다.
+    titleRef.current?.focus();
+  }
+
+  return (
+    <section className="cs-box">
+      <div className="cs-box-head">
+        <h2 ref={titleRef} tabIndex={-1}>내 문의</h2>
+        <Link className="sl-btn sl-btn-primary cs-ask" to="/support/inquiry">1:1 문의하기</Link>
+      </div>
+      {!canLoad && (
+        <p className="cs-mine-note">
+          <Link to="/login" state={{ from: location.pathname + location.search }}>로그인</Link>하면 내 문의와 답변을 볼 수 있어요.
+        </p>
+      )}
+      <div role="status">
+        {loading && <p className="cs-mine-note">내 문의를 불러오고 있어요.</p>}
+        {canLoad && !loading && !error && inquiries.length === 0 && <p className="cs-mine-note">아직 등록한 문의가 없어요.</p>}
+      </div>
+      {error && (
+        <div className="cs-mine-note">
+          <p role="alert">내 문의를 불러오지 못했어요.</p>
+          <button type="button" className="sl-btn cs-retry" onClick={handleRetry}>다시 시도</button>
+        </div>
+      )}
+      {inquiries.length > 0 && (
+        <ul className="cs-mine">
+          {inquiries.map(inquiry => {
+            const { label, tone } = inquiryStatus[inquiry.status] ?? inquiryStatus.RECEIVED;
+            return (
+              <li key={inquiry.inquiryId}>
+                <div className="cs-mine-meta">
+                  <span className={`sl-label sl-label-${tone}`}>{label}</span>
+                  <span>{formatDate(inquiry.createdAt).slice(5)}</span>
+                </div>
+                <p>{isApiConfigured ? <Link to="/support/inquiry#iq-history">{inquiry.title}</Link> : inquiry.title}</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 // Figma U22 고객센터 (FAQ·내 문의)
 export default function SupportPage() {
+  const user = useUser();
   const [params, setParams] = useSearchParams();
   const [faqState, setFaqState] = useState({ status: 'loading', faqs: [] });
   const [attempt, setAttempt] = useState(0);
@@ -138,30 +198,11 @@ export default function SupportPage() {
           </section>
 
           <aside className="cs-side">
-            <section className="cs-box">
-              <div className="cs-box-head">
-                <h2>내 문의</h2>
-                <Link className="sl-btn sl-btn-primary cs-ask" to="/support/inquiry">1:1 문의하기</Link>
-              </div>
-              <ul className="cs-mine">
-                {myInquiries.map(item => {
-                  const [label, tone] = inquiryStatus[item.status];
-                  return (
-                    <li key={item.id}>
-                      <div className="cs-mine-meta">
-                        <span className={`sl-label sl-label-${tone}`}>{label}</span>
-                        <span>{item.date}</span>
-                      </div>
-                      <p>{item.title}</p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+            <MyInquiries key={user?.userId ?? 'guest'} />
 
             <section className="cs-box cs-box-gray">
               <h2>정책 정보가 틀렸나요?</h2>
-              <p>1:1 문의에서 ‘정책 정보 오류’를 고르면 담당자가 공고 원문을 확인해요.</p>
+              <p>1:1 문의에서 ‘{typeLabel('BENEFIT')}’를 고르면 담당자가 공고 원문을 확인해요.</p>
               <Link className="sl-btn cs-full" to="/support/inquiry?type=policy">1:1 문의하기</Link>
             </section>
           </aside>

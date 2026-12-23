@@ -1,4 +1,5 @@
-// 고객센터 목업 데이터 (Figma U22). 내 문의는 백엔드가 생기면 API로 바꿉니다.
+// 고객센터 목업 데이터 (Figma U22)
+import { typeLabel } from './inquiryData.js';
 
 // 임시 FAQ: API 주소가 설정되지 않은 배포에서만 보여 줍니다. 배포에서도 백엔드에 연결되면 지우세요.
 // 모양은 GET /faqs 응답과 같습니다. 첫 번째 답변만 Figma 문구이고, 나머지는 임시로 쓴 문구예요.
@@ -36,7 +37,7 @@ export const placeholderFaqs = [
     category: 'policy',
     categoryLabel: '정책 정보',
     question: '정책 정보가 틀린 것 같아요.',
-    answer: '1:1 문의에서 ‘정책 정보 오류’를 골라 알려 주세요. 담당자가 공고 원문과 비교해 고쳐요.',
+    answer: `1:1 문의에서 ‘${typeLabel('BENEFIT')}’를 골라 알려 주세요. 담당자가 공고 원문과 비교해 고쳐요.`,
   },
   {
     faqId: 6,
@@ -54,13 +55,10 @@ export const placeholderFaqs = [
   },
 ];
 
-// 내 문의 (로그인한 사용자 기준)
-export const myInquiries = [
-  { id: 2, status: 'answered', date: '12.14', title: '소득 구간을 모를 때는 어떻게 하나요?' },
-  { id: 1, status: 'received', date: '12.18', title: '알림 시간을 바꾸고 싶어요' },
-];
-
-export const inquiryStatus = {
-  answered: ['답변 완료', 'ok'],
-  received: ['접수', 'mute'],
+// 임시 '내 문의': 임시 FAQ와 같은 배포에서만 보여 줍니다. 모양은 GET /me/inquiries 응답과 같습니다.
+export const placeholderInquiries = {
+  data: [
+    { inquiryId: 2, status: 'ANSWERED', createdAt: '2026-12-14T09:00:00+09:00', title: '소득 구간을 모를 때는 어떻게 하나요?' },
+    { inquiryId: 1, status: 'RECEIVED', createdAt: '2026-12-18T09:00:00+09:00', title: '알림 시간을 바꾸고 싶어요' },
+  ],
 };
