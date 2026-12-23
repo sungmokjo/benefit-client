@@ -1,22 +1,69 @@
 // M09 회원 탈퇴 (PRF-02: 탈퇴 시 지체 없이 파기)
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { startReauth } from "../../../auth/oauth.js";
+import { logout, useUser } from "../../../auth/session.js";
 import Icon from "../components/Icon.jsx";
-import { PageHeader, Card } from "../components/ui.jsx";
+import { PageHeader, Card, ActionError } from "../components/ui.jsx";
+import { USE_API, reauthenticate, withdraw } from "../api.js";
 import { deletedItems, leaveReasons } from "../mockData.js";
 
-// TODO(API) 탈퇴하기 버튼 (필드: benefit-server docs/api-fields-idawon.md)
-//   ① 가입한 소셜(카카오·네이버) 로그인 창 → 인가 코드 받기
-//   ② API-009 POST /api/v1/auth/reauthenticate { authorizationCode, redirectUri, state(네이버만) } → { reauthToken, expiresIn: 300 }
-//      다른 소셜 계정으로 로그인하면 REAUTH_FAILED(401)
-//   ③ API-026 DELETE /api/v1/me  헤더 X-Reauth-Token: {reauthToken}(5분 유효) → 204, 성공 시 토큰 지우고 메인으로 이동
-//      본문(선택): { reason, reasonDetail } — reason은 leaveReasons의 code, reasonDetail은 기타 입력(200자 이하)
-//      이유를 고르지 않았으면 본문 없이 보내도 탈퇴돼요
-function WithdrawSection({ go }) {
-  const [reason, setReason] = useState(null); // 선택 항목이라 처음엔 아무것도 고르지 않아요 (값: reason code)
-  const [etc, setEtc] = useState("");
-  const [agree, setAgree] = useState(false);
+// 순서: 탈퇴하기 → 가입한 소셜로 본인 확인 → 이 화면으로 돌아와 마지막 확인 → 탈퇴
+const PROVIDER_NAME = { kakao: "카카오", naver: "네이버" };
 
-  const canLeave = agree;
+function WithdrawSection({ go }) {
+  const navigate = useNavigate();
+  const user = useUser();
+  const reauth = useLocation().state?.reauth; // 본인 확인을 마치고 돌아왔을 때만 있어요
+  const [reason, setReason] = useState(reauth?.data?.reason ?? null); // 선택 항목이라 처음엔 아무것도 고르지 않아요 (값: reason code)
+  const [etc, setEtc] = useState(reauth?.data?.etc ?? "");
+  const [agree, setAgree] = useState(false);
+  const [token, setToken] = useState(""); // 본인 확인 토큰. 있으면 마지막 확인 단계예요
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!reauth) return undefined;
+    let ignore = false;
+    const verify = reauth.error ? Promise.reject(new Error(reauth.error)) : reauthenticate(reauth);
+    verify
+      .then(
+        (next) => !ignore && setToken(next),
+        (e) => !ignore && setError(e.message),
+      )
+      // 한 번 쓴 인가 코드는 지워서, 새로고침해도 다시 보내지 않게 해요
+      .then(() => !ignore && navigate("/mypage?tab=withdraw", { replace: true, state: null }));
+    return () => {
+      ignore = true;
+    };
+  }, [reauth, navigate]);
+
+  const startVerify = () => {
+    setError("");
+    if (!USE_API) {
+      setError("예시 화면에서는 탈퇴할 수 없어요.");
+    } else if (!PROVIDER_NAME[user?.provider]) {
+      setError("가입한 소셜 계정을 확인하지 못했어요. 다시 로그인한 뒤 시도해 주세요.");
+    } else if (!startReauth(user.provider, "/mypage?tab=withdraw", { reason, etc })) {
+      setError(`${PROVIDER_NAME[user.provider]} 로그인을 아직 준비하고 있어요.`);
+    }
+  };
+
+  const leave = async () => {
+    setError("");
+    setBusy(true);
+    try {
+      await withdraw(token, { reason, etc });
+    } catch (e) {
+      setError(e.message);
+      if (e.code === "REAUTH_REQUIRED") setToken(""); // 5분이 지났으면 본인 확인부터 다시 해요
+      setBusy(false);
+      return;
+    }
+    window.alert("탈퇴를 마쳤어요. 그동안 혜택바로를 이용해 주셔서 감사해요.");
+    navigate("/", { replace: true });
+    logout();
+  };
 
   return (
     <>
@@ -65,21 +112,43 @@ function WithdrawSection({ go }) {
         </div>
       </Card>
 
+      <ActionError message={error} />
       <Card>
-        <div className="mp-form">
-          <label className="mp-check-label">
-            <input type="checkbox" className="mp-checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-            안내를 모두 확인했고, 탈퇴에 동의합니다.
-          </label>
-          <div className="mp-inline-actions">
-            <button type="button" className="mp-btn mp-btn-outline mp-btn-lg" onClick={() => go("home")}>
-              취소
-            </button>
-            <button type="button" className="mp-btn mp-btn-danger mp-btn-lg" disabled={!canLeave}>
-              탈퇴하기
-            </button>
+        {reauth && !reauth.error ? (
+          <p className="mp-row-sub" role="status">
+            본인 확인 중이에요…
+          </p>
+        ) : token ? (
+          <div className="mp-form">
+            <p className="mp-row-title" role="status">
+              본인 확인을 마쳤어요. 아래 버튼을 누르면 바로 탈퇴돼요.
+            </p>
+            <div className="mp-inline-actions">
+              <button type="button" className="mp-btn mp-btn-outline mp-btn-lg" disabled={busy} onClick={() => go("home")}>
+                취소
+              </button>
+              <button type="button" className="mp-btn mp-btn-danger mp-btn-lg" disabled={busy} onClick={leave}>
+                {busy ? "탈퇴하는 중…" : "정말 탈퇴하기"}
+              </button>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="mp-form">
+            <label className="mp-check-label">
+              <input type="checkbox" className="mp-checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+              안내를 모두 확인했고, 탈퇴에 동의합니다.
+            </label>
+            <p className="mp-row-sub">탈퇴하기를 누르면 본인 확인을 위해 가입한 소셜 계정으로 한 번 더 로그인해요.</p>
+            <div className="mp-inline-actions">
+              <button type="button" className="mp-btn mp-btn-outline mp-btn-lg" onClick={() => go("home")}>
+                취소
+              </button>
+              <button type="button" className="mp-btn mp-btn-danger mp-btn-lg" disabled={!agree} onClick={startVerify}>
+                탈퇴하기
+              </button>
+            </div>
+          </div>
+        )}
       </Card>
     </>
   );

@@ -14,12 +14,12 @@ const DEV_MEMBER_ID = import.meta.env.DEV ? import.meta.env.VITE_DEV_MEMBER_ID :
 export const NEEDS_LOGIN = USE_API && !DEV_MEMBER_ID;
 
 // 토큰 붙이기와 재발급은 공통 api(memberApi.js)가 해요
-function request(path, { method = "GET", query, body, signal } = {}) {
+function request(path, { method = "GET", query, body, signal, headers } = {}) {
   if (DEV_MEMBER_ID) {
-    return apiRequest(path, { method, query, body, signal, headers: { "X-Member-Id": DEV_MEMBER_ID } });
+    return apiRequest(path, { method, query, body, signal, headers: { ...headers, "X-Member-Id": DEV_MEMBER_ID } });
   }
   if (method === "GET") return api.get(path, { query, signal });
-  return api[method.toLowerCase()](path, body);
+  return api[method.toLowerCase()](path, body, headers);
 }
 
 // 화면을 열 때 데이터를 불러오는 훅. load는 컴포넌트 밖에 둔 함수여야 해요(바뀌면 다시 불러와요).
@@ -87,6 +87,29 @@ export function formatDate(iso, withTime = false) {
   const p = Object.fromEntries(DATE_PARTS.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]));
   const date = `${p.year}.${p.month}.${p.day}`;
   return withTime ? `${date} ${p.hour}:${p.minute}` : date;
+}
+
+// ---------- 회원 탈퇴 (API-009 본인 확인, API-026) ----------
+// 인가 코드는 한 번만 쓸 수 있어서, 화면이 두 번 그려져도 요청은 한 번만 보내요
+let lastReauth = { code: null, promise: null };
+
+// 돌려주는 값: 5분 동안 쓸 수 있는 본인 확인 토큰
+export function reauthenticate({ authorizationCode, redirectUri, state }) {
+  if (lastReauth.code !== authorizationCode) {
+    const promise = request("/auth/reauthenticate", { method: "POST", body: { authorizationCode, redirectUri, state } });
+    lastReauth = { code: authorizationCode, promise: promise.then(({ data }) => data.reauthToken) };
+  }
+  return lastReauth.promise;
+}
+
+// 탈퇴 이유는 선택이라 고르지 않았으면 본문 없이 보내요
+export function withdraw(reauthToken, { reason, etc }) {
+  const reasonDetail = reason === "OTHER" ? etc.trim() : "";
+  return request("/me", {
+    method: "DELETE",
+    headers: { "X-Reauth-Token": reauthToken },
+    body: reason ? { reason, ...(reasonDetail && { reasonDetail }) } : undefined,
+  });
 }
 
 // ---------- 계정 (API-112, API-027) ----------
