@@ -5,7 +5,10 @@ import useApi from '../../api/useApi.js';
 import { useUser } from '../../auth/session.js';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { Disclaimer, Icon, Mark, StatusBadge, Tag } from '../benefits/ui/BenefitsUi.jsx';
+import { MAX_COMPARE } from '../compare/compareData.js';
 import { categories } from '../main/homeData.js';
+import AppliedDialog from './AppliedDialog.jsx';
+import { canRecordApplied, deleteApplication, fetchApplication, saveAsApplied } from './applicationApi.js';
 import { alertMessage, deadlineOf, formatDate, formatPeriod, getApplyUrl, isAfterEnd, isBeforeStart, toSafeUrl } from './policyDetailFormat.js';
 
 const CHECK_NOTICE = '공식 공고를 확인해 주세요.';
@@ -26,11 +29,11 @@ const reasonResults = {
 
 const requirementLabels = { REQUIRED: '필수', OPTIONAL: '선택', CONDITIONAL: '조건부' };
 
-function ExternalLink({ url, className, children }) {
+function ExternalLink({ url, className, onClick, children }) {
   const safeUrl = toSafeUrl(url);
   if (!safeUrl) return null;
   return (
-    <a className={className} href={safeUrl} target="_blank" rel="noopener noreferrer">
+    <a className={className} href={safeUrl} target="_blank" rel="noopener noreferrer" onClick={onClick}>
       {children}<span className="bx-hidden"> (새 창)</span>
     </a>
   );
@@ -70,11 +73,11 @@ function Area({ request, name, children }) {
   );
 }
 
-function ApplyAction({ apply, className }) {
+function ApplyAction({ apply, className, onApply }) {
   if (apply.isLoading) return <p className="pd-area-text">신청 링크를 확인하고 있어요.</p>;
   if (!apply.url) return <p className="pd-area-text">{apply.notice}</p>;
   return (
-    <ExternalLink url={apply.url} className={`sl-btn ${apply.canApply ? 'sl-btn-primary ' : ''}${className}`}>
+    <ExternalLink url={apply.url} className={`sl-btn ${apply.canApply ? 'sl-btn-primary ' : ''}${className}`} onClick={onApply}>
       {apply.canApply ? '신청하러 가기' : '공식 누리집 보기'} <Icon name="external" size={18} />
     </ExternalLink>
   );
@@ -238,6 +241,92 @@ function DocumentList({ policyId, checklist, canCheck, onToast }) {
   );
 }
 
+// 내 신청 기록을 불러오고 바꿉니다. 바꾼 뒤에는 성공·실패와 관계없이 다시 불러와야 다음 요청을 보냅니다.
+function useApplication(policyId, isLoggedIn) {
+  const [tick, setTick] = useState(0);
+  const [result, setResult] = useState({ tick: null });
+  const [isSaving, setIsSaving] = useState(false);
+  // state는 다음 렌더링 전까지 바뀌지 않아 빠른 연속 클릭을 막지 못하므로 ref로 막습니다.
+  const isBusyRef = useRef(false);
+
+  useEffect(() => {
+    if (!isLoggedIn) return undefined;
+    const controller = new AbortController();
+    const settle = next => {
+      if (controller.signal.aborted) return;
+      isBusyRef.current = false;
+      setResult({ tick, ...next });
+    };
+    fetchApplication(policyId, controller.signal).then(record => settle({ record }), error => settle({ error }));
+    return () => controller.abort();
+  }, [policyId, isLoggedIn, tick]);
+
+  const current = result.tick === tick ? result : null;
+  const isPending = isSaving || !current;
+  const isReady = !isPending && !current.error;
+
+  const reload = () => setTick(n => n + 1);
+
+  // send의 결과를 { isDone, value }로, 다른 요청이 끝나지 않아 보내지 않았으면 null을 돌려줍니다.
+  async function change(send) {
+    if (!isReady || isBusyRef.current) return null;
+    isBusyRef.current = true;
+    setIsSaving(true);
+    let outcome;
+    try {
+      outcome = { isDone: true, value: await send(current.record) };
+    } catch {
+      outcome = { isDone: false };
+    }
+    setIsSaving(false);
+    reload();
+    return outcome;
+  }
+
+  return { record: current?.record, error: current?.error, isPending, isReady, reload, change };
+}
+
+function ApplicationRecord({ application, isUpcoming, onApplied, onDelete }) {
+  const boxRef = useRef(null);
+  const { record, error, isPending, isReady } = application;
+  // 접수 전인 정책은 신청했다고 기록할 수 없습니다.
+  const showApplied = !isUpcoming && (!isReady || canRecordApplied(record));
+
+  // 누른 버튼이 사라질 수 있어 키보드 포커스를 상자로 옮깁니다.
+  function run(action) {
+    boxRef.current?.focus();
+    action();
+  }
+
+  return (
+    <div className="pd-record" ref={boxRef} tabIndex={-1}>
+      {isPending && <p className="pd-area-text" role="status">신청 기록을 확인하고 있어요.</p>}
+      {!isPending && error && (
+        <div className="pd-notice">
+          <p role="alert">신청 기록을 불러오지 못했어요.</p>
+          <button type="button" className="sl-btn" onClick={() => run(application.reload)}>다시 시도</button>
+        </div>
+      )}
+      {isReady && !record && <p className="pd-area-text">아직 남긴 신청 기록이 없어요.</p>}
+      {isReady && record && (
+        <p className="pd-record-status" role="status">
+          <b>{record.statusLabel || '상태 확인 필요'}</b>
+          {record.appliedAt && <small>신청일 {record.appliedAt.replaceAll('-', '.')}</small>}
+        </p>
+      )}
+      {showApplied && (
+        <button type="button" className="sl-btn bx-btn-lg" disabled={!isReady} onClick={() => run(onApplied)}>신청했어요</button>
+      )}
+      {isReady && record && (
+        <div className="pd-record-links">
+          <Link className="pd-link" to="/mypage?tab=applications">마이페이지에서 단계 바꾸기</Link>
+          <button type="button" className="pd-undo" onClick={() => run(onDelete)}>기록 삭제</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // 상세 조회(/policies/{id})가 성공한 정책만 이 화면으로 옵니다. 응답에서 값이 없는 필드는 아예 빠져요.
 export default function ApiPolicyDetail({ detail }) {
   const { card } = detail;
@@ -248,7 +337,16 @@ export default function ApiPolicyDetail({ detail }) {
   const [toast, setToast] = useState('');
   const [isSaved, setIsSaved] = useState(!!card.isFavorite);
   const [alertText, setAlertText] = useState('');
+  const [askApplied, setAskApplied] = useState(false);
   const isSavingRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const application = useApplication(card.policyId, !!user);
+
+  // 관심 정책 저장을 기다리는 동안 다른 화면으로 옮겨 갔으면 비교 화면으로 끌고 가지 않습니다.
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => { isMountedRef.current = false; };
+  }, []);
 
   const path = `/policies/${encodeURIComponent(card.policyId)}`;
   const aiSummary = useApi(`${path}/ai-summary`);
@@ -290,14 +388,80 @@ export default function ApiPolicyDetail({ detail }) {
     notice: guide.notice || CHECK_NOTICE,
   };
 
+  // 비교 화면에서 넘어오면 담아 둔 목록이 주소(?compare=a,b)에 있습니다.
+  const compareParam = new URLSearchParams(location.search).get('compare') ?? '';
+  const compareIds = [...new Set(compareParam.split(',').map(id => id.trim()).filter(Boolean))];
+  const isInCompare = compareIds.includes(String(card.policyId));
+  const isCompareFull = !isInCompare && compareIds.length >= MAX_COMPARE;
+
+  const canAskApplied = !!user && apply.canApply && application.isReady
+    && canRecordApplied(application.record);
+
+  function handleApplyClick() {
+    if (canAskApplied) setAskApplied(true);
+  }
+
+  async function handleApplied() {
+    setAskApplied(false);
+    const outcome = await application.change(() => saveAsApplied(card.policyId));
+    if (outcome === null) return;
+    if (!outcome.isDone) setToast('신청 기록을 저장하지 못했어요. 기록을 확인한 뒤 다시 시도해 주세요.');
+    else setToast(outcome.value ? '신청했다고 기록했어요' : '이미 남긴 신청 기록이 있어 바꾸지 않았어요');
+  }
+
+  async function handleDeleteRecord() {
+    if (!window.confirm('신청 기록을 삭제할까요? 메모와 진행 단계도 함께 지워져요. 삭제한 기록은 되돌릴 수 없어요.')) return;
+    const outcome = await application.change(record => deleteApplication(record.applicationId));
+    if (outcome === null) return;
+    setToast(outcome.isDone ? '신청 기록을 삭제했어요' : '신청 기록을 삭제하지 못했어요. 다시 시도해 주세요.');
+  }
+
   function goTab(key, target) {
     setTab(key);
     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  function goLogin() {
+    navigate('/login', { state: { from: location.pathname + location.search } });
+  }
+
+  function goCompare() {
+    const ids = [...new Set([...compareIds, String(card.policyId)])];
+    navigate(`/compare?ids=${ids.map(encodeURIComponent).join(',')}`);
+  }
+
+  // 비교는 관심 정책끼리만 할 수 있어, 새로 담을 때는 저장에 성공한 뒤에 비교 화면으로 갑니다.
+  // 이미 담긴 목록을 보는 것은 저장에 실패해도 막지 않습니다.
+  async function handleCompare() {
+    if (!user) {
+      goLogin();
+      return;
+    }
+    if (isCompareFull) {
+      setToast(`비교는 최대 ${MAX_COMPARE}개까지예요. 비교 목록에서 하나를 빼 주세요.`);
+      return;
+    }
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    try {
+      const { data } = await api.put(`/me/favorites/${encodeURIComponent(card.policyId)}`);
+      if (!isMountedRef.current) return;
+      setIsSaved(true);
+      setAlertText(alertMessage(data ?? {}));
+      goCompare();
+    } catch (error) {
+      if (isInCompare) {
+        if (isMountedRef.current) goCompare();
+      } else setToast(error.code === 'POLICY_NOT_FOUND'
+        ? '정책을 찾을 수 없어 비교에 담지 못했어요.'
+        : '비교에 담지 못했어요. 다시 시도해 주세요.');
+    }
+    isSavingRef.current = false;
+  }
+
   async function handleSave() {
     if (!user) {
-      navigate('/login', { state: { from: location.pathname + location.search } });
+      goLogin();
       return;
     }
     if (isSavingRef.current) return;
@@ -335,11 +499,24 @@ export default function ApiPolicyDetail({ detail }) {
               <h1>{card.name}</h1>
               {card.organization && <p className="pd-agency">{card.organization}</p>}
             </div>
-            <div className="pd-actions">
-              <button type="button" className={`sl-btn bx-btn-lg pd-save${isSaved ? ' is-saved' : ''}`} aria-pressed={isSaved} onClick={handleSave}>
-                <Icon name="bookmark" size={18} filled={isSaved} /> {isSaved ? '관심 정책 저장됨' : '관심 정책'}
-              </button>
-              <PageTools onShare={setToast} />
+            <div className="pd-side-actions">
+              <div className="pd-actions">
+                <button type="button" className={`sl-btn bx-btn-lg pd-save${isSaved ? ' is-saved' : ''}`} aria-pressed={isSaved} onClick={handleSave}>
+                  <Icon name="bookmark" size={18} filled={isSaved} /> {isSaved ? '관심 정책 저장됨' : '관심 정책'}
+                </button>
+                <button type="button" className="sl-btn bx-btn-lg" aria-describedby="pd-compare-note" onClick={handleCompare}>
+                  <Icon name="columns" size={18} /> {isInCompare ? '비교 목록 보기' : '비교 담기'}
+                </button>
+                <PageTools onShare={setToast} />
+              </div>
+              <p id="pd-compare-note" className="pd-compare-note">
+                {isCompareFull ? (
+                  <>
+                    비교 목록이 가득 찼어요. {' '}
+                    <Link to={`/compare?ids=${compareIds.map(encodeURIComponent).join(',')}`}>목록에서 빼기</Link>
+                  </>
+                ) : `${isInCompare ? '비교 목록 보기' : '비교 담기'}를 누르면 관심 정책에도 담겨요.`}
+              </p>
             </div>
           </div>
         </div>
@@ -367,7 +544,7 @@ export default function ApiPolicyDetail({ detail }) {
             <h2>다음 할 일</h2>
             <p>{isClosed ? '신청 기간이 끝났어요' : card.primaryReason || '신청 방법과 필요한 서류를 확인해 보세요'}</p>
           </div>
-          <ApplyAction apply={apply} className="bx-btn-lg" />
+          <ApplyAction apply={apply} className="bx-btn-lg" onApply={handleApplyClick} />
         </section>
 
         <div className="pd-layout">
@@ -417,6 +594,13 @@ export default function ApiPolicyDetail({ detail }) {
 
           <aside className="pd-side">
             <section className="pd-box bx-card">
+              <h2>내 신청 기록</h2>
+              {user
+                ? <ApplicationRecord application={application} isUpcoming={isUpcoming} onApplied={handleApplied} onDelete={handleDeleteRecord} />
+                : <LoginNotice>로그인하면 신청 기록을 남길 수 있어요.</LoginNotice>}
+            </section>
+
+            <section className="pd-box bx-card">
               <h2>신청 일정</h2>
               <ul className="pd-schedule">
                 {schedules.map((schedule, i) => (
@@ -430,7 +614,7 @@ export default function ApiPolicyDetail({ detail }) {
                 ))}
               </ul>
               {alertText && <p className="pd-remind"><Icon name="bell-ring" size={16} strokeWidth={1.8} />{alertText}</p>}
-              <div className="pd-apply-area"><ApplyAction apply={apply} className="pd-apply" /></div>
+              <div className="pd-apply-area"><ApplyAction apply={apply} className="pd-apply" onApply={handleApplyClick} /></div>
             </section>
 
             <section id="pd-docs" className="pd-box bx-card">
@@ -448,6 +632,9 @@ export default function ApiPolicyDetail({ detail }) {
         <SatisfactionSurvey updated={formatDate(source.sourceModifiedAt) || '확인 필요'} />
       </div>
       {toast && <div className="sl-toast" role="status">{toast}</div>}
+      {askApplied && canAskApplied && (
+        <AppliedDialog siteName="공식 누리집" onYes={handleApplied} onClose={() => setAskApplied(false)} />
+      )}
     </SiteLayout>
   );
 }
