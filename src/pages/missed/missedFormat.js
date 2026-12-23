@@ -74,7 +74,7 @@ export function savedMessage({ scheduledAlerts, alertsSkippedReason }, state) {
   if (hasAlert('APPLY_START')) {
     return `관심 정책에 담았어요. ${hasAlert('DEADLINE') ? '모집이 시작될 때와 마감 전에' : '모집이 시작되면'} 알려드릴게요`;
   }
-  if (state === 'closed') return '관심 정책에 담았어요. 이 정책에 다음 모집 일정이 올라오면 알려드려요';
+  if (state === 'closed') return '관심 정책에 담았어요. 알림 설정이 켜져 있으면 이 정책에 다음 모집 일정이 올라올 때 알려드려요';
   if (hasAlert('DEADLINE')) return '관심 정책에 담았어요. 마감 전에 알려드릴게요';
   if (alertsSkippedReason === 'NO_SCHEDULE') return '관심 정책에 담았어요. 일정이 확인되지 않아 알림은 예약되지 않았어요';
   return '관심 정책에 담았어요';
