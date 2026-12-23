@@ -120,7 +120,12 @@ function PolicyComparison({ request, kosafBracket }) {
         {items.length > 0 && (
           <>
             {!request && (
-              <p className="ia-compare-basis">저장된 내 정보 기준이에요. 위 계산값과 다를 수 있어요.</p>
+              <p className="ia-compare-basis">
+                {kosafBracket
+                  ? '소득은 저장된 내 정보, 지원구간은 고른 값 기준이에요.'
+                  : '저장된 내 정보 기준이에요.'}
+                {' '}위 계산값과 다를 수 있어요.
+              </p>
             )}
             {outcome.isTruncated && (
               <p className="ia-compare-truncated">관심 정책이 {COMPARE_LIMIT}개가 넘어 {COMPARE_LIMIT}개만 비교했어요.</p>
