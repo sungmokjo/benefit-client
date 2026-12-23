@@ -23,6 +23,12 @@ export function groupCounts(counts = {}) {
   return groups.map(g => ({ ...g, count: g.statuses.reduce((sum, s) => sum + (counts[s] ?? 0), 0) }));
 }
 
+// 받침이 없거나 ㄹ 받침이면 '로', 아니면 '으로'. 예) 신혼부부로, 대학생으로
+export function directionParticle(word) {
+  const finalConsonant = (word.charCodeAt(word.length - 1) - 0xac00) % 28;
+  return finalConsonant === 0 || finalConsonant === 8 ? '로' : '으로';
+}
+
 export function totalCount(counts = {}) {
   return Object.values(counts).reduce((sum, n) => sum + n, 0);
 }
