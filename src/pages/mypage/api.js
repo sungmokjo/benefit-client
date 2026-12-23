@@ -459,6 +459,12 @@ function birthText(yearMonth) {
   return `${year}년 ${month}월 (만 ${age}세)`;
 }
 
+// "2024-03" → "2024년 3월"
+function yearMonthText(value) {
+  const [, year, month] = /^(\d{4})-(\d{2})/.exec(value) ?? [];
+  return year ? `${year}년 ${Number(month)}월` : String(value);
+}
+
 // 금액 답: { mode: AMOUNT|RANGE|UNKNOWN|DECLINED, ... }
 function amountText({ amount, min, max }) {
   const won = (n) => `${n.toLocaleString("ko-KR")}원`;
@@ -476,7 +482,10 @@ function toSituationRow(question, value, regions) {
   if (noAnswer) return [question.label, noAnswer, true];
   if (question.key === "regionCode") return [question.label, regionName(regions, value)];
   if (question.inputType === "YEAR_MONTH" && question.key === "birthYearMonth") return [question.label, birthText(value)];
+  if (question.inputType === "YEAR_MONTH") return [question.label, yearMonthText(value)];
   if (value?.mode) return [question.label, amountText(value)];
+  // 상황 입력 화면은 금액을 숫자 그대로 저장해요
+  if (question.inputType === "AMOUNT" && Number.isFinite(Number(value))) return [question.label, amountText({ amount: Number(value) })];
   const optionLabel = (v) => question.options?.find((o) => o.value === v)?.label ?? String(v);
   return [question.label, Array.isArray(value) ? value.map(optionLabel).join(", ") : optionLabel(value)];
 }
