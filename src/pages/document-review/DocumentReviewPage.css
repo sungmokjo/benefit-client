@@ -43,6 +43,37 @@
 
 @media (max-width: 900px) {
   .dr-body { grid-template-columns: 1fr; }
-  .dr-table th:nth-child(3) { display: none; }
-  .dr-table td.dr-note { display: none; }
+  /* 좁은 화면에서도 확인할 점이 보이도록 표를 세로로 쌓아요 */
+  .dr-table thead { display: none; }
+  .dr-table, .dr-table tbody, .dr-table tr { display: block; }
+  .dr-table tr { padding: 12px 0; border-bottom: 1px solid var(--sl-line); }
+  .dr-table td, .dr-table td:first-child, .dr-table td:nth-child(2), .dr-table td:last-child { display: block; width: auto; padding: 4px 0; border: 0; text-align: left; overflow-wrap: anywhere; }
 }
+
+/* API 연동 화면 */
+.dr-main { min-width: 0; }
+.dr-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; font-weight: 700; }
+.dr-field select { width: 100%; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--sl-line-input); border-radius: 8px; background: #fff; font: inherit; font-weight: 400; }
+.dr-box { margin-bottom: 16px; padding: 16px; border: 1px solid var(--sl-line); border-radius: 8px; overflow-wrap: anywhere; }
+.dr-box > :first-child { margin-top: 0; }
+.dr-box > :last-child { margin-bottom: 0; }
+.dr-box h2, .dr-box h3 { margin: 0 0 8px; font-size: 17px; }
+.dr-box dl { margin: 0 0 12px; font-size: 14px; }
+.dr-box dt { font-weight: 700; }
+.dr-box dd { margin: 0 0 6px; }
+.dr-check { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+.dr-check input { width: 18px; height: 18px; flex-shrink: 0; }
+.dr-alert { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--sl-danger); border-radius: 8px; color: var(--sl-danger); overflow-wrap: anywhere; }
+.dr-alert p { margin: 0 0 6px; }
+.dr-alert p:last-child { margin-bottom: 0; }
+.dr-status { margin: 12px 0; }
+.dr-status:empty { display: none; }
+.dr-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--sl-line-strong); }
+.dr-item { padding: 16px 0; border-bottom: 1px solid var(--sl-line); overflow-wrap: anywhere; }
+.dr-item-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.dr-item-head h3 { flex: 1 1 180px; min-width: 0; margin: 0; font-size: 16px; }
+.dr-item p { margin: 8px 0 0; }
+.dr-findings { margin: 8px 0 0; padding-left: 18px; }
+.dr-findings li { margin-top: 4px; }
+.dr-retype { margin-top: 12px; }
+.dr-retype input { display: block; max-width: 100%; margin-top: 6px; font-weight: 400; }

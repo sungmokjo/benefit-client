@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import SiteLayout, { Breadcrumb, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { reviewPolicy, reviewResults, resultInfo, privacyRules } from './documentReviewData.js';
+import ApiDocumentReview from './ApiDocumentReview.jsx';
+import { hasApi } from './documentReviewApi.js';
 import './DocumentReviewPage.css';
 
 const MAX_FILES = 5;
@@ -13,7 +15,12 @@ function nowLabel() {
   return `${d.getMonth() + 1}.${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+// API 주소가 없는 배포에서만 예시 화면을 보여 줍니다.
 export default function DocumentReviewPage() {
+  return hasApi ? <ApiDocumentReview /> : <ExampleDocumentReview />;
+}
+
+function ExampleDocumentReview() {
   const [results, setResults] = useState(reviewResults);
   const [dragging, setDragging] = useState(false);
   const [toast, setToast] = useState('');
