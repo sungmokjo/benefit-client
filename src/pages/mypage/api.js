@@ -51,10 +51,10 @@ export function useLoad(load, mock) {
   return { ...state, reload, setData };
 }
 
-// 없어도 화면을 쓸 수 있는 부가 요청: 실패하면 null. 로그인 문제는 화면 전체에서 안내해야 해서 그대로 던져요
+// 없어도 화면을 쓸 수 있는 부가 요청: 실패하면 null. 로그인·계정 변경 문제는 화면 전체에서 안내해야 해서 그대로 던져요
 function optional(promise) {
   return promise.catch((error) => {
-    if (error.status === 401) throw error;
+    if (error.status === 401 || error.code === "ACCOUNT_CHANGED") throw error;
     return null;
   });
 }

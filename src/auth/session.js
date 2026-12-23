@@ -1,5 +1,11 @@
 import { useSyncExternalStore } from 'react';
-import { api, refreshAccessToken, setAccessToken, setSessionExpiredHandler } from '../api/memberApi.js';
+import {
+  api,
+  refreshAccessToken,
+  setAccessToken,
+  setSessionExpiredHandler,
+  setSessionUserIdReader,
+} from '../api/memberApi.js';
 
 // 로그인 상태를 관리합니다.
 // 화면에 보여 줄 사용자 정보만 localStorage에 두고, 토큰은 저장하지 않아요(accessToken은 메모리, Refresh 토큰은 쿠키).
@@ -45,9 +51,17 @@ function subscribe(fn) {
     fn();
   };
   window.addEventListener('storage', onStorage);
+  // 뒤로 가기로 저장된 화면이 되살아나면 그동안의 계정 변경을 받지 못했을 수 있어요.
+  const onPageShow = event => {
+    if (!event.persisted) return;
+    setAccessToken(null);
+    fn();
+  };
+  window.addEventListener('pageshow', onPageShow);
   return () => {
     listeners.delete(fn);
     window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pageshow', onPageShow);
   };
 }
 
@@ -63,7 +77,16 @@ function clear() {
   setUser(null);
 }
 
+// 계정이 바뀐 뒤의 로그아웃에서, 로그아웃한 계정의 입력 초안만 지워요.
+function removeSituationDraftOf(userId) {
+  if (userId === null) return;
+  if (readJson(window.sessionStorage, SITUATION_DRAFT_KEY)?.userId === userId) {
+    window.sessionStorage.removeItem(SITUATION_DRAFT_KEY);
+  }
+}
+
 setSessionExpiredHandler(clear);
+setSessionUserIdReader(() => read()?.userId ?? null);
 
 // 현재 로그인한 사용자(없으면 null)를 돌려주는 훅. { userId, name, email, provider, role }
 export function useUser() {
@@ -100,11 +123,19 @@ export function restoreSession() {
 }
 
 export async function logout() {
+  const userId = read()?.userId ?? null;
   try {
     // 토큰이 만료됐으면 다시 받아서 로그아웃해요. 그래야 Refresh 쿠키까지 지워져요.
     await api.post('/auth/logout');
   } catch {
     // 서버에 닿지 못해도 이 브라우저에서는 로그아웃해요.
+  }
+  // 그 사이 다른 탭에서 다른 계정으로 로그인했으면, 그 로그인은 남기고 이 탭의 토큰만 버려요.
+  const currentUserId = read()?.userId ?? null;
+  if (currentUserId !== null && currentUserId !== userId) {
+    setAccessToken(null);
+    removeSituationDraftOf(userId);
+    return;
   }
   clear();
 }
