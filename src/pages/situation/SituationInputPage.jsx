@@ -27,17 +27,39 @@ function age(year, month) {
   return a;
 }
 
+const noAnswer = { UNKNOWN: '모름', DECLINED: '응답 안 함' };
+
+// 서버 질문의 답을 요약에 보여 줄 글자로 바꿔요. 답하지 않았으면 빈 글자예요.
+function answerText(q, value) {
+  if (value === undefined || value === '') return '';
+  const skipped = noAnswer[value?.mode ?? value];
+  if (skipped) return `${q.title} ${skipped}`;
+  if (q.options) {
+    const labels = q.options.filter(o => [value].flat().includes(o.value)).map(o => o.label).join(', ');
+    // '예'·'아니요'만으로는 무슨 답인지 알 수 없어서 질문 이름을 붙여요.
+    return ['true', 'false'].includes(value) ? `${q.title} ${labels}` : labels;
+  }
+  if (value.mode === 'RANGE') return `${q.title} 범위로 답함`;
+  return `${q.title} ${q.inputType === 'AMOUNT' ? `${Number(value).toLocaleString('ko-KR')}원` : value}`;
+}
+
 // 오른쪽 '지금까지 입력한 내용'에 보여 줄 줄 (stepIndex: 수정을 누르면 갈 단계)
-function summaryRows(a) {
+function summaryRows(a, steps) {
   const rows = [];
   if (a.birthYear && a.birthMonth) rows.push(['출생', `${a.birthYear}년 ${a.birthMonth}월 (만 ${age(a.birthYear, a.birthMonth)}세)`, 0]);
   if (a.sido) rows.push(['거주 지역', [a.sido, a.sigungu].filter(Boolean).join(' '), 0]);
   if (a.familySize) rows.push(['가구', [a.familySize, a.livingWith].filter(Boolean).join(' · '), 1]);
-  if (a.marriage) rows.push(['혼인', a.marriage, 0]);
+  // 서버가 혼인 상태를 물으면 1단계에는 이 질문이 없어요. 예전 초안에 남은 답은 보여 주지 않아요.
+  if (a.marriage && steps[0].questions.some(q => q.id === 'marriage')) rows.push(['혼인', a.marriage, 0]);
   if (a.schoolStatus) rows.push(['학업', [a.schoolStatus, a.schoolType, a.grade].filter(Boolean).join(' · '), 2]);
   if (a.jobStatus) rows.push(['일자리', a.jobStatus, 3]);
   if (a.houseType) rows.push(['주거', [a.houseType, a.ownHouse].filter(Boolean).join(' · '), 4]);
   if (a.incomeBand) rows.push(['소득', a.incomeBand.includes('모름') ? a.incomeBand : `월 ${a.incomeBand}`, 5]);
+  // 서버가 질문을 주는 단계 (1단계는 위에서 출생·거주 지역으로 보여 줘요)
+  steps.forEach((s, i) => {
+    const texts = s.questions.filter(q => q.serverKey && !q.skipIf?.(a)).map(q => answerText(q, a[q.id])).filter(Boolean);
+    if (i > 0 && texts.length) rows.push([s.label, texts.join(' · '), i]);
+  });
   return rows;
 }
 
@@ -45,6 +67,23 @@ function isAnswered(q, a) {
   if (q.type === 'select') return q.fields.every(f => a[f.name]);
   if (q.multiple) return (a[q.id] || []).length > 0;
   return !!a[q.id];
+}
+
+// 0이 될 수 없는 숫자 질문
+const minimums = { householdSize: 1, grade: 1 };
+
+// 직접 입력한 답이 잘못됐으면 안내 문구, 괜찮으면 빈 글자
+function inputError(q, a) {
+  const value = a[q.id];
+  // 보완 질문에서 답한 '모름'·금액 범위는 입력칸의 답이 아니라서 검사하지 않아요.
+  if (q.type !== 'input' || value === undefined || value === '' || typeof value === 'object' || noAnswer[value]) return '';
+  if (['NUMBER', 'AMOUNT'].includes(q.inputType)) {
+    const min = minimums[q.serverKey] ?? 0;
+    return Number.isSafeInteger(Number(value)) && Number(value) >= min ? '' : `${min} 이상의 숫자를 소수점 없이 입력해 주세요.`;
+  }
+  // 달력이 없는 브라우저에서는 글자로 입력하게 돼요.
+  if (q.inputType === 'YEAR_MONTH' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return '연도와 월을 2024-03처럼 입력해 주세요.';
+  return '';
 }
 
 // 고를 때마다 이 브라우저 탭(sessionStorage)에 저장하고, 로그인했으면 단계를 넘길 때 서버에도 저장해요.
@@ -85,9 +124,9 @@ function claimDraft(userId) {
   }
 }
 
-// 필수 답이 비어 있는 첫 단계 (없으면 -1)
+// 필수 답이 비었거나 잘못된 답이 있는 첫 단계 (없으면 -1)
 function firstIncompleteStep(steps, a) {
-  return steps.findIndex(s => s.questions.some(q => !q.skipIf?.(a) && !q.optional && !isAnswered(q, a)));
+  return steps.findIndex(s => s.questions.some(q => !q.skipIf?.(a) && ((!q.optional && !isAnswered(q, a)) || inputError(q, a))));
 }
 
 function hhmm(date) {
@@ -109,6 +148,8 @@ function Question({ q, index, regions, answers, setAnswer, showError }) {
     const base = cur.filter(o => o !== '해당 없음');
     setAnswer(q.id, base.includes(option) ? base.filter(o => o !== option) : [...base, option]);
   }
+
+  const error = inputError(q, answers) || (q.type === 'input' ? '답을 입력해 주세요.' : '답을 골라 주세요.');
 
   return (
     <fieldset className={`si-q${showError ? ' is-error' : ''}`}>
@@ -145,7 +186,7 @@ function Question({ q, index, regions, answers, setAnswer, showError }) {
           })}
         </div>
       ) : q.type === 'input' ? (
-        <input className="si-input" type={inputTypes[q.inputType] ?? 'text'} min={q.inputType === 'AMOUNT' ? 0 : undefined}
+        <input className="si-input" type={inputTypes[q.inputType] ?? 'text'} min={['NUMBER', 'AMOUNT'].includes(q.inputType) ? minimums[q.serverKey] ?? 0 : undefined}
           aria-label={q.title} value={answers[q.id] ?? ''} onChange={e => setAnswer(q.id, e.target.value)} />
       ) : (
         <div className="si-options" style={{ '--cols': q.cols || 3 }}>
@@ -159,7 +200,7 @@ function Question({ q, index, regions, answers, setAnswer, showError }) {
           })}
         </div>
       )}
-      {showError && <p className="si-error" role="alert">{q.type === 'input' ? '답을 입력해 주세요.' : '답을 골라 주세요.'}</p>}
+      {showError && <p className="si-error" role="alert">{error}</p>}
     </fieldset>
   );
 }
@@ -231,7 +272,8 @@ function SituationForm({ form, user }) {
   }, [toast]);
 
   const visible = step.questions.filter(q => !q.skipIf?.(answers));
-  const missing = visible.filter(q => !q.optional && !isAnswered(q, answers));
+  const invalid = visible.filter(q => inputError(q, answers));
+  const missing = visible.filter(q => (!q.optional && !isAnswered(q, answers)) || invalid.includes(q));
   // 지역을 고르는 첫 단계와 결과를 보기 직전에 알려 줘요.
   const skippedRegion = [0, steps.length - 1].includes(stepIndex) ? unsupportedRegion(answers, form) : null;
   const remainMin = Math.max(1, Math.ceil((steps.length - stepNo) * 0.5));
@@ -260,6 +302,11 @@ function SituationForm({ form, user }) {
   }
 
   async function saveNow() {
+    if (sending) return;
+    if (invalid.length) {
+      setTried(true);
+      return;
+    }
     setSavedAt(saveDraft(answers, userId));
     if (user && !(await sendToServer(() => saveStep(step, answers, form)))) return;
     setToast(user ? '임시 저장했어요.' : '임시 저장했어요. 이 브라우저 탭을 닫기 전까지 이어서 입력할 수 있어요.');
@@ -301,7 +348,7 @@ function SituationForm({ form, user }) {
     </>
   );
 
-  const rows = summaryRows(answers).filter(r => r[2] < stepIndex);
+  const rows = summaryRows(answers, steps).filter(r => r[2] < stepIndex);
 
   return (
     <FlowLayout actions={actions}>
@@ -331,7 +378,7 @@ function SituationForm({ form, user }) {
           </ol>
 
           {location.state?.skipped && (
-            <p className="fl-note si-skipped" role="status">※ 앞 단계에 답하지 않은 질문이 있어서 이 단계로 왔어요.</p>
+            <p className="fl-note si-skipped" role="status">※ 앞 단계에 답하지 않았거나 고쳐야 할 답이 있어서 이 단계로 왔어요.</p>
           )}
           <div className="si-card">
             {visible.map((q, i) => (
