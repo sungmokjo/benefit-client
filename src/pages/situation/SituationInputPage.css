@@ -32,7 +32,13 @@
 .si-q.is-error .si-option, .si-q.is-error select { border-color: var(--sl-danger); }
 .si-error { margin: 8px 0 0; color: var(--sl-danger); font-size: 14px; }
 
-.si-input { clear: both; display: block; width: min(320px, 100%); height: 48px; padding: 0 12px; border: 1px solid #b9bdc2; border-radius: 2px; background: #fff; font: inherit; }
+.si-input-row { clear: both; display: flex; gap: 8px; }
+.si-input { display: block; width: min(320px, 100%); height: 48px; padding: 0 12px; border: 1px solid #b9bdc2; border-radius: 2px; background: #fff; font: inherit; }
+.si-input-row > .si-input, .si-amount { flex: 0 1 320px; min-width: 0; }
+.si-amount { position: relative; }
+.si-amount .si-input { width: 100%; padding-right: 36px; }
+.si-amount > span { position: absolute; top: 0; right: 12px; line-height: 48px; color: var(--sl-sub); pointer-events: none; }
+.si-unknown { flex-shrink: 0; min-width: 80px; }
 .si-q.is-error .si-input { border-color: var(--sl-danger); }
 .si-save-error { margin-top: 16px; font-size: 15px; }
 .si-save-error a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

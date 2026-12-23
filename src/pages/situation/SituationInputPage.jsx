@@ -153,7 +153,40 @@ function hhmm(date) {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-const inputTypes = { NUMBER: 'number', AMOUNT: 'number', DATE: 'date', YEAR_MONTH: 'month' };
+const inputTypes = { NUMBER: 'number', DATE: 'date', YEAR_MONTH: 'month' };
+
+// 금액은 쉼표를 넣어 보여 주고, 답에는 숫자만 남겨요. 예) '2500000' → '2,500,000'
+function AmountInput({ label, value, onChange }) {
+  const text = /^\d+$/.test(value) ? Number(value).toLocaleString('ko-KR') : value;
+  return (
+    <span className="si-amount">
+      <input className="si-input" inputMode="numeric" aria-label={`${label} (원)`} value={text}
+        onChange={e => onChange(e.target.value.replace(/\D/g, '').slice(0, 12))} />
+      <span aria-hidden="true">원</span>
+    </span>
+  );
+}
+
+// 직접 입력하는 질문. '모름'을 누르면 입력한 값이 지워지고, 값을 입력하면 '모름'이 풀려요.
+function AnswerInput({ q, answer, onChange }) {
+  const isUnknown = (answer?.mode ?? answer) === 'UNKNOWN';
+  // '모름'·'응답 안 함'·금액 범위는 입력칸에 보여 줄 수 없어서 비워 둬요.
+  const value = answer === undefined || typeof answer === 'object' || noAnswer[answer] ? '' : String(answer);
+  return (
+    <div className="si-input-row">
+      {q.inputType === 'AMOUNT' ? <AmountInput label={q.title} value={value} onChange={onChange} /> : (
+        <input className="si-input" type={inputTypes[q.inputType] ?? 'text'} min={q.inputType === 'NUMBER' ? minimums[q.serverKey] ?? 0 : undefined}
+          aria-label={q.title} value={value} onChange={e => onChange(e.target.value)} />
+      )}
+      {q.canBeUnknown && (
+        <button type="button" className="si-option si-unknown" aria-pressed={isUnknown} aria-label={`${q.title} 모름`}
+          onClick={() => onChange(isUnknown ? '' : 'UNKNOWN')}>
+          {isUnknown && <span aria-hidden="true">✓ </span>}모름
+        </button>
+      )}
+    </div>
+  );
+}
 
 function Question({ q, index, regions, answers, setAnswer, showError }) {
   const [whyOpen, setWhyOpen] = useState(false);
@@ -206,8 +239,7 @@ function Question({ q, index, regions, answers, setAnswer, showError }) {
           })}
         </div>
       ) : q.type === 'input' ? (
-        <input className="si-input" type={inputTypes[q.inputType] ?? 'text'} min={['NUMBER', 'AMOUNT'].includes(q.inputType) ? minimums[q.serverKey] ?? 0 : undefined}
-          aria-label={q.title} value={answers[q.id] ?? ''} onChange={e => setAnswer(q.id, e.target.value)} />
+        <AnswerInput q={q} answer={answers[q.id]} onChange={value => setAnswer(q.id, value)} />
       ) : (
         <div className="si-options" style={{ '--cols': q.cols || 3 }}>
           {choices.map(({ value, label }) => {

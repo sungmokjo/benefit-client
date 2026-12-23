@@ -10,6 +10,30 @@ import { regions } from './regionData.js';
 const years = yearOptions.filter(year => year <= new Date().getFullYear() - MIN_AGE).map(String);
 const months = Array.from({ length: 12 }, (_, i) => `${i + 1}`);
 
+// 서버 질문의 '왜 묻나요?' 설명이에요. 서버가 설명(helpText)을 주면 그 설명을 먼저 써요.
+export const serverWhy = {
+  gender: '성별이 조건인 정책이 있어요.',
+  householdSize: '기준중위소득은 가구원 수에 따라 달라져요. 본인을 포함해 세어 주세요.',
+  householdType: '한부모·다자녀·조손 가구처럼 가구 형태가 조건인 정책이 있어요.',
+  separateHousehold: '부모님과 세대가 분리됐는지에 따라 소득을 합쳐서 보는 범위가 달라지는 정책이 있어요.',
+  educationLevel: '최종 학력이 조건인 정책이 있어요.',
+  enrollmentStatus: '장학금은 학적 상태에 따라 신청 자격이 달라져요.',
+  schoolType: '학교 유형마다 지원하는 장학금이 달라요.',
+  grade: '학년 제한이 있는 장학금과 연수 지원이 있어요.',
+  householdMonthlyIncome: '기준중위소득 대비 비율로 지원 여부를 판단해요. 가구원 전체의 세전 월평균 소득을 합쳐서 입력해 주세요.',
+  recognizedIncome: '소득에, 재산을 월 소득으로 바꾼 금액을 더한 값이에요. 복지로 모의계산으로 확인할 수 있고, 모르면 ‘모름’을 골라 주세요.',
+  assetRange: '일부 정책은 소득과 함께 재산 기준도 봐요.',
+  kosafBracket: '한국장학재단이 소득과 재산을 보고 정해 알려 주는 구간이에요. 이 구간이 조건인 장학금이 있어요.',
+  employmentStatus: '구직 활동 지원금은 미취업 상태가 조건이에요.',
+  employmentStartYearMonth: '일을 시작한 지 얼마나 됐는지가 조건인 정책이 있어요.',
+  housingType: '월세 지원, 전세 대출 이자 지원은 주거 형태가 조건이에요.',
+  homeless: '무주택 여부가 조건인 주거 정책이 많아요.',
+  monthlyRentRange: '월세 금액이 조건인 주거 정책이 있어요.',
+  maritalStatus: '신혼부부 주거 지원처럼 혼인 여부가 조건인 정책이 있어요.',
+  marriageYear: '신혼부부 정책은 혼인한 지 몇 년이 됐는지를 함께 봐요.',
+  childCount: '자녀 수가 조건인 정책이 있어요.',
+};
+
 export const steps = [
   {
     key: 'basic', serverStep: 'BASIC', label: '기본 정보', title: '기본 정보',
