@@ -9,9 +9,13 @@ import { steps as localSteps } from './situationData.js';
 
 // 서버 질문(key)과 짝이 되는 화면 질문. 값의 모양이 달라서 따로 바꿔 줘요.
 const paired = { birthYearMonth: 'birth', regionCode: 'region' };
+// 서버가 다른 단계에서 같은 걸 묻는 화면 질문. 두 번 묻지 않게 서버 질문만 남겨요. (화면은 1단계, 서버는 7단계)
+const askedElsewhere = { marriage: 'maritalStatus' };
 
 function toQuestion(q) {
   const base = { id: q.key, serverKey: q.key, title: q.label, why: q.helpText, optional: !q.required };
+  // 서버가 정한 조건에 맞을 때만 보여 줘요. (예: 학년은 재학·휴학·졸업 예정일 때)
+  if (q.showIf) base.skipIf = answers => !q.showIf.in.includes(answers[q.showIf.field]);
   if (q.options?.length) {
     return { ...base, options: q.options, multiple: q.inputType === 'MULTI_SELECT', cols: Math.min(q.options.length, 3) };
   }
@@ -71,9 +75,13 @@ export function unsupportedRegion(answers, form) {
 }
 
 function buildForm(serverSteps, regionCodes) {
+  const serverKeys = new Set(serverSteps.flatMap(s => s.questions ?? []).map(q => q.key));
   return {
-    steps: localSteps.map(s => mergeStep(s, serverSteps.find(x => x.step === s.serverStep))),
-    serverKeys: new Set(serverSteps.flatMap(s => s.questions ?? []).map(q => q.key)),
+    steps: localSteps.map(s => {
+      const local = { ...s, questions: s.questions.filter(q => !serverKeys.has(askedElsewhere[q.id])) };
+      return mergeStep(local, serverSteps.find(x => x.step === s.serverStep));
+    }),
+    serverKeys,
     regionCodes,
     regions: mergeRegions(regionCodes),
   };
