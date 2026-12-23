@@ -21,6 +21,9 @@
 .tm-box p { margin: 2px 0 0; }
 .tm-box button { border: 0; padding: 0; background: none; color: var(--sl-primary) !important; text-decoration: underline; font-size: 14px; }
 
+/* 공통 태그가 쓰는 색 변수는 혜택 페이지(.bx-page) 안에만 있어서 약관 색으로 이어 줘요. */
+.tm-box .bx-tag { --bx-input: var(--sl-line); --bx-body: var(--sl-text); }
+
 .tm-status { margin: 20px 0; font-size: 15px; color: var(--sl-sub); }
 .tm-content { margin: 0; padding: 20px 0; font-size: 15px; color: #33373b; white-space: pre-line; overflow-wrap: anywhere; }
 

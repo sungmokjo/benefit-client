@@ -1,4 +1,5 @@
 import useApi from '../../api/useApi.js';
+import { Tag } from '../benefits/ui/BenefitsUi.jsx';
 import {
   readContent, readEffectiveDate, readListedTermsVersion, readVersion, readVersionList, termsPath, termsVersionPath,
 } from './legalDocument.js';
@@ -35,13 +36,14 @@ export default function ServerTermsArticle({ label, selected, onSelect }) {
   const options = readVersionList(versions.data)
     .filter(item => item.version !== currentVersion || item.version === selected);
 
+  const selectedItem = options.find(item => item.version === selected);
   const shown = isCurrent ? current : other;
   // 서버가 요청한 것과 다른 버전을 돌려주면, 고른 버전의 본문인 것처럼 보여 주지 않아요.
   const receivedVersion = readVersion(shown.data?.version);
   const mismatched = !isCurrent && !!receivedVersion && receivedVersion !== selected;
   const content = mismatched ? null : readContent(shown.data);
   const shownVersion = isCurrent ? currentVersion : selected;
-  const effective = readEffectiveDate(shown.data) ?? options.find(item => item.version === selected)?.effective;
+  const effective = readEffectiveDate(shown.data) ?? selectedItem?.effective;
   const meta = [effective && `시행일 ${effective}`, shownVersion && `버전 ${shownVersion}`].filter(Boolean).join(' · ');
 
   return (
@@ -56,7 +58,7 @@ export default function ServerTermsArticle({ label, selected, onSelect }) {
             <option value="current">{isCurrent ? '다른 버전 보기' : '현재 버전으로 돌아가기'}</option>
             {options.map(item => (
               <option key={item.version} value={item.version}>
-                버전 {item.version}{item.effective ? ` (${item.effective})` : ''}
+                버전 {item.version}{item.effective ? ` (${item.effective})` : ''}{item.upcoming ? ' · 시행 예정' : ''}
               </option>
             ))}
           </select>
@@ -74,10 +76,10 @@ export default function ServerTermsArticle({ label, selected, onSelect }) {
 
       {!isCurrent && (
         <div className="tm-box">
-          <b>선택한 버전</b>
+          <b>선택한 버전 {selectedItem?.upcoming && <Tag tone="line">시행 예정</Tag>}</b>
           <p>
-            버전 {selected} 보기를 선택했어요. {!currentVersion && '현재 시행본인지 확인하지 못했어요. '}
-            {currentVersion && currentVersion !== selected && '지금 시행 중인 버전이 아니에요. '}
+            버전 {selected} 보기를 선택했어요. {!selectedItem?.upcoming && !currentVersion && '현재 시행본인지 확인하지 못했어요. '}
+            {(selectedItem?.upcoming || (currentVersion && currentVersion !== selected)) && '지금 시행 중인 버전이 아니에요. '}
             <button type="button" onClick={() => onSelect('current')}>현재 버전 보기</button>
           </p>
         </div>

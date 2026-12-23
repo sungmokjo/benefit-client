@@ -47,7 +47,11 @@ export function readVersionList(payload) {
     const isObject = typeof row === 'object' && row !== null;
     const version = readVersion(isObject ? row.version : row);
     if (version && !found.has(version)) {
-      found.set(version, { version, effective: isObject ? readEffectiveDate(row) : null });
+      found.set(version, {
+        version,
+        effective: isObject ? readEffectiveDate(row) : null,
+        upcoming: isObject && row.upcoming === true,
+      });
     }
   });
   return [...found.values()];
