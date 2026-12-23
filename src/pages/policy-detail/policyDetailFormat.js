@@ -42,6 +42,19 @@ export function formatPeriod(period) {
   return '';
 }
 
+// 서버는 문의처를 '이름/전화번호||이름/전화번호'로 줘요. → ['이름 전화번호', ...]
+export function contactLines(contact) {
+  const lines = (contact ?? '').split('||').map(item => {
+    const parts = item.split('/').map(part => part.trim()).filter(Boolean);
+    const phone = parts.at(-1);
+    // 이름과 번호에 같은 글이 들어 있으면 한 번만 보여 줘요.
+    if (parts.length === 2 && parts[0] === phone) return phone;
+    if (parts.length > 1 && /^[\d\s()~,-]+$/.test(phone)) return `${parts.slice(0, -1).join('/')} ${phone}`;
+    return item.trim();
+  });
+  return [...new Set(lines.filter(Boolean))];
+}
+
 export function isBeforeStart({ applyPeriod }) {
   return new Date(applyPeriod?.start ?? '').getTime() > Date.now();
 }

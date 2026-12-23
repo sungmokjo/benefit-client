@@ -9,7 +9,7 @@ import { MAX_COMPARE } from '../compare/compareData.js';
 import { categories } from '../main/homeData.js';
 import AppliedDialog from './AppliedDialog.jsx';
 import { canRecordApplied, deleteApplication, fetchApplication, saveAsApplied } from './applicationApi.js';
-import { alertMessage, deadlineOf, formatDate, formatPeriod, getApplyUrl, isAfterEnd, isBeforeStart, toSafeUrl } from './policyDetailFormat.js';
+import { alertMessage, contactLines, deadlineOf, formatDate, formatPeriod, getApplyUrl, isAfterEnd, isBeforeStart, toSafeUrl } from './policyDetailFormat.js';
 
 const CHECK_NOTICE = '공식 공고를 확인해 주세요.';
 
@@ -372,7 +372,7 @@ export default function ApiPolicyDetail({ detail }) {
   const period = formatPeriod(card.applyPeriod);
   const schedules = guide.schedules?.length > 0 ? guide.schedules : [{ label: '신청 기간', ...card.applyPeriod }];
   const methods = [guide.onlineAvailable && '온라인 신청', guide.offlineAvailable && '방문 신청'].filter(Boolean).join(' · ');
-  const agencyInfo = [methods, guide.agency?.contact, guide.agency?.address].filter(Boolean);
+  const agencyInfo = [methods, ...contactLines(guide.agency?.contact), guide.agency?.address].filter(Boolean);
   const source = card.source ?? {};
   const sourceInfo = [
     source.sourceName,
