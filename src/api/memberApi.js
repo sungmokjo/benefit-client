@@ -107,6 +107,9 @@ function needsToken(path) {
   return path.startsWith('/me') || path === '/auth/logout';
 }
 
+// 본인 확인(재인증) 실패도 401이지만 로그인이 만료된 것은 아니라서, 토큰을 다시 받아 재시도하지 않아요.
+const REAUTH_ERRORS = ['REAUTH_FAILED', 'REAUTH_REQUIRED'];
+
 async function request(path, options = {}) {
   // 첫 await 전에 잡아야, 기다리는 동안 바뀐 계정을 알 수 있어요.
   const owner = readSessionUserId();
@@ -146,7 +149,7 @@ async function request(path, options = {}) {
     }
     return response;
   } catch (error) {
-    if (error.status !== 401 || !usedToken || owner === null) throw error;
+    if (error.status !== 401 || REAUTH_ERRORS.includes(error.code) || !usedToken || owner === null) throw error;
   }
 
   stopIfChanged();
@@ -164,7 +167,7 @@ export const api = {
   post: (path, body, headers) => request(path, { method: 'POST', body, headers }),
   put: (path, body) => request(path, { method: 'PUT', body }),
   patch: (path, body, headers) => request(path, { method: 'PATCH', body, headers }),
-  delete: path => request(path, { method: 'DELETE' }),
+  delete: (path, body, headers) => request(path, { method: 'DELETE', body, headers }),
   // 로그인·가입처럼 토큰 재발급을 거치면 안 되는 요청
   auth: (path, body) => send(path, { method: 'POST', body }),
 };

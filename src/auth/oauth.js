@@ -6,8 +6,14 @@ const PENDING_KEY = 'hb-oauth';
 const SIGNUP_KEY = 'hb-signup';
 
 const providers = {
-  kakao: { url: 'https://kauth.kakao.com/oauth/authorize', clientId: import.meta.env.VITE_KAKAO_CLIENT_ID },
-  naver: { url: 'https://nid.naver.com/oauth2.0/authorize', clientId: import.meta.env.VITE_NAVER_CLIENT_ID },
+  kakao: {
+    url: 'https://kauth.kakao.com/oauth/authorize', clientId: import.meta.env.VITE_KAKAO_CLIENT_ID,
+    reauthQuery: { prompt: 'login' },
+  },
+  naver: {
+    url: 'https://nid.naver.com/oauth2.0/authorize', clientId: import.meta.env.VITE_NAVER_CLIENT_ID,
+    reauthQuery: { auth_type: 'reauthenticate' },
+  },
 };
 
 export const CALLBACK_PATH = '/oauth/callback';
@@ -29,17 +35,30 @@ function load(key) {
   }
 }
 
-// 로그인 창으로 이동합니다. 클라이언트 ID가 설정되지 않았으면 false를 돌려줘요.
-export function startSocialLogin(provider, from) {
+function openSocialLogin(provider, values, extraQuery) {
   const { url, clientId } = providers[provider];
   if (!clientId) return false;
-  const pending = { provider, from, state: randomId(), redirectUri: redirectUri() };
+  const pending = { provider, ...values, state: randomId(), redirectUri: redirectUri() };
   save(PENDING_KEY, pending);
   const query = new URLSearchParams({
-    response_type: 'code', client_id: clientId, redirect_uri: pending.redirectUri, state: pending.state,
+    response_type: 'code', client_id: clientId, redirect_uri: pending.redirectUri, state: pending.state, ...extraQuery,
   });
   window.location.assign(`${url}?${query}`);
   return true;
+}
+
+// 로그인 창으로 이동합니다. 클라이언트 ID가 설정되지 않았으면 false를 돌려줘요.
+export function startSocialLogin(provider, from) {
+  return openSocialLogin(provider, { from });
+}
+
+// 탈퇴처럼 되돌릴 수 없는 일을 하기 전에, 가입한 소셜로 한 번 더 로그인하게 합니다. 설정이 없으면 false예요.
+// 로그인은 바뀌지 않고 from 화면으로 돌아와요. 그 화면은 location.state.reauth로 결과를 받아요.
+//   성공: { authorizationCode, redirectUri, state, data }  → POST /auth/reauthenticate에 보내요
+//   취소: { error, data }
+// data: 돌아온 뒤에도 필요한 값(작성하던 내용 등)
+export function startReauth(provider, from, data) {
+  return openSocialLogin(provider, { from, isReauth: true, data }, providers[provider].reauthQuery);
 }
 
 // 로그인 창에서 돌아왔을 때 한 번만 꺼내 씁니다. state가 다르면 우리가 시작한 로그인이 아니라서 null이에요.
