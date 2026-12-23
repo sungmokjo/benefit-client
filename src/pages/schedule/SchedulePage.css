@@ -152,3 +152,31 @@
   .sch-list-row { grid-template-columns: 1fr; gap: 6px; padding: 16px 20px; }
   .sch-label { justify-self: start; }
 }
+
+/* API 연동 화면: 서버에서 오는 긴 제목, 로딩·오류 안내 */
+.sch-chip.other { background: var(--sch-tag); color: var(--sch-navy); }
+.sch-dot.other { background: var(--sch-navy); }
+.sch-label.other { color: var(--sch-navy); }
+/* 공통 만족도 조사 입력칸이 좁은 화면에서 밀려나지 않게 */
+.sch-api .sl-survey-row input { min-width: 0; }
+.sch-api .sch-chip { min-width: 0; }
+.sch-api .sch-chip-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: break-all; }
+.sch-api .sch-day-detail li > span:last-child, .sch-api .sch-list-title, .sch-api .sch-upcoming li > div, .sch-api .sch-error { overflow-wrap: anywhere; }
+.sch-api .sch-list-row { grid-template-columns: 110px 80px minmax(0, 1fr); }
+.sch-status { padding: 0 28px 12px; color: var(--sch-sub); }
+.sch-status:empty { padding: 0; }
+.sch-grid-empty { border-top: 1px solid var(--sch-line); }
+.sch-error { display: grid; justify-items: center; gap: 12px; }
+.sch-login { display: grid; justify-items: center; gap: 16px; }
+a.sch-btn { color: inherit; text-decoration: none; }
+a.sch-btn:hover { background: var(--sch-gray) !important; }
+a.sch-btn:focus-visible { outline: 2px solid var(--sch-primary); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .sch-api .sch-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .sch-api .sch-list-row { grid-template-columns: minmax(0, 1fr); }
+  .sch-api .sch-day { padding: 4px 2px; }
+  .sch-api .sch-chip { padding: 2px; }
+}
