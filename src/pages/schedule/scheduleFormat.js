@@ -76,10 +76,12 @@ export function toViewEvents(events) {
     .map((event, index) => {
       const { date, time, type, label, policyId, policyName } = event;
       const kind = Object.hasOwn(kindByType, type) ? kindByType[type] : 'other';
+      // 서버는 날짜만 있는 일정을 자정으로 저장해서, 00:00은 시각이 없는 것으로 봐요.
+      const clock = typeof time === 'string' ? time.slice(0, 5) : '';
       return {
         key: `${policyId}|${type}|${date}|${time}|${index}`,
         date,
-        time: typeof time === 'string' && time ? time.slice(0, 5) : null,
+        time: clock && clock !== '00:00' ? clock : null,
         kind,
         // 달력 칸은 두 줄에서 잘리므로 종류를 앞에 둡니다.
         chip: [typeNames[kind], policyName].filter(Boolean).join(' · '),

@@ -211,7 +211,7 @@ function Upcoming({ todayKey }) {
       </section>
       {unknownSchedules.length > 0 && (
         <section className="sch-card">
-          <h3>날짜가 정해지지 않은 일정</h3>
+          <h3>상시·일정 확인 필요</h3>
           <ul className="sch-upcoming">
             {unknownSchedules.map((schedule, index) => (
               <li key={`${schedule.policyId}|${index}`}>
