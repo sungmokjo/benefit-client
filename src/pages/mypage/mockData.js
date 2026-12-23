@@ -239,6 +239,26 @@ export const consents = [
   { id: "marketing", title: "맞춤 정책·일정 알림 수신", type: "선택", desc: "2026.12.04 동의", on: true },
 ];
 
+// 필드 이름은 API-022 응답과 같음
+const privacyItem = (itemKey, label, purpose, options) => ({
+  itemKey, label, purpose, retention: "탈퇴 시 즉시 파기", stored: true, encrypted: true, deletable: true, ...options,
+});
+export const privacyOverview = {
+  items: [
+    privacyItem("name", "이름", "회원 식별", { encrypted: false, deletable: false }),
+    privacyItem("email", "이메일", "회원 식별", { encrypted: false, deletable: false }),
+    privacyItem("birthYearMonth", "출생연월", "나이 조건 판정", { deletable: false }),
+    privacyItem("householdMonthlyIncome", "가구 월평균 소득", "소득 조건 판정"),
+    privacyItem("assetRange", "재산 범위", "재산 조건 판정"),
+    privacyItem("housingType", "주거 형태", "주거 정책 판정"),
+    privacyItem("childCount", "자녀 수", "자녀 수 조건 판정", { stored: false }),
+  ],
+  thirdPartyProvision: "없음",
+  aiProcessing: { entrusted: true, detail: "정책 요약을 만들 때 AI를 쓰지만 개인 식별 정보와 정확한 금액은 보내지 않아요" },
+  uploadedDocuments: 0,
+};
+export const suspensionRequests = [];
+
 export const privacyLogs = [
   { at: "2026.12.18 21:04", what: "내 상황 정보 수정 (주거 형태)", who: "본인" },
   { at: "2026.12.15 10:30", what: "서류 검토 파일 자동 파기", who: "시스템" },

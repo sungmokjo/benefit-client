@@ -1,22 +1,16 @@
 // M07 개인정보 관리 (PRF-02 열람·내보내기·삭제, ONB-02 동의 관리)
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader, Card, Toggle, IconBubble, LoadView, ActionError } from "../components/ui.jsx";
 import { USE_API, loadConsents, saveConsent, useLoad } from "../api.js";
+import { DeletePanel, ExportPanel, SuspendPanel, ViewPanel } from "./PrivacyPanels.jsx";
 import { consents as mockConsents, privacyLogs } from "../mockData.js";
 
-// TODO(API) 열람하기: API-022 GET /api/v1/me/privacy
-// TODO(API) 파일 요청: API-023 POST /api/v1/me/privacy/exports (202 + exportId) → API-024 GET /api/v1/me/privacy/exports/{exportId} 로 상태 확인·다운로드
-// TODO(API) 항목별 삭제: API-025 DELETE /api/v1/me/profile/items/{itemKey}
-// TODO(API) 처리 정지 요청: POST /api/v1/me/privacy/suspension-requests { content }(1000자 이하)
-//   내 요청 목록: GET /api/v1/me/privacy/suspension-requests
-//     항목 { requestId, content, status: RECEIVED(접수)|COMPLETED(처리 완료)|REJECTED(거절), result, createdAt, dueAt(접수 후 10일), processedAt }
-//   처리 중인 요청이 있는데 또 보내면 409 SUSPENSION_REQUEST_IN_PROGRESS → error.message 표시
 const ACTIONS = [
-  { icon: "eye", tone: "gray", title: "내 정보 열람", desc: "저장된 개인정보와 판정 기록을 한 화면에서 확인해요", button: "열람하기" },
-  { icon: "download", tone: "gray", title: "내보내기", desc: "내 정보를 JSON·CSV 파일로 내려받아요", button: "파일 요청" },
-  { icon: "eraser", tone: "gray", title: "항목별 삭제", desc: "소득·재산 같은 항목만 골라 지워요", button: "삭제할 항목 선택" },
-  { icon: "ban", tone: "gray", title: "처리 정지 요청", desc: "판정에 내 정보를 쓰지 않도록 멈춰요", button: "요청하기", danger: true },
+  { key: "view", icon: "eye", tone: "gray", title: "내 정보 열람", desc: "어떤 정보를 왜, 언제까지 보관하는지 확인해요", button: "열람하기" },
+  { key: "export", icon: "download", tone: "gray", title: "내보내기", desc: "내 정보를 JSON·CSV 파일로 내려받아요", button: "파일 요청" },
+  { key: "delete", icon: "eraser", tone: "gray", title: "항목별 삭제", desc: "소득·재산 같은 항목만 골라 지워요", button: "삭제할 항목 선택" },
+  { key: "suspend", icon: "ban", tone: "gray", title: "처리 정지 요청", desc: "판정에 내 정보를 쓰지 않도록 요청해요", button: "요청하기", danger: true },
 ];
 
 // 철회하면 서버가 바로 지우는 것이 있는 동의 (benefit-server DocumentReviewWithdrawalHandler)
@@ -51,6 +45,14 @@ function PrivacySection({ go }) {
   const consents = useLoad(loadConsents, mockConsents);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState(null); // 펼친 버튼의 key
+  const [exportJob, setExportJob] = useState(null);
+  const buttons = useRef({});
+  // 닫기 버튼이 사라지므로, 펼칠 때 눌렀던 버튼으로 포커스를 돌려줘요
+  const close = () => {
+    buttons.current[open]?.focus();
+    setOpen(null);
+  };
 
   const setConsent = async (consent, on) => {
     if (USE_API && !on && WITHDRAW_WARNING[consent.id] && !window.confirm(WITHDRAW_WARNING[consent.id])) return;
@@ -78,12 +80,25 @@ function PrivacySection({ go }) {
             <IconBubble name={a.icon} tone={a.tone} size={38} />
             <p className="mp-action-title">{a.title}</p>
             <p className="mp-row-sub mp-grow">{a.desc}</p>
-            <button type="button" className={`mp-btn mp-btn-block ${a.danger ? "mp-btn-danger-outline" : "mp-btn-outline"}`}>
+            <button
+              type="button"
+              className={`mp-btn mp-btn-block ${a.danger ? "mp-btn-danger-outline" : "mp-btn-outline"}`}
+              ref={(el) => {
+                buttons.current[a.key] = el;
+              }}
+              aria-expanded={open === a.key}
+              onClick={() => setOpen(open === a.key ? null : a.key)}
+            >
               {a.button}
             </button>
           </div>
         ))}
       </div>
+
+      {open === "view" && <ViewPanel onClose={close} go={go} />}
+      {open === "export" && <ExportPanel onClose={close} job={exportJob} setJob={setExportJob} />}
+      {open === "delete" && <DeletePanel onClose={close} />}
+      {open === "suspend" && <SuspendPanel onClose={close} />}
 
       <ActionError message={error} />
       {consents.status !== "ready" && <LoadView {...consents} />}
