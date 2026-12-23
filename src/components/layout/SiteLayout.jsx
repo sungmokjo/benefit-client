@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useUser, logout } from '../../auth/session.js';
 import useApi from '../../api/useApi.js';
@@ -148,8 +148,14 @@ function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const user = useUser();
   const navigate = useNavigate();
-  const { data: inbox } = useApi(user ? '/me/notifications?unreadOnly=true&size=1' : null);
+  const { data: inbox, reload: reloadInbox } = useApi(user ? '/me/notifications?unreadOnly=true&size=1' : null);
   const unread = inbox?.unreadCount ?? 0;
+
+  // 알림함에서 읽음 처리에 성공하면 안 읽은 수를 다시 불러와요.
+  useEffect(() => {
+    window.addEventListener('hb:notifications-read', reloadInbox);
+    return () => window.removeEventListener('hb:notifications-read', reloadInbox);
+  }, [reloadInbox]);
 
   async function signOut() {
     await logout();
