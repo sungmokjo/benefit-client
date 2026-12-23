@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { formatNoticeDate, loadNotice } from './noticeApi.js';
 import './NoticeDetailPage.css';
@@ -7,6 +7,9 @@ import './NoticeDetailPage.css';
 // Figma U21 공지사항 상세
 export default function NoticeDetailPage() {
   const { id } = useParams();
+  // 목록에서 넘긴 보던 쪽. 주소로 바로 들어오면 없으므로 1쪽으로 갑니다.
+  const listPage = useLocation().state?.page;
+  const listPath = Number.isInteger(listPage) && listPage > 1 ? `/notices?page=${listPage}` : '/notices';
   // 숫자가 아닌 값을 그대로 붙이면 다른 API 경로를 부를 수 있어 요청하지 않습니다.
   const isValidId = /^\d+$/.test(id);
   const [attempt, setAttempt] = useState(0);
@@ -68,7 +71,7 @@ export default function NoticeDetailPage() {
         {isMissing && (
           <div className="nd-article nd-missing">
             <p>찾는 공지가 없어요. 삭제되었거나 주소가 바뀌었을 수 있어요.</p>
-            <Link className="sl-btn" to="/notices">목록으로</Link>
+            <Link className="sl-btn" to={listPath}>목록으로</Link>
           </div>
         )}
         {isValidId && status === 'error' && (
@@ -88,7 +91,7 @@ export default function NoticeDetailPage() {
             </header>
             <div className="nd-body">{notice.content}</div>
             <div className="nd-list-btn">
-              <Link className="sl-btn" to="/notices">≡ 목록으로</Link>
+              <Link className="sl-btn" to={listPath}>≡ 목록으로</Link>
             </div>
           </article>
         )}

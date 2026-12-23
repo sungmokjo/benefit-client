@@ -106,7 +106,7 @@ export default function NoticeListPage() {
                   <td className="nl-center">
                     <span className={`sl-label sl-label-${n.pinned ? 'danger' : 'mute'}`}>{n.pinned ? '중요' : '안내'}</span>
                   </td>
-                  <td className="nl-subject"><Link to={`/notices/${n.noticeId}`}>{n.title}</Link></td>
+                  <td className="nl-subject"><Link to={`/notices/${n.noticeId}`} state={{ page }}>{n.title}</Link></td>
                   <td className="nl-center nl-mute">{formatNoticeDate(n.publishedAt)}</td>
                 </tr>
               ))}
