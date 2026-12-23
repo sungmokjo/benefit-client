@@ -2,14 +2,8 @@ import { Routes, Route } from "react-router-dom";
 
 import SignupPage from "./pages/auth/SignupPage.jsx";
 import LoginPage from "./pages/auth/LoginPage.jsx";
-import MinigamePage from "./pages/minigame/MinigamePage.jsx";
-
 import MyPage from "./pages/mypage/MyPage.jsx";
 import MainPage from "./pages/main/MainPage.jsx";
-import WaitingRoomPage from "./pages/main/WaitingRoomPage.jsx";
-
-import DebaterRoomPage from "./pages/debate/DebaterRoomPage.jsx";
-import AdminPage from "./pages/admin/AdminPage.jsx";
 
 import { ErrorBoundary, NetworkBanner } from "./pages/error/ErrorGuards.jsx";
 
@@ -32,10 +26,6 @@ function App() {
           <Route path="/register" element={<SignupPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/mypage" element={<MyPage />} />
-          <Route path="/waiting-room" element={<WaitingRoomPage />} />
-          <Route path="/debate-room" element={<DebaterRoomPage />} />
-          <Route path="/minigame" element={<MinigamePage />} />
-          <Route path="/admin" element={<AdminPage />} />
           {pageRoutes.map(({ path, Component }) => (
             <Route key={path} path={path} element={<Component />} />
           ))}
