@@ -102,9 +102,9 @@ export function refreshAccessToken() {
   return refreshing;
 }
 
-// 토큰이 꼭 있어야 하는 API. 로그아웃도 토큰이 없으면 서버가 401로 거절해요.
+// 토큰이 꼭 있어야 하는 API. 로그아웃과 본인 확인도 토큰이 없으면 서버가 401로 거절해요.
 function needsToken(path) {
-  return path.startsWith('/me') || path === '/auth/logout';
+  return path.startsWith('/me') || path === '/auth/logout' || path === '/auth/reauthenticate';
 }
 
 // 본인 확인(재인증) 실패도 401이지만 로그인이 만료된 것은 아니라서, 토큰을 다시 받아 재시도하지 않아요.
