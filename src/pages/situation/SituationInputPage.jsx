@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { readAmount, withCommas } from '../../components/common/amountInput.js';
 import FlowLayout, { FlowIcon } from '../../components/layout/FlowLayout.jsx';
 import { useUser } from '../../auth/session.js';
 import ApiErrorView from '../error/ApiErrorView.jsx';
@@ -157,11 +158,11 @@ const inputTypes = { NUMBER: 'number', DATE: 'date', YEAR_MONTH: 'month' };
 
 // 금액은 쉼표를 넣어 보여 주고, 답에는 숫자만 남겨요. 예) '2500000' → '2,500,000'
 function AmountInput({ label, value, onChange }) {
-  const text = /^\d+$/.test(value) ? Number(value).toLocaleString('ko-KR') : value;
+  const text = /^\d+$/.test(value) ? withCommas(value) : value;
   return (
     <span className="si-amount">
       <input className="si-input" inputMode="numeric" aria-label={`${label} (원)`} value={text}
-        onChange={e => onChange(e.target.value.replace(/\D/g, '').slice(0, 12))} />
+        onChange={e => onChange(readAmount(e, 12))} />
       <span aria-hidden="true">원</span>
     </span>
   );

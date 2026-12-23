@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useUser } from '../../auth/session.js';
+import { readAmount, withCommas } from '../../components/common/amountInput.js';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import './IncomeAnalysisPage.css';
 import { STATUS_LABEL, calculateRatio, halfIncomeOf, isApiConfigured, loadMedianIncome, ratioOf } from './incomeApi.js';
@@ -182,10 +183,7 @@ function IncomeScreen({ isLoggedIn }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const onIncomeChange = (e) => {
-    const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 10);
-    setIncomeText(digits ? Number(digits).toLocaleString('ko-KR') : '');
-  };
+  const onIncomeChange = (e) => setIncomeText(withCommas(readAmount(e, 10)));
 
   return (
     <SiteLayout>
