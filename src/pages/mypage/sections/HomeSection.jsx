@@ -11,6 +11,11 @@ const CHANGE_STYLE = {
   unmatch: { icon: "x", tone: "red" },
 };
 
+// 정책 상세가 맨 위부터 보이게 해요. 새 탭으로 열 때는 이 화면을 그대로 둬요
+const scrollTop = (e) => {
+  if (!e.ctrlKey && !e.metaKey && !e.shiftKey) window.scrollTo(0, 0);
+};
+
 // 예시 데이터에서 홈에 미리 보여 줄 정책 (피그마)
 const MOCK_PREVIEW_IDS = ["national-scholarship-1", "seoul-youth-rent", "k-pass"];
 const MOCK_HOME = { todos: baseTodos, favorites: interestPolicies, changes: judgeChanges };
@@ -119,7 +124,12 @@ function HomeSection({ go }) {
                 </div>
                 {/* 예시 데이터에는 정책 번호가 없어서 관심 정책으로 가요 */}
                 {c.policyId ? (
-                  <Link to={`/benefits/${c.policyId}`} className="mp-link" aria-label={`${c.title} 보기`}>
+                  <Link
+                    to={`/benefits/${c.policyId}`}
+                    className="mp-link"
+                    aria-label={`${c.title} 보기`}
+                    onClick={scrollTop}
+                  >
                     보기
                   </Link>
                 ) : (
@@ -135,7 +145,7 @@ function HomeSection({ go }) {
               <PartialError message="판정이 바뀐 정책을 불러오지 못했어요." reload={home.reload} />
             </li>
           )}
-          {changes?.length === 0 && <li className="mp-empty">최근 30일 동안 판정이 바뀐 정책이 없어요.</li>}
+          {changes?.length === 0 && <li className="mp-empty">최근 30일 동안 새로 맞거나 맞지 않게 된 정책이 없어요.</li>}
         </ul>
       </section>
     </>

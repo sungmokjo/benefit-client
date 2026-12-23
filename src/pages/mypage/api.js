@@ -168,39 +168,45 @@ function toApplication(item) {
   else if (item.status === "PAID") group = "done";
   return {
     id: item.applicationId,
-    name: item.policyName || `정책 이름을 불러오지 못했어요 (번호 ${item.policyId})`,
+    policyId: item.policyId,
+    name: item.policyName, // 비어 있으면 usePolicyNames로 찾아요
     step: rejected ? REJECTED_STEP : STEP_STATUS.indexOf(item.status),
     memo: item.memo || (item.appliedAt ? `${item.appliedAt.replaceAll("-", ".")} 신청` : "메모 없음"),
     group,
   };
 }
 
-// 서버가 정책 이름을 비워서 주면 정책 상세(API-035)에서 찾아 채워요. 누구나 보는 정보라 토큰 없이 불러와요
-async function loadPolicyNames(items, signal) {
-  const ids = [...new Set(items.filter((item) => !item.policyName).map((item) => item.policyId))];
-  const names = await Promise.all(
-    ids.map((id) =>
-      apiRequest(`/policies/${id}`, { signal }).then(
-        ({ data }) => [id, data.card.name],
-        () => [id, null],
-      ),
-    ),
-  );
-  return new Map(names);
+export function loadApplications(signal) {
+  return fetchAllPages("/me/applications", (data) => data.map(toApplication), signal);
 }
 
-export async function loadApplications(signal) {
-  const items = await fetchAllPages("/me/applications", (data) => data, signal);
-  const names = await loadPolicyNames(items, signal);
-  return items.map((item) => toApplication({ ...item, policyName: item.policyName || names.get(item.policyId) }));
+// 서버가 정책 이름을 비워서 준 신청은 정책 상세(API-035)에서 이름을 찾아요. 누구나 보는 정보라 토큰 없이 불러와요.
+// 목록을 먼저 보여주려고 따로 불러요. 돌려주는 값: { 정책 번호: 이름 }, 아직이면 undefined, 찾지 못했으면 null
+export function usePolicyNames(applications) {
+  const [names, setNames] = useState({});
+  const ids = [...new Set(applications.filter((a) => USE_API && !a.name).map((a) => a.policyId))].join(",");
+
+  useEffect(() => {
+    if (!ids) return undefined;
+    const controller = new AbortController();
+    ids.split(",").forEach((id) => {
+      apiRequest(`/policies/${id}`, { signal: controller.signal })
+        .then(({ data }) => data.card.name || null)
+        .catch(() => null)
+        .then((name) => {
+          if (!controller.signal.aborted) setNames((prev) => ({ ...prev, [id]: name }));
+        });
+    });
+    return () => controller.abort();
+  }, [ids]);
+
+  return names;
 }
 
-// value: 단계 번호(0~4) 또는 "rejected"(미선정)
-// policyName: 응답에는 이름이 없을 수 있어서, 보여주던 이름을 그대로 써요
-export async function updateApplication(applicationId, value, policyName) {
+export async function updateApplication(applicationId, value) {
   const status = value === "rejected" ? "NOT_SELECTED" : STEP_STATUS[Number(value)];
   const { data } = await request(`/me/applications/${applicationId}`, { method: "PATCH", body: { status } });
-  return toApplication({ ...data, policyName: data.policyName || policyName });
+  return toApplication(data);
 }
 
 // ---------- 서류 체크리스트 (API-044, API-043) ----------
