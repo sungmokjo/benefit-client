@@ -109,6 +109,17 @@ body:has(.income-page) { margin: 0; }
 .ia-badge.check { color: var(--warn); }
 .ia-badge.no { color: var(--bad); }
 
+/* 정책 비교(API): 정책마다 값 한 줄과 설명 한 줄 */
+.ia-compare-table .ia-compare-values > * { border-bottom: 0; white-space: normal; min-width: 96px; }
+.ia-compare-table tbody th { min-width: 160px; white-space: normal; }
+.income-page .ia-compare-basis { margin-top: 16px; font-size: 15px; color: var(--sub); }
+.ia-compare-table .ia-compare-note { height: auto; padding-bottom: 16px; white-space: normal; font-size: 15px; line-height: 24px; overflow-wrap: anywhere; }
+.ia-compare-note details { margin-top: 4px; }
+.ia-compare-note summary { cursor: pointer; color: var(--muted); }
+.ia-compare-note a { display: inline-block; margin-top: 4px; color: var(--primary-dark); font-weight: 700; }
+.income-page .ia-compare-truncated { margin-top: 12px; font-size: 15px; color: var(--warn); }
+.ia-compare-state .sl-btn { margin-top: 12px; }
+
 @media (max-width: 960px) {
   .ia-top { grid-template-columns: 1fr; }
   .ia-rows > div { grid-template-columns: 1fr; }
@@ -122,4 +133,6 @@ body:has(.income-page) { margin: 0; }
   .ia-title-row { align-items: flex-start; flex-direction: column; }
   .ia-result-main { flex-direction: column; align-items: flex-start; gap: 8px; }
   .ia-section-title { font-size: 22px; line-height: 32px; }
+  /* 표를 옆으로 밀어도 설명은 화면 폭 안에서 읽히게 합니다. */
+  .ia-compare-note > div { position: sticky; left: 16px; max-width: calc(100vw - 112px); }
 }

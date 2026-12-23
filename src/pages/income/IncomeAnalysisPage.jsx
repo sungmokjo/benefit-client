@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useUser } from '../../auth/session.js';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import './IncomeAnalysisPage.css';
-import { calculateRatio, halfIncomeOf, loadMedianIncome, ratioOf } from './incomeApi.js';
+import { STATUS_LABEL, calculateRatio, halfIncomeOf, isApiConfigured, loadMedianIncome, ratioOf } from './incomeApi.js';
 import { INCOME_RANGES, SCHOLARSHIP_LEVELS, POLICIES } from './mockData.js';
+import PolicyComparison, { LoginNotice } from './PolicyComparison.jsx';
 
 const DEFAULT_SIZE = 4;
 const DEFAULT_INCOME = 3200000;
@@ -19,13 +21,17 @@ const pctSpan = (min, max) =>
 const wonSpan = (min, max) =>
   max === null ? `${won(min)}원 이상` : min === max ? `${won(min)}원` : `${won(min)}~${won(max)}원`;
 const barPercent = (ratio) => Math.min(ratio, BAR_MAX) / BAR_MAX * 100;
+const levelIndex = (code) => SCHOLARSHIP_LEVELS.findIndex((level) => level.value === code);
+const levelLabel = (code) => SCHOLARSHIP_LEVELS[levelIndex(code)]?.label;
 
-// 정책별 판정: 'ok'(충족) | 'check'(추가 정보 확인 필요) | 'no'(미충족) | 'none'(계산 결과 없음)
+// API 주소가 없는 배포의 예시 정책에만 쓰는 판정입니다. API가 있으면 서버의 결과만 씁니다.
+// 'ok'(충족) | 'check'(추가 정보 확인 필요) | 'no'(미충족) | 'none'(계산 결과 없음)
 // 100.03%가 100.0%로 보여도 100% 이하는 아니므로, 판정에는 반올림 전 비율(exactMin·exactMax)을 씁니다.
 function judge(policy, result, scholarshipLevel) {
   if (policy.type === 'scholarship') {
     if (!scholarshipLevel) return { mine: '미입력', status: 'check' };
-    return { mine: `${scholarshipLevel}구간`, status: scholarshipLevel <= policy.limit ? 'ok' : 'no' };
+    const isWithin = levelIndex(scholarshipLevel) <= levelIndex(policy.limit);
+    return { mine: `${levelLabel(scholarshipLevel)}구간`, status: isWithin ? 'ok' : 'no' };
   }
   if (!result) return { mine: '-', status: 'none' };
   const mine = result.ratioText;
@@ -36,8 +42,6 @@ function judge(policy, result, scholarshipLevel) {
   if (result.exactMax > policy.limit) return { mine, status: 'check' };
   return { mine, status: 'ok' };
 }
-
-const STATUS_LABEL = { ok: '충족', check: '추가 정보 확인 필요', no: '미충족', none: '판정 전' };
 
 // 피그마 U13에 쓰인 아이콘 (info, calculator)
 function InfoIcon() {
@@ -56,7 +60,7 @@ function CalculatorIcon() {
   );
 }
 
-function IncomeAnalysisPage() {
+function IncomeScreen({ isLoggedIn }) {
   // 기준중위소득 표. status: 'loading' | 'ready' | 'error'
   const [table, setTable] = useState({ status: 'loading', years: [], sizes: [] });
   const [tableAttempt, setTableAttempt] = useState(0);
@@ -67,7 +71,7 @@ function IncomeAnalysisPage() {
   const [incomeText, setIncomeText] = useState(won(DEFAULT_INCOME));
   const [rangeIndex, setRangeIndex] = useState(3);
   const [year, setYear] = useState(null);
-  const [scholarshipLevel, setScholarshipLevel] = useState(0);
+  const [scholarshipLevel, setScholarshipLevel] = useState('');
 
   const range = INCOME_RANGES[rangeIndex];
   const openRange = range.max == null;
@@ -79,6 +83,8 @@ function IncomeAnalysisPage() {
 
   // 계산을 요청한 값 { size, min, max, year }. 같은 값으로 다시 눌러도 새 객체라 다시 계산합니다.
   const [request, setRequest] = useState(null);
+  // '다시 계산'을 누르기 전의 화면 기본값은 정책 비교에 보내지 않고, 저장된 내 정보로 비교합니다.
+  const [isSubmitted, setIsSubmitted] = useState(false);
   // 마지막으로 끝난 계산 { request, status: 'ready' | 'error', ... }
   const [outcome, setOutcome] = useState(null);
   const titleRef = useRef(null);
@@ -133,6 +139,7 @@ function IncomeAnalysisPage() {
     e.preventDefault();
     if (incomeMissing) return;
     setRequest({ size, ...draftIncome, year });
+    setIsSubmitted(true);
   };
 
   // 누른 '다시 시도' 버튼이 사라지므로 키보드 포커스를 남아 있는 곳으로 옮깁니다.
@@ -346,11 +353,11 @@ function IncomeAnalysisPage() {
                   <div>
                     <dt>학자금 지원구간</dt>
                     <dd>
-                      {scholarshipLevel ? `${scholarshipLevel}구간 (직접 입력)` : '재단이 산정해요. 통지받은 구간을 입력하면 더 정확해요'}
-                      <select className="ia-level" value={scholarshipLevel} onChange={(e) => setScholarshipLevel(Number(e.target.value))} aria-label="통지받은 학자금 지원구간">
-                        <option value={0}>구간 입력</option>
-                        {SCHOLARSHIP_LEVELS.map((l) => (
-                          <option key={l} value={l}>{l}구간</option>
+                      {scholarshipLevel ? `${levelLabel(scholarshipLevel)}구간 (직접 입력)` : '재단이 산정해요. 통지받은 구간을 입력하면 더 정확해요'}
+                      <select className="ia-level" value={scholarshipLevel} onChange={(e) => setScholarshipLevel(e.target.value)} aria-label="통지받은 학자금 지원구간">
+                        <option value="">구간 입력</option>
+                        {SCHOLARSHIP_LEVELS.map(({ value, label }) => (
+                          <option key={value} value={value}>{label}구간</option>
                         ))}
                       </select>
                     </dd>
@@ -394,37 +401,43 @@ function IncomeAnalysisPage() {
             <section className="ia-card ia-section">
               <div className="ia-section-head">
                 <h2 className="ia-section-title">정책별 소득 기준 비교</h2>
-                <p className="ia-section-desc">정책마다 보는 소득 기준이 달라요</p>
+                <p className="ia-section-desc">
+                  {isApiConfigured ? '관심 정책을 최대 20개까지 비교해요. 정책마다 보는 소득 기준이 달라요' : '정책마다 보는 소득 기준이 달라요'}
+                </p>
               </div>
-              <div className="ia-table-wrap">
-                <table className="ia-table ia-policy-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">정책</th>
-                      <th scope="col">소득 기준 유형</th>
-                      <th scope="col">기준</th>
-                      <th scope="col">내 값</th>
-                      <th scope="col">결과</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {POLICIES.map((p) => {
-                      const r = judge(p, result, scholarshipLevel);
-                      return (
-                        <tr key={p.id}>
-                          <td>{p.name}</td>
-                          <td>{p.typeLabel}</td>
-                          <td>{p.criteria}</td>
-                          <td>{r.mine}</td>
-                          <td>
-                            <span className={`ia-badge ${r.status}`}>{STATUS_LABEL[r.status]}</span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              {isApiConfigured && isLoggedIn && <PolicyComparison request={isSubmitted ? request : null} kosafBracket={scholarshipLevel} />}
+              {isApiConfigured && !isLoggedIn && <LoginNotice />}
+              {!isApiConfigured && (
+                <div className="ia-table-wrap">
+                  <table className="ia-table ia-policy-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">정책</th>
+                        <th scope="col">소득 기준 유형</th>
+                        <th scope="col">기준</th>
+                        <th scope="col">내 값</th>
+                        <th scope="col">결과</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {POLICIES.map((p) => {
+                        const r = judge(p, result, scholarshipLevel);
+                        return (
+                          <tr key={p.id}>
+                            <td>{p.name}</td>
+                            <td>{p.typeLabel}</td>
+                            <td>{p.criteria}</td>
+                            <td>{r.mine}</td>
+                            <td>
+                              <span className={`ia-badge ${r.status}`}>{STATUS_LABEL[r.status]}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </section>
           </>
         )}
@@ -433,6 +446,12 @@ function IncomeAnalysisPage() {
       {toast && <div className="sl-toast" role="status">{toast}</div>}
     </SiteLayout>
   );
+}
+
+// 계정이 바뀌면 앞사람이 입력한 값과 비교 결과가 남거나 새 계정으로 보내지지 않도록 화면을 새로 만듭니다.
+function IncomeAnalysisPage() {
+  const user = useUser();
+  return <IncomeScreen key={user?.userId ?? 'guest'} isLoggedIn={!!user} />;
 }
 
 export default IncomeAnalysisPage;

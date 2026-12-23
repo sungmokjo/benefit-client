@@ -1,5 +1,13 @@
 import { apiRequest } from '../../api/client.js';
+import { api, pinAccount } from '../../api/memberApi.js';
 import { MEDIAN_INCOME, MEDIAN_INCOME_HALF } from './mockData.js';
+
+export const isApiConfigured = !!(import.meta.env.VITE_API_BASE_URL ?? '').trim();
+
+export const STATUS_LABEL = { ok: '충족', check: '추가 정보 확인 필요', no: '미충족', none: '판정 전' };
+
+// 서버가 한 번에 비교하는 정책 수
+export const COMPARE_LIMIT = 20;
 
 // 임시 계산용 구간. 서버의 분류(반올림 전 비율 기준)와 같은 이름을 씁니다.
 const PLACEHOLDER_BRACKETS = [
@@ -102,4 +110,66 @@ export async function calculateRatio({ size, min, max, year }, signal) {
     if (isApiNotConfigured(error)) return placeholderResult({ size, min, max, year });
     throw error;
   }
+}
+
+// 지금 볼 수 있는 관심 정책 번호를 비교 한도보다 하나 많을 때까지만 모읍니다(넘는지 알려 주기 위해).
+async function loadAvailableFavoriteIds() {
+  const ids = [];
+  let hasFavorites = false;
+  for (let page = 0; ; page += 1) {
+    const { data, meta } = await api.get('/me/favorites', { query: { page, size: 50 } });
+    hasFavorites ||= data.items.length > 0;
+    ids.push(...data.items.filter(card => card.available !== false).map(card => card.policyId));
+    if (ids.length > COMPARE_LIMIT || page + 1 >= (meta?.totalPages ?? 0)) return { ids, hasFavorites };
+  }
+}
+
+// 결과가 한도만큼 찼을 때만, 빠진 관심 정책이 있는지 확인합니다. 확인에 실패해도 비교 결과는 보여 줍니다.
+async function hasMoreFavorites(items) {
+  if (new Set(items.map(row => row.policyId)).size !== COMPARE_LIMIT) return false;
+  try {
+    const { meta } = await api.get('/me/favorites', { query: { size: 1 } });
+    return meta?.totalElements > COMPARE_LIMIT;
+  } catch {
+    return false;
+  }
+}
+
+function toComparisonBody({ size, min, max, year }) {
+  let monthlyIncome = { mode: 'AMOUNT', amount: min };
+  // 상한 없는 구간은 max를 빼고 보냅니다.
+  if (max === null) monthlyIncome = { mode: 'RANGE', min };
+  else if (max !== min) monthlyIncome = { mode: 'RANGE', min, max };
+  return { householdSize: size, monthlyIncome, year };
+}
+
+// 관심 정책의 소득 조건을 비교합니다. 소득은 본문으로만 보냅니다.
+// request는 '다시 계산'으로 보낸 { size, min, max, year }이고, null이면 값을 생략해 저장된 내 정보로 비교합니다.
+// isStale()이 true가 되면(더 새로운 요청이 있으면) 이어지는 요청을 보내지 않습니다.
+export async function comparePolicies(request, kosafBracket, isStale) {
+  const path = '/me/income/policy-comparison';
+  const body = { ...(request && toComparisonBody(request)), ...(kosafBracket && { kosafBracket }) };
+  const readItems = ({ data }) => {
+    if (!Array.isArray(data?.items)) throw new Error('비교 결과가 없습니다.');
+    return data.items;
+  };
+  const assertSameAccount = pinAccount();
+
+  try {
+    const items = readItems(await (Object.keys(body).length === 0 ? api.get(path) : api.post(path, body)));
+    assertSameAccount();
+    return { items, isTruncated: !isStale() && await hasMoreFavorites(items) };
+  } catch (error) {
+    if (error.status !== 404 || error.code !== 'POLICY_NOT_FOUND' || isStale()) throw error;
+  }
+
+  // 관심 정책 중 하나라도 없어지면 전체가 실패해서, 볼 수 있는 정책만 골라 한 번 더 요청합니다.
+  assertSameAccount();
+  const { ids, hasFavorites } = await loadAvailableFavoriteIds();
+  assertSameAccount();
+  if (isStale() || ids.length === 0) {
+    return { items: [], isTruncated: false, isAllUnavailable: hasFavorites && ids.length === 0 };
+  }
+  const items = readItems(await api.post(path, { ...body, policyIds: ids.slice(0, COMPARE_LIMIT) }));
+  return { items, isTruncated: ids.length > COMPARE_LIMIT };
 }
