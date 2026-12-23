@@ -10,7 +10,9 @@ const inputTypes = {
   TEXT: {},
 };
 
-function isAnswerable({ answerType }) {
+// 민감정보에 동의하지 않은 회원의 민감 질문은 서버가 '모름'도 저장하지 않아서 답을 받지 않습니다.
+function isAnswerable({ answerType, requiresSensitiveConsent }) {
+  if (requiresSensitiveConsent) return false;
   return answerType === 'SINGLE_SELECT' || answerType in inputTypes;
 }
 
@@ -35,7 +37,8 @@ function parseAnswer({ answerType }, answer) {
 }
 
 // 입력값이 틀렸다는 서버 설명만 그대로 보여 주고, 나머지 오류는 고정 문구로 알립니다.
-function sendErrorText({ status, fieldErrors }) {
+function sendErrorText({ status, code, fieldErrors }) {
+  if (code === 'SENSITIVE_CONSENT_REQUIRED') return '민감정보 처리에 동의해야 저장할 수 있어요. 마이페이지의 개인정보 관리에서 동의해 주세요.';
   const reason = [400, 422].includes(status) ? fieldErrors?.[0]?.message : null;
   return typeof reason === 'string' && reason.trim() ? reason : '저장하지 못했어요. 다시 시도해 주세요.';
 }
@@ -47,7 +50,13 @@ function QuestionField({ question, index, answer, error, readOnly, onChange }) {
   const change = next => { if (!readOnly) onChange(questionId, next); };
 
   let fields;
-  if (!isAnswerable(question)) {
+  if (question.requiresSensitiveConsent) {
+    fields = (
+      <p className="bp-q-note">
+        민감정보 처리에 동의해야 답할 수 있어요. <Link to="/mypage?tab=privacy">동의하러 가기</Link>
+      </p>
+    );
+  } else if (!isAnswerable(question)) {
     fields = <p className="bp-q-note">이 질문은 지금 이 화면에서 답할 수 없어요.</p>;
   } else if (answerType === 'SINGLE_SELECT') {
     const choices = (options ?? []).filter(({ value }) => value !== UNKNOWN);

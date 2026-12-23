@@ -92,6 +92,7 @@
 .bp-q-state { padding: 24px 0; text-align: center; }
 .bp-q-state p { margin: 0 0 12px; }
 .bp-q-note { margin: 0; font-size: 15px; color: var(--sl-sub); }
+.bp-q-note a { color: var(--bx-blue-text); font-weight: 600; text-decoration: underline; }
 .bp-q-input { display: flex; flex: 1 1 220px; align-items: center; gap: 8px; }
 .bp-q-input input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--bx-input); border-radius: 8px; font: inherit; font-size: 16px; }
 .bp-q-input input:disabled { background: var(--bx-gray); }
