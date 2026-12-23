@@ -397,7 +397,7 @@ function SituationForm({ form, user }) {
               {saveError.fieldErrors?.[0]?.message ?? saveError.message}
               {saveError.status === 401 && <> <Link to="/login" state={{ from: `/situation?step=${stepNo}` }}>다시 로그인하기</Link></>}
               {saveError.code === 'SENSITIVE_CONSENT_REQUIRED' && (
-                <>. 동의하지 않으려면 ‘응답 안 함’을 골라 주세요. <Link to="/mypage?tab=privacy">동의하러 가기</Link></>
+                <> <Link to="/mypage?tab=privacy">동의하러 가기</Link></>
               )}
             </p>
           )}

@@ -6,14 +6,14 @@ export const popularKeywords = ['국가장학금', '청년 월세', '기준중�
 export const startSteps = [
   { title: '내 상황 입력', desc: "7단계 · 약 3분, 모르는 건 '모름'으로" },
   { title: '조건별 판정 확인', desc: '충족 · 확인 필요 · 미충족과 공고 원문' },
-  { title: '관심 저장 · 마감 알림', desc: '시작일, 7일 전, 1일 전에 알려드려요' },
+  { title: '관심 저장 · 마감 알림', desc: '시작일, 7일 전, 3일 전, 1일 전에 알려드려요' },
 ];
 
 export const quickServices = [
   { label: '내 상황 입력', icon: 'userEdit', to: '/situation' },
   { label: '소득 구간 계산', icon: 'calculator', to: '/income-analysis' },
   { label: '신청 일정', icon: 'calendar', to: '/application-schedule' },
-  { label: '서류 체크리스트', icon: 'clipboardCheck', to: '/documents/review' },
+  { label: '서류 체크리스트', icon: 'clipboardCheck', to: '/mypage?tab=documents' },
   { label: '혜택 비교', icon: 'columns', to: '/compare' },
   { label: '놓친 혜택', icon: 'calendarClock', to: '/missed' },
   { label: '고객센터', icon: 'headset', to: '/support' },

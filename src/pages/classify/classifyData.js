@@ -1,5 +1,5 @@
 // 분류 결과 요약(Figma U10)의 묶음입니다. statuses는 서버 판정 상태(API-028 counts의 이름)예요.
-// 각 버튼이 가는 주소(목록 보기 → /benefits 등)는 추측이에요.
+// '곧 모집해요'는 모집 예정 정책이 모두 나오는 /missed로 가요. /application-schedule에는 관심 정책의 일정만 나와요.
 
 const groups = [
   {
@@ -15,7 +15,7 @@ const groups = [
   {
     key: 'soon', tone: 'info', title: '곧 모집해요', statuses: ['UPCOMING'],
     desc: '모집이 시작되면 알림으로 알려드려요.',
-    action: '일정 보기', to: '/application-schedule',
+    action: '일정 보기', to: '/missed',
   },
 ];
 

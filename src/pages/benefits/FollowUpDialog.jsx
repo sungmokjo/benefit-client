@@ -10,9 +10,14 @@ const inputTypes = {
   TEXT: {},
 };
 
-// 민감정보에 동의하지 않은 회원의 민감 질문은 서버가 '모름'도 저장하지 않아서 답을 받지 않습니다.
+// 민감정보에 동의하지 않은 회원의 민감 질문은 서버가 '모름'과 '응답 안 함'만 받습니다. 질문의 선택지에는 '응답 안 함'이 없어 직접 넣습니다.
+function selectableOptions({ options, requiresSensitiveConsent }) {
+  if (requiresSensitiveConsent) return [{ value: 'DECLINED', label: '응답 안 함' }];
+  return (options ?? []).filter(({ value }) => value !== UNKNOWN);
+}
+
 function isAnswerable({ answerType, requiresSensitiveConsent }) {
-  if (requiresSensitiveConsent) return false;
+  if (requiresSensitiveConsent) return answerType === 'SINGLE_SELECT';
   return answerType === 'SINGLE_SELECT' || answerType in inputTypes;
 }
 
@@ -50,16 +55,10 @@ function QuestionField({ question, index, answer, error, readOnly, onChange }) {
   const change = next => { if (!readOnly) onChange(questionId, next); };
 
   let fields;
-  if (question.requiresSensitiveConsent) {
-    fields = (
-      <p className="bp-q-note">
-        민감정보 처리에 동의해야 답할 수 있어요. <Link to="/mypage?tab=privacy">동의하러 가기</Link>
-      </p>
-    );
-  } else if (!isAnswerable(question)) {
+  if (!isAnswerable(question)) {
     fields = <p className="bp-q-note">이 질문은 지금 이 화면에서 답할 수 없어요.</p>;
   } else if (answerType === 'SINGLE_SELECT') {
-    const choices = (options ?? []).filter(({ value }) => value !== UNKNOWN);
+    const choices = selectableOptions(question);
     const unknownLabel = options?.find(({ value }) => value === UNKNOWN)?.label ?? '모름';
     fields = (
       <>
@@ -97,6 +96,11 @@ function QuestionField({ question, index, answer, error, readOnly, onChange }) {
   return (
     <fieldset data-question={questionId}>
       <legend id={id}>{question.question}</legend>
+      {question.requiresSensitiveConsent && (
+        <p className="bp-q-note">
+          민감정보 처리에 동의해야 다른 답을 고를 수 있어요. <Link to="/mypage?tab=privacy">동의하러 가기</Link>
+        </p>
+      )}
       {fields}
       {error && <p id={errorId} className="bp-q-error">{error}</p>}
     </fieldset>

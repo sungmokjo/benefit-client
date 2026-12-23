@@ -273,7 +273,7 @@ function PolicyDetail({ policy }) {
                   </li>
                 ))}
               </ul>
-              <p className="pd-remind"><Icon name="bell-ring" size={16} strokeWidth={1.8} />관심 정책으로 저장하면 시작일, 7일 전, 1일 전에 알려드려요</p>
+              <p className="pd-remind"><Icon name="bell-ring" size={16} strokeWidth={1.8} />관심 정책으로 저장하면 시작일, 7일 전, 3일 전, 1일 전에 알려드려요</p>
               {renderApply(`sl-btn pd-apply${applied ? '' : ' sl-btn-primary'}`, applied ? '한국장학재단 누리집 열기' : policy.applyLabel, 20)}
             </section>
 

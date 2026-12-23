@@ -7,10 +7,10 @@ const THIS_MONTH = now.getMonth() + 1;
 export const yearOptions = Array.from({ length: THIS_YEAR - 1930 + 1 }, (_, i) => THIS_YEAR - i);
 export const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
 
-// 생년월만으로 계산한 만 나이. 생일이 있는 달은 생일이 지난 것으로 봅니다.
+// 생년월만으로 계산한 만 나이. 생일이 있는 달은 서버와 같이 생일이 아직 지나지 않은 것으로 봅니다.
 export function ageFrom(year, month) {
   if (!year || !month) return null;
-  return THIS_YEAR - Number(year) - (THIS_MONTH < Number(month) ? 1 : 0);
+  return THIS_YEAR - Number(year) - (THIS_MONTH <= Number(month) ? 1 : 0);
 }
 
 export const MIN_AGE = 14;

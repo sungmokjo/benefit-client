@@ -45,7 +45,8 @@ async function finishLogin(params) {
   }
   await signIn(data.accessToken);
   if (data.onboardingStatus === 'CONSENT_REQUIRED' && !data.reconsentRequired && await hasRequiredConsents()) return from ?? '/';
-  return nextPath({ ...data, from });
+  // 약관에 다시 동의한 뒤 보던 화면으로 돌아갈 수 있게 함께 넘겨요.
+  return { to: nextPath({ ...data, from }), state: { from } };
 }
 
 // 인가 코드는 한 번만 쓸 수 있어서, 같은 주소로 화면이 두 번 그려져도 요청은 한 번만 보내요.
