@@ -9,20 +9,7 @@
 .nd-meta { display: flex; align-items: center; gap: 0; font-size: 13px; color: var(--sl-sub); margin-bottom: 6px; }
 .nd-meta > span + span { padding-left: 10px; margin-left: 10px; border-left: 1px solid var(--sl-line); line-height: 1; }
 .nd-head h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.4; }
-.nd-body { padding: 28px 24px 8px; font-size: 15px; line-height: 1.8; }
-.nd-body p { margin: 0 0 16px; }
-.nd-body ul { margin: 0 0 16px; padding-left: 20px; }
-.nd-link { color: var(--sl-primary) !important; text-decoration: underline !important; font-weight: 600; }
-.nd-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.nd-body { padding: 28px 24px 24px; font-size: 15px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
 .nd-list-btn { display: flex; justify-content: center; padding: 8px 0 28px; }
 .nd-list-btn .sl-btn { min-width: 120px; }
 .nd-missing { padding: 60px 24px; text-align: center; color: var(--sl-sub); }
-
-.nd-nav { margin: 24px 0 0; border-top: 1px solid var(--sl-line-strong); }
-.nd-nav > div { display: grid; grid-template-columns: 110px 1fr; border-bottom: 1px solid var(--sl-line); font-size: 14px; }
-.nd-nav dt { padding: 12px 16px; background: var(--sl-gray); font-weight: 600; }
-.nd-nav dd { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding: 12px 16px; }
-.nd-nav dd a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nd-nav dd a:hover { text-decoration: underline; color: var(--sl-primary); }
-.nd-nav dd > span { color: var(--sl-sub); flex-shrink: 0; }
-.nd-nav .nd-none { color: var(--sl-sub); }
