@@ -125,3 +125,46 @@
 @media (max-width: 1200px) {
   .pd-next-action { justify-items: start; }
 }
+
+/* API 정책 화면(ApiPolicyDetail.jsx). 서버 글자는 줄바꿈을 살리고, 긴 단어가 화면을 넘지 않게 합니다. */
+.pd-api :is(.pd-head, .pd-summary, .pd-next, .pd-layout) { overflow-wrap: anywhere; }
+.pd-api .pd-actions { flex-shrink: 0; }
+.pd-text { margin: 0; white-space: pre-line; }
+.pd-body { font-size: 17px; line-height: 28px; color: var(--bx-body); }
+.pd-area-text { margin: 0; font-size: 16px; line-height: 26px; color: var(--sl-sub); }
+.pd-api .pd-link { align-self: flex-start; font-size: 15px; line-height: 24px; color: var(--bx-blue-text); text-decoration: underline; }
+.pd-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-radius: 12px; background: var(--bx-gray); }
+.pd-notice p { margin: 0; font-size: 16px; line-height: 26px; }
+.pd-summary-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pd-api .pd-next { grid-template-columns: minmax(0, 1fr) auto; }
+.pd-intro { display: grid; gap: 20px; scroll-margin-top: 70px; }
+.pd-ai h3, .pd-after h3 { margin: 16px 0 4px; font-size: 17px; line-height: 28px; }
+.pd-criteria + .pd-notice { margin-top: 16px; }
+.pd-api .pd-section > h2 { flex-wrap: wrap; margin-bottom: 12px; }
+.pd-api .pd-steps b { font-weight: 500; }
+.pd-api .pd-steps .pd-link { margin-top: 8px; }
+.pd-after ul { margin: 0; padding-left: 20px; list-style: disc; font-size: 16px; line-height: 28px; color: var(--bx-body); }
+.pd-api .pd-source span { flex: 1 1 160px; }
+.pd-source a { color: var(--bx-body); text-decoration: underline; }
+.pd-box h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 30px; }
+.pd-apply-area { margin-top: 16px; }
+.pd-readiness { margin: 0 0 8px; font-size: 16px; line-height: 26px; color: var(--bx-body); }
+.pd-doc-list { display: grid; gap: 16px; list-style: none; margin: 12px 0 0; padding: 0; }
+.pd-doc-list[aria-busy='true'] { opacity: .6; }
+.pd-doc-list li { display: flex; flex-direction: column; }
+.pd-doc-list small { font-size: 15px; line-height: 24px; color: var(--sl-sub); }
+.pd-doc-list .bx-check { align-items: flex-start; }
+.pd-doc-list .bx-check input { flex-shrink: 0; margin-top: 2px; }
+.pd-doc-list .bx-check ~ * { margin-left: 34px; }
+.pd-doc-name { font-size: 16px; line-height: 26px; color: var(--sl-text); }
+.pd-doc-name em { margin-left: 8px; font-size: 14px; font-style: normal; font-weight: 700; color: var(--bx-navy); }
+@media (max-width: 1200px) {
+  .pd-api .pd-next { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1000px) {
+  .pd-summary-3 { grid-template-columns: minmax(0, 1fr); }
+  .pd-summary-3 > div + div:nth-child(n) { border-left: 0; border-top: 1px solid var(--bx-line); }
+}
+@media (max-width: 560px) {
+  .pd-api .pd-steps { grid-template-columns: minmax(0, 1fr); }
+}

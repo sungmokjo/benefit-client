@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import useApi from '../../api/useApi.js';
+import { useUser } from '../../auth/session.js';
 import SiteLayout, { Breadcrumb, PageTools, SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { DdayTag, Disclaimer, Icon, Mark, StatusBadge, Tag } from '../benefits/ui/BenefitsUi.jsx';
+import PolicyGonePage from '../error/PolicyGonePage.jsx';
+import ApiPolicyDetail from './ApiPolicyDetail.jsx';
 import { policies, defaultPolicyId } from './policyDetailData.js';
 import { POLICY_ID, getProgress, setStep, toggleDoc, useNationalScholarship } from '../../application/nationalScholarship.js';
 import AppliedDialog from './AppliedDialog.jsx';
@@ -30,12 +34,52 @@ const nextTitles = {
 
 // 마감일이 없는 상시 정책은 dday가 null이에요. 모집 예정처럼 '상시'가 아닌 경우는 ddayLabel로 문구를 정해요.
 
-// 정책 id가 바뀌면(예: /benefits/a → /benefits/b) 화면 상태를 새로 시작해요.
+// 정책 id가 바뀌거나 로그인한 사람이 바뀌면 화면 상태를 새로 시작해요. 이전 사람의 판정이 남지 않아야 합니다.
 export default function PolicyDetailPage() {
   const { id = defaultPolicyId } = useParams();
-  return <PolicyDetail key={id} policy={policies[id]} />;
+  const user = useUser();
+  return <PolicyLoader key={`${id}:${user?.userId ?? 'guest'}`} id={id} />;
 }
 
+function PolicyLoader({ id }) {
+  const messageRef = useRef(null);
+  const { data, error, loading, reload } = useApi(`/policies/${encodeURIComponent(id)}`);
+
+  // 예시 정책은 API 주소가 설정되지 않은 배포에서만 보여 줍니다.
+  if (error?.code === 'CONFIG_ERROR') {
+    return Object.hasOwn(policies, id) ? <PolicyDetail policy={policies[id]} /> : <PolicyGonePage />;
+  }
+  // 없는 정책은 이름이 빠진 200으로도 오고, 숫자가 아닌 id는 400으로 와요. 서버 점검 등으로 온 다른 404는 오류로 안내합니다.
+  const isMissing = error
+    ? error.code === 'INVALID_INPUT' || error.code === 'POLICY_NOT_FOUND'
+    : !loading && !data?.card?.name;
+  if (isMissing) return <PolicyGonePage />;
+  if (!loading && !error) return <ApiPolicyDetail detail={data} />;
+
+  // 누른 버튼이 사라지므로 키보드 포커스를 안내 영역으로 옮깁니다.
+  function handleRetry() {
+    reload();
+    messageRef.current?.focus();
+  }
+
+  return (
+    <SiteLayout>
+      <div className="sl-wrap bx-page pd-empty" ref={messageRef} tabIndex={-1}>
+        {loading ? <p role="status">정책을 불러오고 있어요.</p> : (
+          <>
+            <div role="alert">
+              <h1>정책을 불러오지 못했어요</h1>
+              <p>잠시 후 다시 시도해 주세요.</p>
+            </div>
+            <button type="button" className="sl-btn" onClick={handleRetry}>다시 시도</button>
+          </>
+        )}
+      </div>
+    </SiteLayout>
+  );
+}
+
+// 예시 정책 화면. API 정책은 ApiPolicyDetail.jsx에서 그립니다.
 function PolicyDetail({ policy }) {
   // 비교 목록은 URL로 주고받아요: 혜택 비교(/compare?ids=a,b)에서 정책 이름을 누르면 ?compare=a,b가 붙어 와요.
   const [searchParams] = useSearchParams();
