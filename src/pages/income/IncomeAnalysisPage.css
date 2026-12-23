@@ -73,11 +73,13 @@ body:has(.income-page) { margin: 0; }
 .ia-basis { display: inline-flex; align-items: center; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; font-size: 15px; font-weight: 500; }
 .ia-result-main { display: flex; align-items: flex-end; gap: 20px; margin-top: 20px; }
 .ia-ratio { font-size: 64px; line-height: 72px; font-weight: 700; color: var(--primary-dark); letter-spacing: -1px; }
+.ia-ratio.is-span { font-size: 40px; }
 .ia-ratio-desc { font-size: 16px; line-height: 26px; font-weight: 500; color: var(--ink); }
 .ia-ratio-formula { font-size: 15px; line-height: 24px; color: var(--muted); }
 .ia-bar { position: relative; height: 20px; border-radius: 10px; background: var(--line-soft); margin-top: 20px; }
 .ia-bar-fill { height: 100%; border-radius: 10px; background: var(--primary); transition: width .3s; }
 .ia-bar-marker { position: absolute; top: -6px; width: 4px; height: 32px; border-radius: 2px; background: var(--navy); transform: translateX(-50%); transition: left .3s; }
+.ia-bar-span { position: absolute; top: 0; height: 100%; border-radius: 10px; background: var(--primary); opacity: .4; }
 .ia-ticks { position: relative; height: 26px; margin-top: 12px; font-size: 15px; color: var(--muted); }
 .ia-ticks span { position: absolute; transform: translateX(-50%); }
 .ia-rows { margin: 22px 0 0; }
@@ -111,6 +113,7 @@ body:has(.income-page) { margin: 0; }
   .ia-top { grid-template-columns: 1fr; }
   .ia-rows > div { grid-template-columns: 1fr; }
   .ia-ratio { font-size: 48px; line-height: 56px; }
+  .ia-ratio.is-span { font-size: 32px; }
   .ia-section, .ia-result, .ia-form { padding: 24px 20px; }
 }
 @media (max-width: 600px) {

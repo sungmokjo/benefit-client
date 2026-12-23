@@ -13,19 +13,27 @@ const BAR_TICKS = [30, 50, 60, 100];
 
 const won = (n) => Math.round(n).toLocaleString('ko-KR');
 const pct = (n) => (Math.round(n * 10) / 10).toFixed(1);
+// max가 null이면 상한 없음, min과 같으면 한 값입니다.
+const pctSpan = (min, max) =>
+  max === null ? `${pct(min)}% 이상` : min === max ? `${pct(min)}%` : `${pct(min)}~${pct(max)}%`;
+const wonSpan = (min, max) =>
+  max === null ? `${won(min)}원 이상` : min === max ? `${won(min)}원` : `${won(min)}~${won(max)}원`;
+const barPercent = (ratio) => Math.min(ratio, BAR_MAX) / BAR_MAX * 100;
 
 // 정책별 판정: 'ok'(충족) | 'check'(추가 정보 확인 필요) | 'no'(미충족) | 'none'(계산 결과 없음)
-// 100.03%가 100.0%로 보여도 100% 이하는 아니므로, 판정에는 반올림 전 비율(exactRatio)을 씁니다.
+// 100.03%가 100.0%로 보여도 100% 이하는 아니므로, 판정에는 반올림 전 비율(exactMin·exactMax)을 씁니다.
 function judge(policy, result, scholarshipLevel) {
   if (policy.type === 'scholarship') {
     if (!scholarshipLevel) return { mine: '미입력', status: 'check' };
     return { mine: `${scholarshipLevel}구간`, status: scholarshipLevel <= policy.limit ? 'ok' : 'no' };
   }
   if (!result) return { mine: '-', status: 'none' };
-  const mine = `${pct(result.ratio)}%`;
-  if (result.exactRatio > policy.limit) return { mine, status: 'no' };
+  const mine = result.ratioText;
+  if (result.exactMin > policy.limit) return { mine, status: 'no' };
   // 근로소득 입력란은 아직 없어서 항상 '확인 필요'로 둡니다.
   if (policy.needsEarnedIncome) return { mine: '근로소득 미입력', status: 'check' };
+  // 구간이 기준에 걸치면 충족 여부를 알 수 없습니다.
+  if (result.exactMax > policy.limit) return { mine, status: 'check' };
   return { mine, status: 'ok' };
 }
 
@@ -65,12 +73,11 @@ function IncomeAnalysisPage() {
   const openRange = range.max == null;
   // 직접 입력이 비어 있으면 0원으로 계산하지 않고 계산 버튼을 막습니다.
   const incomeMissing = mode === 'direct' && incomeText === '';
+  const directIncome = Number(incomeText.replace(/[^\d]/g, ''));
   const draftIncome =
-    mode === 'direct'
-      ? Number(incomeText.replace(/[^\d]/g, ''))
-      : openRange ? range.min : (range.min + range.max) / 2;
+    mode === 'direct' ? { min: directIncome, max: directIncome } : { min: range.min, max: range.max };
 
-  // 계산을 요청한 값 { size, income, year }. 같은 값으로 다시 눌러도 새 객체라 다시 계산합니다.
+  // 계산을 요청한 값 { size, min, max, year }. 같은 값으로 다시 눌러도 새 객체라 다시 계산합니다.
   const [request, setRequest] = useState(null);
   // 마지막으로 끝난 계산 { request, status: 'ready' | 'error', ... }
   const [outcome, setOutcome] = useState(null);
@@ -86,11 +93,13 @@ function IncomeAnalysisPage() {
         const { years, sizes } = await loadMedianIncome(signal);
         if (signal.aborted) return;
         const defaultSize = sizes.includes(DEFAULT_SIZE) ? DEFAULT_SIZE : sizes[0];
-        const latestYear = years[0].year;
+        // 다음 해 기준이 먼저 고시돼도 기본은 지금 적용 중인 올해입니다. years는 최신순입니다.
+        const thisYear = new Date().getFullYear();
+        const defaultYear = (years.find((y) => y.year <= thisYear) ?? years[years.length - 1]).year;
         setTable({ status: 'ready', years, sizes });
         setSize(defaultSize);
-        setYear(latestYear);
-        setRequest({ size: defaultSize, income: DEFAULT_INCOME, year: latestYear });
+        setYear(defaultYear);
+        setRequest({ size: defaultSize, min: DEFAULT_INCOME, max: DEFAULT_INCOME, year: defaultYear });
       } catch {
         if (signal.aborted) return;
         setTable({ status: 'error', years: [], sizes: [] });
@@ -123,7 +132,7 @@ function IncomeAnalysisPage() {
   const recalc = (e) => {
     e.preventDefault();
     if (incomeMissing) return;
-    setRequest({ size, income: draftIncome, year });
+    setRequest({ size, ...draftIncome, year });
   };
 
   // 누른 '다시 시도' 버튼이 사라지므로 키보드 포커스를 남아 있는 곳으로 옮깁니다.
@@ -148,10 +157,13 @@ function IncomeAnalysisPage() {
   const otherMedian = otherYear?.amounts.get(applied?.size);
   const result = outcome?.status === 'ready'
     ? {
-        ratio: outcome.ratio,
-        exactRatio: ratioOf(applied.income, median),
+        ratioText: pctSpan(outcome.ratioMin, outcome.ratioMax),
+        isSpan: outcome.ratioMin !== outcome.ratioMax,
+        exactMin: ratioOf(applied.min, median),
+        exactMax: applied.max === null ? Infinity : ratioOf(applied.max, median),
         bracketLabel: outcome.bracketLabel,
-        barWidth: Math.min(outcome.ratio, BAR_MAX) / BAR_MAX * 100,
+        barFrom: barPercent(outcome.ratioMin),
+        barTo: barPercent(outcome.ratioMax ?? BAR_MAX),
       }
     : null;
 
@@ -246,8 +258,8 @@ function IncomeAnalysisPage() {
                       {mode === 'direct'
                         ? '가구원 전체의 월평균 소득을 합쳐서 입력해요.'
                         : openRange
-                          ? `상한이 없는 구간이라 ${won(range.min)}원으로 계산해요. 정확히 보려면 직접 입력을 이용하세요.`
-                          : '선택한 구간의 가운데 값으로 계산해요.'}
+                          ? `상한이 없는 구간이라 ${won(range.min)}원 이상으로 계산해요. 정확히 보려면 직접 입력을 이용하세요.`
+                          : '선택한 구간의 최저·최고 금액으로 비율 범위를 계산해요.'}
                     </p>
                   )}
                 </fieldset>
@@ -277,16 +289,20 @@ function IncomeAnalysisPage() {
                 {result && (
                   <>
                     <div className="ia-result-main">
-                      <strong className="ia-ratio">{pct(result.ratio)}%</strong>
+                      <strong className={result.isSpan ? 'ia-ratio is-span' : 'ia-ratio'}>{result.ratioText}</strong>
                       <div>
                         <p className="ia-ratio-desc">{applied.size}인 가구 기준중위소득 {won(median)}원</p>
-                        <p className="ia-ratio-formula">월 {won(applied.income)}원 ÷ {won(median)}원 × 100</p>
+                        <p className="ia-ratio-formula">월 {wonSpan(applied.min, applied.max)} ÷ {won(median)}원 × 100</p>
                       </div>
                     </div>
 
-                    <div className="ia-bar" role="img" aria-label={`기준중위소득의 ${pct(result.ratio)}%`}>
-                      <div className="ia-bar-fill" style={{ width: `${result.barWidth}%` }} />
-                      <div className="ia-bar-marker" style={{ left: `${result.barWidth}%` }} />
+                    <div className="ia-bar" role="img" aria-label={`기준중위소득의 ${result.ratioText}`}>
+                      <div className="ia-bar-fill" style={{ width: `${result.barFrom}%` }} />
+                      {result.isSpan ? (
+                        <div className="ia-bar-span" style={{ left: `${result.barFrom}%`, width: `${result.barTo - result.barFrom}%` }} />
+                      ) : (
+                        <div className="ia-bar-marker" style={{ left: `${result.barFrom}%` }} />
+                      )}
                     </div>
                     <div className="ia-ticks">
                       {BAR_TICKS.map((t) => (
@@ -313,13 +329,18 @@ function IncomeAnalysisPage() {
                   {result && otherYear && (
                     <div>
                       <dt>{otherYear.year}년 기준으로는</dt>
-                      <dd>{pct(ratioOf(applied.income, otherMedian))}% (기준 {won(otherMedian)}원)</dd>
+                      <dd>
+                        {pctSpan(
+                          ratioOf(applied.min, otherMedian),
+                          applied.max === null ? null : ratioOf(applied.max, otherMedian),
+                        )} (기준 {won(otherMedian)}원)
+                      </dd>
                     </div>
                   )}
                   {result && (
                     <div>
                       <dt>정부24 중위소득 구간</dt>
-                      <dd>{result.bracketLabel}</dd>
+                      <dd>{result.bracketLabel ?? '여러 구간에 걸칠 수 있어요'}</dd>
                     </div>
                   )}
                   <div>

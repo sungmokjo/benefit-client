@@ -33,11 +33,16 @@ function placeholderYears() {
   }));
 }
 
-function placeholderResult({ size, income, year }) {
-  const ratio = ratioOf(income, MEDIAN_INCOME[year][size - 1]);
+function placeholderResult({ size, min, max, year }) {
+  const median = MEDIAN_INCOME[year][size - 1];
+  const roundedRatio = (income) => Math.round(ratioOf(income, median) * 10) / 10;
+  const bracketOf = (ratio) => PLACEHOLDER_BRACKETS.find(b => ratio <= b.max).label;
+  const minLabel = bracketOf(ratioOf(min, median));
+  const maxLabel = bracketOf(max === null ? Infinity : ratioOf(max, median));
   return {
-    ratio: Math.round(ratio * 10) / 10,
-    bracketLabel: PLACEHOLDER_BRACKETS.find(b => ratio <= b.max).label,
+    ratioMin: roundedRatio(min),
+    ratioMax: max === null ? null : roundedRatio(max),
+    bracketLabel: minLabel === maxLabel ? minLabel : null,
   };
 }
 
@@ -68,18 +73,33 @@ export async function loadMedianIncome(signal) {
 }
 
 // 선택한 연도의 기준중위소득 대비 비율을 서버에서 계산합니다. 소득은 주소에 남지 않도록 본문으로만 보냅니다.
-export async function calculateRatio({ size, income, year }, signal) {
+// 직접 입력은 min === max, 상한 없는 구간은 max === null이고, 결과의 ratioMin·ratioMax도 같은 규칙을 따릅니다.
+export async function calculateRatio({ size, min, max, year }, signal) {
+  // 서버의 RANGE는 max가 필수라서, 상한 없는 구간은 하한 금액을 AMOUNT로 보냅니다.
+  const isClosedRange = max !== null && max !== min;
   try {
     const { data } = await apiRequest('/income/ratio', {
       method: 'POST',
-      body: { householdSize: size, monthlyIncome: { mode: 'AMOUNT', amount: income }, year },
+      body: {
+        householdSize: size,
+        monthlyIncome: isClosedRange ? { mode: 'RANGE', min, max } : { mode: 'AMOUNT', amount: min },
+        year,
+      },
       signal,
     });
     const matched = data.results.find(r => r.year === year);
-    if (typeof matched?.ratio !== 'number') throw new Error('선택한 연도의 계산 결과가 없습니다.');
-    return { ratio: matched.ratio, bracketLabel: matched.jaBracketLabel };
+    const ratioMin = isClosedRange ? matched?.ratioMin : matched?.ratio;
+    const ratioMax = isClosedRange ? matched?.ratioMax : matched?.ratio;
+    if (typeof ratioMin !== 'number' || typeof ratioMax !== 'number') {
+      throw new Error('선택한 연도의 계산 결과가 없습니다.');
+    }
+    if (max === null) {
+      // 하한의 구간은 마지막 구간(200% 초과)일 때만 전체 구간에도 맞습니다.
+      return { ratioMin, ratioMax: null, bracketLabel: ratioMin > 200 ? matched.jaBracketLabel : null };
+    }
+    return { ratioMin, ratioMax, bracketLabel: matched.jaBracketLabel ?? null };
   } catch (error) {
-    if (isApiNotConfigured(error)) return placeholderResult({ size, income, year });
+    if (isApiNotConfigured(error)) return placeholderResult({ size, min, max, year });
     throw error;
   }
 }
