@@ -1,5 +1,6 @@
-// M05 서류 체크리스트 (DOC-01) — 서류 사전 검토(DOC-02)는 3단계 기능이라 버튼만 둠
+// M05 서류 체크리스트 (DOC-01) — 서류 사전 검토(DOC-02)는 따로 있는 화면으로 이동
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { PageHeader, DdayBadge, LoadView, ActionError } from "../components/ui.jsx";
 import { USE_API, checkDocument, loadDocuments, useLoad } from "../api.js";
@@ -54,10 +55,10 @@ function DocumentSection() {
       crumb="서류 체크리스트"
       desc="정책별로 필요한 서류와 발급처를 확인하고 준비 상태를 체크해요."
       action={
-        <button type="button" className="mp-btn mp-btn-gray">
+        <Link to="/documents/review" className="mp-btn mp-btn-gray">
           <Icon name="scan" size={15} />
           서류 사전 검토
-        </button>
+        </Link>
       }
     />
   );

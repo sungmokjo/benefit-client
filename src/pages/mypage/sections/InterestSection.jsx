@@ -1,5 +1,6 @@
 // M03 관심 정책 (NTF-01) — 비교(CMP-01)·중복 수혜 분석(DUP-02)의 대상 선택
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { PageHeader, StatusBadge, DdayBadge, LoadView, ActionError } from "../components/ui.jsx";
 import { USE_API, loadInterests, removeFavorite, useLoad } from "../api.js";
@@ -7,7 +8,10 @@ import { interestPolicies } from "../mockData.js";
 
 const MAX_COMPARE = 4;
 
+const compareUrl = (ids) => `/compare?ids=${ids.join(",")}`;
+
 function InterestSection() {
+  const navigate = useNavigate();
   const favorites = useLoad(loadInterests, interestPolicies);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState([]);
@@ -32,11 +36,11 @@ function InterestSection() {
     setSelected((prev) => prev.filter((x) => x !== id));
   };
 
-  // TODO(API) 비교 버튼: API-057 GET /api/v1/me/comparisons, 중복 수혜 분석 버튼: API-058 GET /api/v1/me/duplicate-analysis (S08 화면으로 policyId 넘기기)
-  const canAnalyze = selected.length >= 2;
+  // 비교 화면에 비교표와 중복 수혜 분석 결과가 함께 있어서 두 버튼이 같은 곳으로 가요
   // 피그마처럼 버튼은 항상 켜 두고, 2개 미만이면 안내만 보여 줘요
   const runWithSelection = () => {
-    if (!canAnalyze) setHint("정책을 2개 이상 골라 주세요.");
+    if (selected.length < 2) setHint("정책을 2개 이상 골라 주세요.");
+    else navigate(compareUrl(selected));
   };
 
   const header = <PageHeader title="관심 정책" crumb="관심 정책" desc="저장한 정책의 마감일과 알림을 관리해요." />;
@@ -115,9 +119,14 @@ function InterestSection() {
                   </span>
                 </td>
                 <td className="mp-col-actions">
-                  <button type="button" className="mp-btn mp-btn-outline mp-btn-xs">
+                  {/* 비교 화면에서 함께 비교할 정책을 더 골라요 */}
+                  <Link
+                    to={compareUrl([p.id])}
+                    className="mp-btn mp-btn-outline mp-btn-xs"
+                    aria-label={`${p.name} 비교`}
+                  >
                     비교
-                  </button>
+                  </Link>
                   <button
                     type="button"
                     className="mp-bookmark"

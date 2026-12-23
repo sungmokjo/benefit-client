@@ -1,4 +1,5 @@
 // M02 내 상황 정보 (PRF-01: 확인·수정 후 영향받는 정책만 재판정)
+import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { PageHeader, Card, LoadView } from "../components/ui.jsx";
 import { loadSituation, useLoad } from "../api.js";
@@ -6,7 +7,7 @@ import { situation as mockSteps } from "../mockData.js";
 
 const MOCK_SITUATION = { steps: mockSteps, judgedAt: "2026.12.18 21:04" };
 
-// TODO(API) 수정 버튼 → 상황 입력 화면(S03) 해당 단계로 이동 → 저장: API-019 PATCH /api/v1/me/profile (바뀐 필드만, 영향받는 정책 재판정)
+// 수정은 상황 입력 화면에서 해요. 저장된 답을 불러와 고치고, 마지막 단계의 '결과 보기'까지 마치면 다시 판정해요
 // '모름' / '응답 안 함' 은 서버 값 UNKNOWN / DECLINED, 금액은 AmountAnswer { mode: AMOUNT|RANGE|UNKNOWN|DECLINED }
 function SituationSection() {
   const situation = useLoad(loadSituation, MOCK_SITUATION);
@@ -16,10 +17,10 @@ function SituationSection() {
       crumb="내 상황 정보"
       desc="판정에 쓰는 정보예요. 바뀐 상황이 있으면 수정해 주세요."
       action={
-        <button type="button" className="mp-btn mp-btn-outline">
+        <Link to="/situation" className="mp-btn mp-btn-outline">
           <Icon name="rotate" size={15} />
           처음부터 다시 입력
-        </button>
+        </Link>
       }
     />
   );
@@ -55,10 +56,14 @@ function SituationSection() {
               </>
             }
             extra={
-              <button type="button" className="mp-btn mp-btn-outline mp-btn-sm">
+              <Link
+                to={`/situation?step=${s.formStep ?? s.step}`}
+                className="mp-btn mp-btn-outline mp-btn-sm"
+                aria-label={`${s.title} 수정`}
+              >
                 <Icon name="pencil" size={13} />
                 수정
-              </button>
+              </Link>
             }
           >
             <dl className="mp-kv">
