@@ -537,7 +537,7 @@ function toTodos({ dashboard, groups, summary }) {
       title: `보완 질문 ${summary.followUpQuestions}개에 답하기`,
       desc: "‘추가 정보 확인 필요’ 정책을 다시 판정해요",
       action: "질문 답하기",
-      to: "situation",
+      href: "/benefits", // 보완 질문 창은 맞춤 혜택 화면에 있어요
     });
   }
   if (dashboard?.applications.preparing > 0) {

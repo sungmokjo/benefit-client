@@ -43,7 +43,7 @@ export const todos = [
     title: "보완 질문 3개에 답하기",
     desc: "‘확인 필요’ 정책 7개를 다시 판정해요",
     action: "질문 답하기",
-    to: "situation",
+    href: "/benefits",
   },
   {
     id: 3,

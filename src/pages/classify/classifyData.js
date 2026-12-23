@@ -14,7 +14,7 @@ const groups = [
   },
   {
     key: 'soon', tone: 'info', title: '곧 모집해요', statuses: ['UPCOMING'],
-    desc: '모집이 시작되면 알림으로 알려드려요.',
+    desc: '관심 정책에 담아 두면 모집이 시작될 때 알림으로 알려드려요.',
     action: '일정 보기', to: '/missed',
   },
 ];

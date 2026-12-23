@@ -136,13 +136,25 @@ export async function saveStep(step, answers, form) {
   if (Object.keys(body).length || wasAnswered) await api.put(`/me/onboarding/steps/${step.serverStep}`, { answers: body });
 }
 
+// 단계를 저장했을 때 서버에 들어간 답의 이름들. 서버에 없는 질문과 아직 준비 중인 지역은 빠져요.
+export function savedNames(step, answers, form) {
+  return step.questions.flatMap(q => {
+    if (q.serverKey) return [q.id];
+    if (q.id === 'birth' && form.serverKeys.has('birthYearMonth') && answers.birthYear && answers.birthMonth) return ['birthYear', 'birthMonth'];
+    if (q.id === 'region' && form.serverKeys.has('regionCode') && regionCodeOf(form.regionCodes, answers)) return ['sido', 'sigungu'];
+    return [];
+  });
+}
+
 // 모든 단계를 저장하고 판정을 요청합니다. 로그인 전에 입력한 답도 여기서 한꺼번에 보내요.
-export async function completeOnboarding(answers, form) {
+// onStepSaved: 한 단계를 저장할 때마다 불러요. 도중에 실패해도 저장된 단계를 알 수 있어요.
+export async function completeOnboarding(answers, form, onStepSaved) {
   // 저장하는 도중 계정이 바뀌면 남은 단계와 판정 요청을 보내지 않아요.
   const ensureSameAccount = pinAccount();
   for (const step of form.steps) {
     ensureSameAccount();
     await saveStep(step, answers, form);
+    onStepSaved(step);
   }
   ensureSameAccount();
   await api.post('/me/onboarding/complete', undefined, { 'Idempotency-Key': randomId() });

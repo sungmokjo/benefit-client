@@ -69,7 +69,7 @@ export default function PolicyGonePage() {
       lines={['정책이 종료됐거나 원천 기관에서 내용이 내려갔어요.', "관심 정책에 저장돼 있었다면 목록에서 '종료'로 표시돼요."]}
       actions={(
         <>
-          <Link to="/mypage" className="er-btn"><Icon name="bookmark" size={16} />관심 정책 보기</Link>
+          <Link to="/mypage?tab=interest" className="er-btn"><Icon name="bookmark" size={16} />관심 정책 보기</Link>
           <Link to="/benefits" className="er-btn er-btn-primary">맞춤 혜택 보기</Link>
         </>
       )}>
