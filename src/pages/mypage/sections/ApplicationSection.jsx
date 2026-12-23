@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Icon from "../components/Icon.jsx";
 import { PageHeader, LoadView, ActionError } from "../components/ui.jsx";
-import { USE_API, loadApplications, updateApplication, useLoad } from "../api.js";
+import { USE_API, loadApplications, updateApplication, useLoad, usePolicyNames } from "../api.js";
 import { applications, APPLY_STEPS } from "../mockData.js";
 import { getProgress, setStep, useNationalScholarship } from "../../../application/nationalScholarship.js";
 
@@ -30,6 +30,12 @@ function nationalItem(state) {
   return { ...text, step: state.step, group: groupOf(state.step, state.rejected) };
 }
 
+// 서버가 이름을 주지 않은 정책. name: 아직 찾는 중이면 undefined, 찾지 못했으면 null
+function policyNameText(name, policyId) {
+  if (name === undefined) return "정책 이름을 불러오는 중…";
+  return name ?? `정책 이름을 불러오지 못했어요 (번호 ${policyId})`;
+}
+
 function Stepper({ step }) {
   return (
     <ol className="mp-stepper">
@@ -51,6 +57,7 @@ function ApplicationSection({ go }) {
   const loaded = useLoad(loadApplications, applications);
   const [error, setError] = useState("");
   const localItems = loaded.data ?? [];
+  const names = usePolicyNames(localItems);
   const national = useNationalScholarship();
   const items = localItems.map((a) => (a.national ? { ...a, ...nationalItem(national) } : a));
   const [editing, setEditing] = useState(null);
@@ -127,7 +134,7 @@ function ApplicationSection({ go }) {
             <div className="mp-apply-top">
               <div>
                 {a.org && <p className="mp-row-sub">{a.org}</p>}
-                <p className="mp-apply-name">{a.name}</p>
+                <p className="mp-apply-name">{a.name || policyNameText(names[a.policyId], a.policyId)}</p>
               </div>
               <Stepper step={a.step} />
             </div>

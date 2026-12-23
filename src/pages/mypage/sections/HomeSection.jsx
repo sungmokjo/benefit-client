@@ -1,4 +1,5 @@
 // M01 마이페이지 홈 — 다음에 할 일 / 관심 정책 미리보기 / 최근 판정이 바뀐 정책
+import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import { PageHeader, StatusBadge, DdayBadge, LoadView, PartialError } from "../components/ui.jsx";
 import { USE_API, loadHome, useLoad } from "../api.js";
@@ -10,9 +11,14 @@ const CHANGE_STYLE = {
   unmatch: { icon: "x", tone: "red" },
 };
 
+// 정책 상세가 맨 위부터 보이게 해요. 새 탭으로 열 때는 이 화면을 그대로 둬요
+const scrollTop = (e) => {
+  if (!e.ctrlKey && !e.metaKey && !e.shiftKey) window.scrollTo(0, 0);
+};
+
 // 예시 데이터에서 홈에 미리 보여 줄 정책 (피그마)
 const MOCK_PREVIEW_IDS = ["national-scholarship-1", "seoul-youth-rent", "k-pass"];
-const MOCK_HOME = { todos: baseTodos, favorites: interestPolicies };
+const MOCK_HOME = { todos: baseTodos, favorites: interestPolicies, changes: judgeChanges };
 
 function HomeSection({ go }) {
   const home = useLoad(loadHome, MOCK_HOME);
@@ -35,7 +41,7 @@ function HomeSection({ go }) {
   }
 
   // 미리보기 3개: 서버 목록은 마감 가까운 순이라 앞에서부터, 예시 데이터는 피그마에 나온 정책
-  const { todosFailed } = home.data;
+  const { todosFailed, changes } = home.data;
   const favorites = home.data.favorites ?? [];
   const favoritesFailed = home.data.favorites === null;
   const topInterest = USE_API ? favorites.slice(0, 3) : favorites.filter((p) => MOCK_PREVIEW_IDS.includes(p.id));
@@ -101,32 +107,47 @@ function HomeSection({ go }) {
         </ul>
       </section>
 
-      {/* 최근 판정이 바뀐 정책 — TODO(API) 판정 변화를 주는 API가 아직 없어서 서버 연결 시에는 숨겨요 */}
-      {!USE_API && (
-        <section className="mp-home-block">
-          <h2 className="mp-home-title">최근 판정이 바뀐 정책</h2>
-          <ul className="mp-card mp-home-list">
-            {judgeChanges.map((c) => {
-              const style = CHANGE_STYLE[c.type];
-              return (
-                <li key={c.id} className="mp-home-row">
-                  <span className={`mp-home-mark mp-tone-${style.tone}`}>
-                    <Icon name={style.icon} size={12} strokeWidth={2.6} />
-                  </span>
-                  <div className="mp-grow">
-                    <p className="mp-row-title">{c.title}</p>
-                    <p className="mp-row-sub">{c.desc}</p>
-                  </div>
-                  {/* TODO: 정책 상세 화면 주소가 정해지면 해당 정책으로 이동 */}
+      {/* 최근 판정이 바뀐 정책 */}
+      <section className="mp-home-block">
+        <h2 className="mp-home-title">최근 판정이 바뀐 정책</h2>
+        <ul className="mp-card mp-home-list">
+          {(changes ?? []).map((c) => {
+            const style = CHANGE_STYLE[c.type];
+            return (
+              <li key={c.id} className="mp-home-row">
+                <span className={`mp-home-mark mp-tone-${style.tone}`}>
+                  <Icon name={style.icon} size={12} strokeWidth={2.6} />
+                </span>
+                <div className="mp-grow">
+                  <p className="mp-row-title">{c.title}</p>
+                  <p className="mp-row-sub">{c.desc}</p>
+                </div>
+                {/* 예시 데이터에는 정책 번호가 없어서 관심 정책으로 가요 */}
+                {c.policyId ? (
+                  <Link
+                    to={`/benefits/${c.policyId}`}
+                    className="mp-link"
+                    aria-label={`${c.title} 보기`}
+                    onClick={scrollTop}
+                  >
+                    보기
+                  </Link>
+                ) : (
                   <button type="button" className="mp-link" onClick={() => go("interest")}>
                     보기
                   </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+                )}
+              </li>
+            );
+          })}
+          {changes === null && (
+            <li className="mp-empty">
+              <PartialError message="판정이 바뀐 정책을 불러오지 못했어요." reload={home.reload} />
+            </li>
+          )}
+          {changes?.length === 0 && <li className="mp-empty">최근 30일 동안 새로 맞거나 맞지 않게 된 정책이 없어요.</li>}
+        </ul>
+      </section>
     </>
   );
 }

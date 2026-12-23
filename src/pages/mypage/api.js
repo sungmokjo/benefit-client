@@ -201,8 +201,8 @@ function toApplication(item) {
   else if (item.status === "PAID") group = "done";
   return {
     id: item.applicationId,
-    // 서버가 아직 정책 이름을 비워서 줘요. 채워 주면 그대로 나와요
-    name: item.policyName || `정책 이름 준비 중 (번호 ${item.policyId})`,
+    policyId: item.policyId,
+    name: item.policyName, // 비어 있으면 usePolicyNames로 찾아요
     step: rejected ? REJECTED_STEP : STEP_STATUS.indexOf(item.status),
     memo: item.memo || (item.appliedAt ? `${item.appliedAt.replaceAll("-", ".")} 신청` : "메모 없음"),
     group,
@@ -213,7 +213,29 @@ export function loadApplications(signal) {
   return fetchAllPages("/me/applications", (data) => data.map(toApplication), signal);
 }
 
-// value: 단계 번호(0~4) 또는 "rejected"(미선정)
+// 서버가 정책 이름을 비워서 준 신청은 정책 상세(API-035)에서 이름을 찾아요. 누구나 보는 정보라 토큰 없이 불러와요.
+// 목록을 먼저 보여주려고 따로 불러요. 돌려주는 값: { 정책 번호: 이름 }, 아직이면 undefined, 찾지 못했으면 null
+export function usePolicyNames(applications) {
+  const [names, setNames] = useState({});
+  const ids = [...new Set(applications.filter((a) => USE_API && !a.name).map((a) => a.policyId))].join(",");
+
+  useEffect(() => {
+    if (!ids) return undefined;
+    const controller = new AbortController();
+    ids.split(",").forEach((id) => {
+      apiRequest(`/policies/${id}`, { signal: controller.signal })
+        .then(({ data }) => data.card.name || null)
+        .catch(() => null)
+        .then((name) => {
+          if (!controller.signal.aborted) setNames((prev) => ({ ...prev, [id]: name }));
+        });
+    });
+    return () => controller.abort();
+  }, [ids]);
+
+  return names;
+}
+
 export async function updateApplication(applicationId, value) {
   const status = value === "rejected" ? "NOT_SELECTED" : STEP_STATUS[Number(value)];
   const { data } = await request(`/me/applications/${applicationId}`, { method: "PATCH", body: { status } });
@@ -521,6 +543,31 @@ function toTodos({ dashboard, groups, summary }) {
   return todos.map((todo, i) => ({ ...todo, primary: i === 0 }));
 }
 
+// 최근 30일 동안 판정이 바뀐 정책. 새로 맞거나 더 이상 맞지 않는 것만, 정책마다 가장 최근 것 하나씩 3개까지 보여줘요
+const CHANGE_TEXT = {
+  NEWLY_MATCHED: { type: "match", ending: "새로 맞아요" },
+  NO_LONGER_MATCHED: { type: "unmatch", ending: "더 이상 맞지 않아요" },
+};
+const MAX_CHANGES = 3;
+
+// "[미충족] 나이: 만 30세 — 기준 …"에서 앞의 [미충족]은 제목과 겹쳐서 빼요
+const changeReason = (reason) => reason?.replace(/^\[[^\]]*\]\s*/, "");
+
+function toJudgeChanges(items) {
+  const seen = new Set();
+  return items
+    .filter(({ policyId }) => !seen.has(policyId) && seen.add(policyId)) // 최근 순이라 먼저 나온 것이 가장 최근이에요
+    .filter(({ direction }) => CHANGE_TEXT[direction])
+    .slice(0, MAX_CHANGES)
+    .map(({ policyId, policyName, direction, fromStatusLabel, toStatusLabel, reason, changedAt }) => ({
+      id: policyId,
+      policyId,
+      type: CHANGE_TEXT[direction].type,
+      title: `${policyName} — ${CHANGE_TEXT[direction].ending}`,
+      desc: `${formatDate(changedAt)} · ${changeReason(reason) || `${fromStatusLabel} → ${toStatusLabel}`}`,
+    }));
+}
+
 // 대시보드의 favoriteCount·documentTodoCount는 서버에서 아직 0으로 고정이라, 목록에서 직접 세요.
 // 하나가 실패해도 나머지는 보여주고, 모두 실패했을 때만 화면 전체를 오류로 바꿔요.
 export async function loadHome(signal) {
@@ -529,13 +576,15 @@ export async function loadHome(signal) {
     loadFavorites(signal),
     loadDocuments(signal),
     request("/me/eligibility/summary", { signal }),
+    request("/me/eligibility/changes", { signal }),
   ];
   const results = await Promise.all(requests.map(optional));
   if (results.every((r) => r === null)) await requests[0]; // 첫 요청의 오류를 그대로 던져요
-  const [dashboard, favorites, groups, summary] = results;
+  const [dashboard, favorites, groups, summary, changes] = results;
   return {
     todos: toTodos({ dashboard: dashboard?.data, groups, summary: summary?.data }),
     todosFailed: !dashboard || !groups || !summary,
     favorites, // null이면 불러오지 못한 것
+    changes: changes && toJudgeChanges(changes.data.items), // null이면 불러오지 못한 것
   };
 }
