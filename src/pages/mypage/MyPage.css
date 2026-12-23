@@ -670,6 +670,7 @@ html:has(.mp-root) {
 
 .mp-toolbar-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
