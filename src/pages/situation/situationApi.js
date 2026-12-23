@@ -1,7 +1,7 @@
 import { api, pinAccount } from '../../api/memberApi.js';
 import randomId from '../../api/randomId.js';
 import { regions as localRegions } from './regionData.js';
-import { steps as localSteps } from './situationData.js';
+import { serverWhy, steps as localSteps } from './situationData.js';
 
 // 상황 입력 화면과 서버(API-013 ~ 018)를 이어 주는 함수들입니다.
 // - 서버가 질문을 주는 단계는 그 질문을 쓰고, 아직 비어 있는 단계는 화면에 있던 질문을 그대로 보여 줘요.
@@ -12,14 +12,21 @@ const paired = { birthYearMonth: 'birth', regionCode: 'region' };
 // 서버가 다른 단계에서 같은 걸 묻는 화면 질문. 두 번 묻지 않게 서버 질문만 남겨요. (화면은 1단계, 서버는 7단계)
 const askedElsewhere = { marriage: 'maritalStatus' };
 
+// 서버의 선택지에는 '모름'이 없지만 답으로는 받아요. 판정할 때는 답하지 않은 조건으로 봐요.
+const unknownOption = { value: 'UNKNOWN', label: '모름' };
+
 function toQuestion(q) {
-  const base = { id: q.key, serverKey: q.key, title: q.label, why: q.helpText, optional: !q.required };
+  const base = { id: q.key, serverKey: q.key, title: q.label, why: q.helpText || serverWhy[q.key], optional: !q.required };
   // 서버가 정한 조건에 맞을 때만 보여 줘요. (예: 학년은 재학·휴학·졸업 예정일 때)
   if (q.showIf) base.skipIf = answers => !q.showIf.in.includes(answers[q.showIf.field]);
   if (q.options?.length) {
-    return { ...base, options: q.options, multiple: q.inputType === 'MULTI_SELECT', cols: Math.min(q.options.length, 3) };
+    const multiple = q.inputType === 'MULTI_SELECT';
+    // 이미 '모름'이나 '응답 안 함'을 고를 수 있으면 더하지 않아요.
+    const canSkip = q.options.some(o => ['UNKNOWN', 'DECLINED'].includes(o.value));
+    const options = q.required || multiple || canSkip ? q.options : [...q.options, unknownOption];
+    return { ...base, options, multiple, cols: Math.min(options.length, 3) };
   }
-  return { ...base, type: 'input', inputType: q.inputType };
+  return { ...base, type: 'input', inputType: q.inputType, canBeUnknown: !q.required };
 }
 
 function mergeStep(local, server) {
