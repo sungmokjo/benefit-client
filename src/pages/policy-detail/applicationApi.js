@@ -28,16 +28,19 @@ export async function fetchApplication(policyId, signal) {
   }
 }
 
-// 기록이 있으면 고치고, 없을 때만 새로 만듭니다. 신청일은 한국 날짜입니다.
+// 기록이 없거나, 준비 중이거나, 미선정(다음 모집에 다시 신청)일 때만 신청했다고 남길 수 있습니다.
+export const canRecordApplied = record => !record || ['PREPARING', 'NOT_SELECTED'].includes(record.status);
+
+// 준비 중인 기록은 고치고, 기록이 없거나 미선정이면 새로 만듭니다(미선정 이력은 남깁니다). 신청일은 한국 날짜입니다.
 // 화면을 연 뒤 다른 곳에서 바뀌었을 수 있어 저장 직전에 다시 조회합니다.
-// 이미 준비 중을 지난 기록이 있으면 쓰지 않고 false를 돌려줍니다.
+// 그 밖의 상태인 기록이 있으면 쓰지 않고 false를 돌려줍니다.
 export async function saveAsApplied(policyId) {
   const assertSameAccount = pinAccount();
   const application = await fetchApplication(policyId, new AbortController().signal);
   assertSameAccount();
-  if (application && application.status !== 'PREPARING') return false;
+  if (!canRecordApplied(application)) return false;
   const body = { status: 'APPLIED', appliedAt: koreaDate.format(new Date()) };
-  if (application) await api.patch(applicationPath(application.applicationId), body);
+  if (application?.status === 'PREPARING') await api.patch(applicationPath(application.applicationId), body);
   else await api.post('/me/applications', { policyId, ...body });
   return true;
 }

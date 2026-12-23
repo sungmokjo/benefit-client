@@ -8,7 +8,7 @@ import { Disclaimer, Icon, Mark, StatusBadge, Tag } from '../benefits/ui/Benefit
 import { MAX_COMPARE } from '../compare/compareData.js';
 import { categories } from '../main/homeData.js';
 import AppliedDialog from './AppliedDialog.jsx';
-import { deleteApplication, fetchApplication, saveAsApplied } from './applicationApi.js';
+import { canRecordApplied, deleteApplication, fetchApplication, saveAsApplied } from './applicationApi.js';
 import { alertMessage, deadlineOf, formatDate, formatPeriod, getApplyUrl, isAfterEnd, isBeforeStart, toSafeUrl } from './policyDetailFormat.js';
 
 const CHECK_NOTICE = '공식 공고를 확인해 주세요.';
@@ -290,7 +290,7 @@ function ApplicationRecord({ application, isUpcoming, onApplied, onDelete }) {
   const boxRef = useRef(null);
   const { record, error, isPending, isReady } = application;
   // 접수 전인 정책은 신청했다고 기록할 수 없습니다.
-  const showApplied = !isUpcoming && (!isReady || !record || record.status === 'PREPARING');
+  const showApplied = !isUpcoming && (!isReady || canRecordApplied(record));
 
   // 누른 버튼이 사라질 수 있어 키보드 포커스를 상자로 옮깁니다.
   function run(action) {
@@ -395,7 +395,7 @@ export default function ApiPolicyDetail({ detail }) {
   const isCompareFull = !isInCompare && compareIds.length >= MAX_COMPARE;
 
   const canAskApplied = !!user && apply.canApply && application.isReady
-    && (!application.record || application.record.status === 'PREPARING');
+    && canRecordApplied(application.record);
 
   function handleApplyClick() {
     if (canAskApplied) setAskApplied(true);
