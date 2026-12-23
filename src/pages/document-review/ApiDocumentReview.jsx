@@ -8,10 +8,11 @@ import SiteLayout, { Breadcrumb, SatisfactionSurvey } from '../../components/lay
 import ConsentStep from './ConsentStep.jsx';
 import ErrorNotice from './ErrorNotice.jsx';
 import ReviewItem from './ReviewItem.jsx';
-import { privacyRules } from './documentReviewData.js';
+import useReviewList from './useReviewList.js';
+import { privacyRules, resultInfoByCode } from './documentReviewData.js';
 import {
   ACCEPT_EXTENSIONS, MAX_FILES, RETENTION_DAYS, createReview, deleteReview, fetchFavoritePolicies, fileProblem,
-  forgetReview, isPolicyId, readReviews, rememberReview, uploadErrorMessage,
+  isPolicyId, uploadErrorMessage,
 } from './documentReviewApi.js';
 
 // 주소에 정책이 없을 때 관심 정책에서 고릅니다.
@@ -60,7 +61,27 @@ function UrlPolicy({ policyId }) {
   return <p className="dr-field">검토 기준 정책: {policy.data?.card?.name ?? `정책 번호 ${policyId}`}</p>;
 }
 
-function ReviewScreen({ userId }) {
+// 이 정책의 필수 서류 중 아직 올리지 않은 것 (서버가 판단해요)
+function MissingDocuments({ documents }) {
+  if (documents.length === 0) return null;
+  const [label, tone] = resultInfoByCode.MISSING;
+  return (
+    <section aria-labelledby="dr-missing-title">
+      <h3 id="dr-missing-title" className="dr-h3">아직 올리지 않은 서류</h3>
+      <ul className="dr-list">
+        {documents.map(document => (
+          <li key={document.documentId} className="dr-item">
+            <b>{document.name ?? '이름을 확인할 수 없는 서류'}</b>{' '}
+            <span className={`dr-result dr-result-${tone}`}>{label}</span>
+            {document.note && <p>{document.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ReviewScreen() {
   const [params] = useSearchParams();
   const rawPolicyId = params.get('policyId');
   const urlPolicyId = isPolicyId(rawPolicyId) ? rawPolicyId : '';
@@ -77,11 +98,18 @@ function ReviewScreen({ userId }) {
   const [sensitiveRequest, setSensitiveRequest] = useState(0);
   const [savedNotice, setSavedNotice] = useState('');
 
-  const [entries, setEntries] = useState(() => readReviews(userId));
+  const list = useReviewList(policyId);
   const [progress, setProgress] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [failures, setFailures] = useState({ source: 'main', list: [] });
   const [isDragging, setIsDragging] = useState(false);
+  // 정책을 바꾸면 이전 정책의 업로드 오류·안내를 지워요.
+  const [noticePolicyId, setNoticePolicyId] = useState(policyId);
+  if (noticePolicyId !== policyId) {
+    setNoticePolicyId(policyId);
+    setFailures({ source: 'main', list: [] });
+    setSavedNotice('');
+  }
   const inputRef = useRef(null);
   const headingRef = useRef(null);
   const dropRef = useRef(null);
@@ -95,9 +123,9 @@ function ReviewScreen({ userId }) {
 
   const canPick = canUpload && !!policyId && !isUploading;
 
-  function removeEntry(reviewId) {
-    forgetReview(userId, reviewId);
-    setEntries(previous => previous.filter(entry => entry.reviewId !== reviewId));
+  function removeEntry(targetPolicyId, reviewId) {
+    list.removeRow(targetPolicyId, reviewId);
+    list.reload();
     headingRef.current?.focus();
   }
 
@@ -110,12 +138,12 @@ function ReviewScreen({ userId }) {
   async function upload(files, { policyId: targetPolicyId, documentIdHint, replaces }) {
     if (uploadingRef.current || !targetPolicyId || !canUpload) return;
     const source = replaces ?? 'main';
-    const list = [];
+    const problems = [];
     const report = (message, code) => {
-      list.push({ message, code });
-      setFailures({ source, list: [...list] });
+      problems.push({ message, code });
+      setFailures({ source, policyId: targetPolicyId, list: [...problems] });
     };
-    setFailures({ source, list: [] });
+    setFailures({ source, policyId: targetPolicyId, list: [] });
     setSavedNotice('');
 
     if (files.length > MAX_FILES) {
@@ -138,19 +166,17 @@ function ReviewScreen({ userId }) {
       try {
         ensureSameAccount();
         const { reviewId } = await createReview({ file, policyId: targetPolicyId, documentIdHint });
-        rememberReview(userId, { reviewId, policyId: targetPolicyId });
         if (!mountedRef.current) return;
-        setEntries(previous => [
-          { reviewId, policyId: targetPolicyId, fileName: file.name },
-          ...previous.filter(entry => entry.reviewId !== reviewId),
-        ]);
+        // 목록을 못 불러와도 방금 올린 검토는 바로 확인할 수 있게 먼저 넣어요.
+        list.addRow(targetPolicyId, { reviewId, policyId: targetPolicyId, fileName: file.name, status: 'PROCESSING' });
+        list.reload();
         if (replaces && replaces !== reviewId) {
           try {
             ensureSameAccount();
             await deleteReview(replaces);
-            removeEntry(replaces);
+            removeEntry(targetPolicyId, replaces);
           } catch {
-            setFailures({ source: 'main', list: [{ message: '새 검토는 시작했지만 이전 검토를 삭제하지 못했어요. 목록에서 삭제해 주세요.' }] });
+            setFailures({ source: 'main', policyId: targetPolicyId, list: [{ message: '새 검토는 시작했지만 이전 검토를 삭제하지 못했어요. 목록에서 삭제해 주세요.' }] });
           }
         }
       } catch (error) {
@@ -159,9 +185,11 @@ function ReviewScreen({ userId }) {
           setConsentOverrides(previous => ({ ...previous, DOCUMENT_UPLOAD: false }));
         }
         if (error.code === 'SENSITIVE_CONSENT_REQUIRED') askSensitive();
-        report(`${file.name}: ${uploadErrorMessage(error)}`, error.code);
-        if (replaces && error.status === 409 && error.code !== 'ACCOUNT_CHANGED') {
-          report('이전 검토를 삭제한 뒤 파일을 다시 올려 주세요.');
+        if (error.code === 'REVIEW_FILE_LIMIT_EXCEEDED') {
+          report(`${file.name}: 이 정책에는 서류를 ${MAX_FILES}개까지 보관할 수 있어요. ${replaces ? '다른 ' : ''}지난 서류를 지워 주세요.`, error.code);
+          list.reload();
+        } else {
+          report(`${file.name}: ${uploadErrorMessage(error)}`, error.code);
         }
         // 파일 자체의 문제가 아니면 남은 파일도 보내지 않아요.
         if (error.status !== 413 && error.status !== 415) {
@@ -175,6 +203,9 @@ function ReviewScreen({ userId }) {
     setIsUploading(false);
     setProgress('');
   }
+
+  // 올리는 도중에 주소의 정책이 바뀌어도 이전 정책의 오류는 보이지 않게 해요.
+  const visibleFailures = failures.policyId === policyId ? failures.list : [];
 
   function agreed(type) {
     setConsentOverrides(previous => ({ ...previous, [type]: true }));
@@ -207,7 +238,6 @@ function ReviewScreen({ userId }) {
         )}
 
         {!policyId && <p>검토 기준 정책을 선택해야 파일을 올릴 수 있어요.</p>}
-        <p className="dr-info">이 탭을 닫으면 검토를 다시 열 수 없어요(보관 기간 뒤 파기).</p>
         <div
           ref={dropRef}
           tabIndex={-1}
@@ -222,7 +252,7 @@ function ReviewScreen({ userId }) {
         >
           <p className="dr-drop-title">서류 파일을 끌어다 놓거나 선택하세요</p>
           <p className="dr-drop-help">
-            PDF, JPG, PNG · 파일당 10MB 이하 · 한 번에 {MAX_FILES}개까지 · {RETENTION_DAYS}일 보관<br />
+            PDF, JPG, PNG · 파일당 10MB 이하 · 정책마다 {MAX_FILES}개까지 · {RETENTION_DAYS}일 보관<br />
             건강 관련 서류는 민감정보 동의도 필요해요.
           </p>
           <button type="button" className="sl-btn sl-btn-dark" disabled={!canPick} onClick={() => inputRef.current?.click()}>파일 선택</button>
@@ -234,19 +264,38 @@ function ReviewScreen({ userId }) {
             }} />
         </div>
         <p className="dr-status" role="status">{progress || savedNotice}</p>
-        <ErrorNotice errors={failures.source === 'main' || !entries.some(entry => entry.reviewId === failures.source) ? failures.list : []} />
+        <ErrorNotice errors={failures.source === 'main' || !list.rows.some(row => row.reviewId === failures.source) ? visibleFailures : []} />
 
-        <h2 className="dr-h2" ref={headingRef} tabIndex={-1}>검토 결과</h2>
-        {entries.length === 0 ? (
-          <p className="dr-empty">이 탭에서 올린 서류가 없어요.</p>
-        ) : (
+        <h2 className="dr-h2" ref={headingRef} tabIndex={-1}>
+          검토 결과 {list.policyName && <span>({list.policyName} 기준)</span>}
+        </h2>
+        {!policyId && <p className="dr-empty">검토 기준 정책을 선택하면 결과를 보여드려요.</p>}
+        {list.isLoading && list.key === null && <p role="status">검토 목록을 불러오고 있어요.</p>}
+        {list.error && (
+          <ErrorNotice errors={[list.error]}>
+            <button type="button" className="sl-btn" disabled={list.isLoading} onClick={list.reload}>목록 다시 불러오기</button>
+          </ErrorNotice>
+        )}
+        {!list.error && <MissingDocuments documents={list.missing} />}
+        {list.rows.length > 0 && (
           <ul className="dr-list">
-            {entries.map(entry => (
-              <ReviewItem key={entry.reviewId} userId={userId} entry={entry} isUploading={isUploading} canUpload={canUpload}
+            {list.rows.map(row => (
+              <ReviewItem key={row.reviewId} review={row} policyName={list.policyName} isUploading={isUploading} canUpload={canUpload}
                 hasSensitiveConsent={hasConsent('SENSITIVE')} onAskSensitive={askSensitive}
-                errors={failures.source === entry.reviewId ? failures.list : []} onReupload={upload} onRemove={removeEntry} />
+                errors={failures.source === row.reviewId ? visibleFailures : []}
+                onReupload={(files, documentIdHint) => upload(files, { policyId, documentIdHint, replaces: row.reviewId })}
+                onUpdate={patch => {
+                  list.updateRow(policyId, row.reviewId, patch);
+                  // 검토가 끝났거나 사라지면 누락 서류가 달라지므로 다시 불러와요.
+                  if (patch.gone || patch.status !== 'PROCESSING') list.reload();
+                }}
+                onReload={list.reload}
+                onRemove={() => removeEntry(policyId, row.reviewId)} />
             ))}
           </ul>
+        )}
+        {!!policyId && list.key !== null && !list.error && list.rows.length === 0 && (
+          <p className="dr-empty">올린 서류가 없어요.</p>
         )}
       </section>
 
@@ -266,7 +315,7 @@ function ReviewScreen({ userId }) {
   );
 }
 
-function ReviewPage({ userId }) {
+function ReviewPage() {
   return (
     <SiteLayout>
       <div className="sl-wrap dr">
@@ -277,7 +326,7 @@ function ReviewPage({ userId }) {
             <p className="dr-sub">제출 전에 빠진 서류와 확인할 점을 미리 알려드려요</p>
           </div>
         </div>
-        <ReviewScreen userId={userId} />
+        <ReviewScreen />
         <SatisfactionSurvey />
       </div>
     </SiteLayout>
@@ -289,7 +338,7 @@ export default function ApiDocumentReview() {
   const user = useUser();
   return (
     <RequireAuth>
-      <ReviewPage key={user?.userId} userId={user?.userId} />
+      <ReviewPage key={user?.userId} />
     </RequireAuth>
   );
 }

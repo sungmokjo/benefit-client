@@ -73,6 +73,8 @@
 .dr-item-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .dr-item-head h3 { flex: 1 1 180px; min-width: 0; margin: 0; font-size: 16px; }
 .dr-item p { margin: 8px 0 0; }
+.dr-h3 { margin: 0 0 8px; font-size: 17px; }
+section + .dr-list { margin-top: 24px; }
 .dr-findings { margin: 8px 0 0; padding-left: 18px; }
 .dr-findings li { margin-top: 4px; }
 .dr-retype { margin-top: 12px; }
