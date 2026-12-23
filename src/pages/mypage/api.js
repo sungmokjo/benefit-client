@@ -112,6 +112,16 @@ export function withdraw(reauthToken, { reason, etc }) {
   });
 }
 
+// 탈퇴 응답을 받지 못했을 때, 실제로 탈퇴됐는지 확인해요. 탈퇴한 회원의 계정 조회는 401이에요
+export async function isWithdrawn() {
+  try {
+    await loadAccount();
+    return false;
+  } catch (error) {
+    return error.status === 401 && error.code !== "ACCOUNT_CHANGED";
+  }
+}
+
 // ---------- 계정 (API-112, API-027) ----------
 export async function loadAccount(signal) {
   const { data } = await request("/me/account", { signal });
