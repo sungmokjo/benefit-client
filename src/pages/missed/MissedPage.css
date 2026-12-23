@@ -16,6 +16,17 @@
 .ms .ms-btn { min-width: 0; gap: 8px; }
 .ms-empty { margin: 20px 0 0; padding: 60px 0; border: 1px solid var(--bx-line); border-radius: 12px; text-align: center; color: var(--sl-sub); }
 
+/* API 화면: 버튼이 두 개라 세로로 놓고, 저장 문구가 바뀌어도 칸 너비가 같게 고정합니다. */
+.ms-api .ms-action { flex-direction: column; gap: 8px; width: 180px; }
+.ms-api .ms-main { overflow-wrap: anywhere; }
+.ms-api .ms-meta { flex-wrap: wrap; }
+.ms-api .bx-tabs button { flex-shrink: 0; white-space: nowrap; }
+.ms-api .ms-empty { padding: 60px 20px; }
+.ms-empty p { margin: 0 0 16px; }
+.ms-empty p:last-child { margin-bottom: 0; }
+.ms-more { display: flex; margin: 20px auto 0; }
+.ms-toast { width: max-content; max-width: calc(100% - 32px); }
+
 @media (max-width: 1000px) {
   .ms-item { grid-template-columns: 48px minmax(0, 1fr); }
   .ms-date, .ms-action { grid-column: 2; justify-content: flex-start; }
