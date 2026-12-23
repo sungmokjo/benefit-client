@@ -15,6 +15,8 @@ const itemLabels = {
   APPLY_METHOD: '신청 방법',
 };
 
+const CELL_RESULTS = ['PASS', 'UNKNOWN', 'FAIL'];
+
 const asText = value => (typeof value === 'string' ? value.trim() : '');
 const asId = value => (value === null || value === undefined || value === '' ? null : String(value));
 const policyIdOf = policy => asId(policy?.policyId ?? policy?.id);
@@ -72,7 +74,11 @@ export function toTable(data, selectedIds) {
     rows.push({
       item: String(row.item),
       label: Object.hasOwn(itemLabels, row.item) ? itemLabels[row.item] : '기타',
-      cells: values.map(value => ({ text: asText(value?.text) || '정보 없음', highlight: value?.highlight === true })),
+      cells: values.map(value => ({
+        text: asText(value?.text) || '정보 없음',
+        highlight: value?.highlight === true,
+        result: CELL_RESULTS.includes(value?.result) ? value.result : null,
+      })),
     });
   }
   return { columnIds, rows };

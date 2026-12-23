@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayout.jsx';
 import { useUser } from '../../auth/session.js';
-import { Alert, Icon, PageHead, StatusBadge, Tag } from '../benefits/ui/BenefitsUi.jsx';
+import { Alert, Icon, Mark, PageHead, StatusBadge } from '../benefits/ui/BenefitsUi.jsx';
 import { fetchComparison, fetchDuplicates, fetchFavorites, toDuplicates, toSentences, toTable } from './compareApi.js';
 import { MAX_COMPARE } from './compareData.js';
 
@@ -26,14 +26,20 @@ function useRequest(load, arg) {
   return { data: current?.data, error: current?.error, loading: !current, reload };
 }
 
-// URL에 ids가 없으면(null) 관심 정책 앞 3개, 있으면(빈 값 포함) 그중 관심 정책에 있는 것만 골라요.
+// 제공 중단 정책이 하나라도 요청에 섞이면 서버가 비교 전체를 404로 거절해요.
+const isComparable = card => card.available !== false;
+
+// URL에 ids가 없으면(null) 비교할 수 있는 관심 정책 앞 3개, 있으면(빈 값 포함) 그중 비교할 수 있는 것만 골라요.
 function selectIds(idsParam, favorites) {
-  if (idsParam === null) return { ids: favorites.slice(0, 3).map(card => card.id), hasDropped: false };
+  const comparableIds = favorites.filter(isComparable).map(card => card.id);
+  if (idsParam === null) return { ids: comparableIds.slice(0, 3), hasDropped: false, hasUnavailable: false };
   const requested = [...new Set(idsParam.split(',').map(id => id.trim()).filter(Boolean))];
   const known = new Set(favorites.map(card => card.id));
+  const comparable = new Set(comparableIds);
   return {
-    ids: requested.filter(id => known.has(id)).slice(0, MAX_COMPARE),
+    ids: requested.filter(id => comparable.has(id)).slice(0, MAX_COMPARE),
     hasDropped: requested.some(id => !known.has(id)),
+    hasUnavailable: requested.some(id => known.has(id) && !comparable.has(id)),
   };
 }
 
@@ -72,9 +78,11 @@ function PickerDialog({ candidates, remaining, onAdd, onClose }) {
             <li key={card.id}>
               <div>
                 <b>{card.name}</b>
-                <small>{[card.organization, card.available === false && '제공 중단'].filter(Boolean).join(' · ')}</small>
+                <small>
+                  {[card.organization, !isComparable(card) && '제공 중단되어 비교에 담을 수 없어요'].filter(Boolean).join(' · ')}
+                </small>
               </div>
-              <button type="button" className="sl-btn" aria-label={`${card.name} 담기`}
+              <button type="button" className="sl-btn" aria-label={`${card.name} 담기`} disabled={!isComparable(card)}
                 onClick={() => { close(); onClose(); onAdd(card.id); }}>담기</button>
             </li>
           ))}
@@ -90,7 +98,6 @@ function PolicyHead({ card, ids, onRemove }) {
       <div className="cp-head">
         <span className="cp-badges">
           {card.status && card.statusLabel && <StatusBadge status={card.status}>{card.statusLabel}</StatusBadge>}
-          {card.available === false && <Tag tone="line">제공 중단</Tag>}
         </span>
         <button type="button" className="cp-remove" aria-label={`${card.name} 비교에서 빼기`}
           onClick={() => onRemove(card.id)}><Icon name="x" size={18} /></button>
@@ -99,6 +106,28 @@ function PolicyHead({ card, ids, onRemove }) {
         className="cp-name">{card.name}</Link>
       <small>{card.organization}</small>
     </th>
+  );
+}
+
+const resultMarks = {
+  PASS: { mark: 'pass', label: '충족' },
+  UNKNOWN: { mark: 'check', label: '확인 필요' },
+  FAIL: { mark: 'fail', label: '미충족' },
+};
+
+// 판정이 있으면 앞에 ✓(충족)·?(확인 필요)·✕(미충족)를 붙이고, 스크린 리더에는 글로 알려 줘요.
+function CellContent({ cell }) {
+  const text = cell.highlight
+    ? <strong className="cp-hl"><span className="bx-hidden">강조: </span>{cell.text}</strong>
+    : cell.text;
+  if (!cell.result) return text;
+  const { mark, label } = resultMarks[cell.result];
+  return (
+    <span className="cp-cell">
+      <Mark result={mark} />
+      <span>{text}</span>
+      <span className="bx-hidden"> ({label})</span>
+    </span>
   );
 }
 
@@ -130,9 +159,7 @@ function CompareTable({ table, cards, onRemove, onPick }) {
               <th scope="row" className="cp-label">{row.label}</th>
               {row.cells.map((cell, i) => (
                 <td key={table.columnIds[i]}>
-                  {cell.highlight
-                    ? <strong className="cp-hl"><span className="bx-hidden">강조: </span>{cell.text}</strong>
-                    : cell.text}
+                  <CellContent cell={cell} />
                 </td>
               ))}
               {Array.from({ length: MAX_COMPARE - count }, (_, i) => (
@@ -225,7 +252,9 @@ function Comparison({ policyIds, cards, favorites, resynced, onStale, onReloadFa
       return (
         <Message title={title} role="alert">
           <p>{isStale ? '관심 정책을 확인한 뒤 다시 골라 주세요.' : '잠시 후 다시 시도해 주세요.'}</p>
-          <button type="button" className="sl-btn" onClick={isStale ? onReloadFavorites : comparison.reload}>다시 시도</button>
+          {/* 정책이 없어졌다면 같은 요청은 또 실패해서, 관심 정책부터 다시 받아요. */}
+          <button type="button" className="sl-btn"
+            onClick={isStale || code === 'POLICY_NOT_FOUND' ? onReloadFavorites : comparison.reload}>다시 시도</button>
           <button type="button" className="sl-btn" onClick={onReset}>다시 고르기</button>
         </Message>
       );
@@ -279,9 +308,10 @@ function CompareScreen() {
 
   const list = favorites.data ?? [];
   const cards = new Map(list.map(card => [card.id, card]));
-  const { ids, hasDropped } = selectIds(searchParams.get('ids'), list);
+  const { ids, hasDropped, hasUnavailable } = selectIds(searchParams.get('ids'), list);
+  const comparableCount = list.filter(isComparable).length;
   const isReady = !favorites.loading && !favorites.error;
-  const hasEnough = isReady && list.length >= 2;
+  const hasEnough = isReady && comparableCount >= 2;
   const canAdd = hasEnough && ids.length < MAX_COMPARE;
 
   const setIds = next => setSearchParams({ ids: next.join(',') }, { replace: true });
@@ -307,10 +337,16 @@ function CompareScreen() {
         </Message>
       );
     }
-    if (list.length < 2) {
+    if (comparableCount < 2) {
+      let detail = list.length === 1 ? '지금은 1개만 담겨 있어요.' : '담은 관심 정책이 없어요.';
+      if (comparableCount < list.length) {
+        detail = `제공이 중단된 정책은 비교할 수 없어요. ${comparableCount === 1
+          ? '지금 비교할 수 있는 정책은 1개예요.'
+          : '지금 비교할 수 있는 정책이 없어요.'}`;
+      }
       return (
         <Message title="관심 정책을 2개 이상 담아 주세요">
-          <p>{list.length === 1 ? '지금은 1개만 담겨 있어요.' : '담은 관심 정책이 없어요.'}</p>
+          <p>{detail}</p>
           <Link className="sl-btn bx-btn sl-btn-primary" to="/policies">전체 정책 보기</Link>
         </Message>
       );
@@ -346,6 +382,9 @@ function CompareScreen() {
       {resynced && isReady && <p className="cp-status" role="status">관심 정책 목록을 다시 불러왔어요.</p>}
       {hasEnough && hasDropped && (
         <p className="cp-status" role="status">관심 정책에 없는 정책은 비교에서 뺐어요. 비교하려면 먼저 관심 정책에 담아 주세요.</p>
+      )}
+      {hasEnough && hasUnavailable && (
+        <p className="cp-status" role="status">제공이 중단된 정책은 비교에서 뺐어요.</p>
       )}
       <div ref={areaRef} tabIndex={-1}>{renderContent()}</div>
 
