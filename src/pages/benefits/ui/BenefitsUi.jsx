@@ -42,7 +42,7 @@ export function Icon({ name, size = 18, strokeWidth = 2, filled = false }) {
   );
 }
 
-const statusTone = { LIKELY: 'ok', NEEDS_INFO: 'warn', UPCOMING: 'info', PARTIAL: 'mute', INELIGIBLE: 'mute', CLOSED: 'mute' };
+const statusTone = { LIKELY: 'ok', NEEDS_INFO: 'warn', UPCOMING: 'info', NOTICE_CHECK: 'warn', DUPLICATE_CHECK: 'warn', PARTIAL: 'mute', INELIGIBLE: 'mute', CLOSED: 'mute' };
 
 // 판정 상태 배지: 흰 바탕 + 상태 색 1px 테두리 + 글자 (해당 없음·종료는 회색 바탕)
 export function StatusBadge({ status, children }) {

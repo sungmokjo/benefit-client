@@ -6,14 +6,14 @@ import SiteLayout, { SatisfactionSurvey } from '../../components/layout/SiteLayo
 import { Alert, BookmarkButton, Disclaimer, Icon, Mark, PageHead, SelectBox, StatusBadge, Tag, UnderlineTabs } from './ui/BenefitsUi.jsx';
 import FollowUpDialog from './FollowUpDialog.jsx';
 import {
-  MAX_POLICIES, applyPeriodText, categoryLabel, favoriteSavedText, formatDate, formatDateTime, getDeadlineTag, getPolicyTab, incomeRatioText,
+  MAX_POLICIES, applyPeriodText, categoryLabel, countMatchedPolicies, favoriteSavedText, formatDate, formatDateTime, getDeadlineTag, getPolicyTab, incomeRatioText,
   loadDashboard, loadIncomeRatio, loadMissingDocumentCount, loadPolicies, policyStatusLabel, removeFavorite, saveFavorite, sortByDeadline,
   useJudgement, useLoader,
 } from './benefitsApi.js';
 
 const VISIBLE_STEP = 20;
 const ALL = 'ALL';
-const tabs = [[ALL, '전체'], ['LIKELY', '바로 신청 가능'], ['NEEDS_INFO', '정보 더 필요'], ['UPCOMING', '모집 예정']];
+const tabs = [[ALL, '전체'], ['LIKELY', '바로 신청 가능'], ['NEEDS_INFO', '정보 더 필요'], ['NOTICE_CHECK', '공고 확인 필요'], ['UPCOMING', '모집 예정']];
 const sorts = ['마감 가까운 순', '이름순'];
 const RETRY_JUDGEMENT_PATH = '/situation?step=7';
 
@@ -347,6 +347,9 @@ function Benefits() {
   // 화면의 탭과 숫자가 같도록 받은 목록에서 셉니다. 목록이 없거나 잘렸으면 서버가 센 값을 씁니다.
   const canCountList = !!policies && !isTruncated;
   const countOf = key => (canCountList ? policies.filter(policy => getPolicyTab(policy) === key).length : summary.counts?.[key] ?? 0);
+  const matchedCount = countMatchedPolicies(summary.counts);
+  // 잘린 목록에도 맞지 않는 정책이 섞여 있어, 화면에 보이는 수는 빼고 셉니다.
+  const shownCount = policies?.filter(({ status }) => status !== 'NOT_ELIGIBLE').length ?? 0;
 
   return (
     <Page toast={toast} onShare={setToast}
@@ -382,7 +385,11 @@ function Benefits() {
             <button type="button" className="sl-btn" onClick={() => { policyList.reload(); listTitleRef.current?.focus(); }}>다시 시도</button>
           </div>
         )}
-        {isTruncated && <p className="bp-limit">정책이 많아서 {MAX_POLICIES}개까지만 보여요.</p>}
+        {isTruncated && (!summary.counts || matchedCount > shownCount) && (
+          <p className="bp-limit">
+            {summary.counts ? `정책 ${matchedCount.toLocaleString('ko-KR')}개 중 ${shownCount.toLocaleString('ko-KR')}개까지만 보여요.` : `정책이 많아서 ${MAX_POLICIES}개까지만 보여요.`}
+          </p>
+        )}
         {policies && <PolicyList policies={policies} savedById={savedById} onToggleSave={toggleSave} onAsk={openQuestions} />}
         <Disclaimer>{summary.disclaimer || undefined}</Disclaimer>
       </section>
