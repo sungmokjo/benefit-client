@@ -85,6 +85,9 @@ body:has(.income-page) { margin: 0; }
 .ia-bar-fill { height: 100%; border-radius: 10px; background: var(--primary); transition: width .3s; }
 .ia-bar-marker { position: absolute; top: -6px; width: 4px; height: 32px; border-radius: 2px; background: var(--navy); transform: translateX(-50%); transition: left .3s; }
 .ia-bar-span { position: absolute; top: 0; height: 100%; border-radius: 10px; background: var(--primary); opacity: .4; }
+/* 구간 결과는 두 막대가 맞닿는 쪽만 직각으로 이어 붙입니다. */
+.ia-bar.is-joined .ia-bar-fill { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.ia-bar.is-joined .ia-bar-span { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .ia-ticks { position: relative; height: 26px; margin-top: 12px; font-size: 15px; color: var(--muted); }
 .ia-ticks span { position: absolute; transform: translateX(-50%); }
 .ia-rows { margin: 22px 0 0; }

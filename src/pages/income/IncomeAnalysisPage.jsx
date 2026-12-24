@@ -323,7 +323,8 @@ function IncomeScreen({ isLoggedIn }) {
                       </div>
                     </div>
 
-                    <div className="ia-bar" role="img" aria-label={`기준중위소득의 ${result.ratioText}`}>
+                    {/* 한쪽 막대의 폭이 0이면 남은 막대의 끝이 바깥 끝이라 둥글게 둡니다. */}
+                    <div className={result.barFrom > 0 && result.barTo > result.barFrom ? 'ia-bar is-joined' : 'ia-bar'} role="img" aria-label={`기준중위소득의 ${result.ratioText}`}>
                       <div className="ia-bar-fill" style={{ width: `${result.barFrom}%` }} />
                       {result.isSpan ? (
                         <div className="ia-bar-span" style={{ left: `${result.barFrom}%`, width: `${result.barTo - result.barFrom}%` }} />
