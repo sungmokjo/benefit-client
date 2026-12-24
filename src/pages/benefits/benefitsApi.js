@@ -35,7 +35,7 @@ function requireList(list) {
 }
 
 const PAGE_SIZE = 50;
-const MAX_PAGES = 10;
+const MAX_PAGES = 20;
 export const MAX_POLICIES = PAGE_SIZE * MAX_PAGES;
 
 // 목록 API에 탭·분야·정렬이 없어서 전부 받아 화면에서 나눕니다. 한 쪽이라도 실패하면 전체를 실패로 봅니다.
@@ -237,7 +237,13 @@ export function getPolicyTab(policy) {
   const deadline = getDeadline(policy);
   if (deadline.group === 'closed') return null;
   if (policy.status === 'UPCOMING' || (policy.status === 'LIKELY' && deadline.isUpcoming)) return 'UPCOMING';
+  if (['NOTICE_CHECK', 'DUPLICATE_CHECK'].includes(policy.status)) return 'NOTICE_CHECK';
   return ['LIKELY', 'NEEDS_INFO'].includes(policy.status) ? policy.status : null;
+}
+
+// 판정 요약으로 센, 조건이 맞지 않는 정책을 뺀 총개수입니다. 목록 응답의 totalElements에는 맞지 않는 정책이 섞여 있어 쓰지 않습니다. counts가 없으면 0입니다.
+export function countMatchedPolicies(counts) {
+  return ['LIKELY', 'DUPLICATE_CHECK', 'UPCOMING', 'NEEDS_INFO', 'NOTICE_CHECK'].reduce((total, status) => total + (counts?.[status] ?? 0), 0);
 }
 
 // 상태 배지가 이미 모집 예정·종료를 말하면 같은 뜻의 태그를 붙이지 않습니다.
