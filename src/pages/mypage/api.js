@@ -37,7 +37,9 @@ export function useLoad(load, mock) {
         if (!controller.signal.aborted) setState({ status: "ready", data, error: null });
       },
       (error) => {
-        if (!controller.signal.aborted) setState({ status: "error", data: null, error });
+        if (controller.signal.aborted) return;
+        // ready인데 실패했다면 refresh가 실패한 거예요. 보여주던 내용은 그대로 둬요
+        setState((prev) => (prev.status === "ready" ? { ...prev, error } : { status: "error", data: null, error }));
       },
     );
     return () => controller.abort();
@@ -47,9 +49,14 @@ export function useLoad(load, mock) {
     setState({ status: "loading", data: null, error: null });
     setAttempt((n) => n + 1);
   }, []);
+  // 보여주던 내용을 비우지 않고 다시 불러와요
+  const refresh = useCallback(() => {
+    setState((prev) => (prev.status === "ready" ? prev : { status: "loading", data: null, error: null }));
+    setAttempt((n) => n + 1);
+  }, []);
   const setData = useCallback((update) => setState((prev) => ({ ...prev, data: update(prev.data) })), []);
 
-  return { ...state, reload, setData };
+  return { ...state, reload, refresh, setData };
 }
 
 // 없어도 화면을 쓸 수 있는 부가 요청: 실패하면 null. 로그인·계정 변경 문제는 화면 전체에서 안내해야 해서 그대로 던져요

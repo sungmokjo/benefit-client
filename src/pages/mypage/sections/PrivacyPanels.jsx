@@ -1,39 +1,60 @@
 // M07 개인정보 관리의 버튼 4개를 누르면 카드 아래에 펼쳐지는 내용 (PRF-02)
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Card, LoadView, ActionError } from "../components/ui.jsx";
+import { Card, LoadView, ActionError, PartialError } from "../components/ui.jsx";
 import {
   USE_API,
   deletePrivacyItem,
   downloadExport,
   getExport,
   loadPrivacy,
-  loadSuspensions,
   requestExport,
   requestSuspension,
   useLoad,
 } from "../api.js";
-import { privacyOverview, suspensionRequests } from "../mockData.js";
+import { privacyOverview } from "../mockData.js";
 
 const POLL_MS = 2000;
 const MAX_POLLS = 15; // 30초가 지나면 자동 확인을 멈추고 직접 확인하게 해요
 const MAX_CONTENT = 1000;
 
-// 펼치면 제목으로 포커스를 옮겨서, 화면이 좁아도 내용이 바로 보이게 해요
-function Panel({ title, desc, onClose, children }) {
+// 위쪽 버튼으로 펼치면 제목으로 포커스를 옮겨서, 화면이 좁아도 내용이 바로 보이게 해요.
+// onToggle을 주면 닫아도 사라지지 않고 제목과 tag만 남아요
+function Panel({ title, tag, desc, open = true, onClose, onToggle, children }) {
   const ref = useRef(null);
-  useEffect(() => ref.current?.focus(), []);
+  useEffect(() => {
+    // 카드 안의 펼치기를 눌렀으면 포커스를 그 버튼에 그대로 둬요
+    if (open && !ref.current.contains(document.activeElement)) ref.current.focus();
+  }, [open]);
+  const action = !onToggle ? "닫기" : open ? "접기" : "펼치기";
   return (
-    <div ref={ref} tabIndex={-1} role="region" aria-label={title} className="mp-panel">
+    <div
+      ref={ref}
+      tabIndex={-1}
+      role="region"
+      aria-label={title}
+      className={`mp-panel ${open ? "" : "mp-panel-collapsed"}`}
+    >
       <Card
-        title={title}
+        title={
+          <>
+            {title}
+            {!open && tag}
+          </>
+        }
         extra={
-          <button type="button" className="mp-link-muted" onClick={onClose}>
-            닫기
+          <button
+            type="button"
+            className="mp-link-muted mp-nowrap"
+            aria-label={`${title} ${action}`}
+            aria-expanded={onToggle ? open : undefined}
+            onClick={onToggle ?? onClose}
+          >
+            {action}
           </button>
         }
       >
-        {desc && <p className="mp-row-sub">{desc}</p>}
-        {children}
+        {open && desc && <p className="mp-row-sub">{desc}</p>}
+        {open && children}
       </Card>
     </div>
   );
@@ -275,14 +296,30 @@ const SUSPENSION_STATUS = {
   REJECTED: { label: "거절", tone: "gray" },
 };
 
-// 처리 정지 요청. 운영자가 확인해서 처리하고, 처리 중인 요청이 있으면 새로 보낼 수 없어요
-export function SuspendPanel({ onClose }) {
-  const requests = useLoad(loadSuspensions, suspensionRequests);
+function SuspensionTag({ status }) {
+  const { label, tone } = SUSPENSION_STATUS[status] ?? { label: status, tone: "gray" };
+  return <span className={`mp-tag mp-tone-${tone}`}>{label}</span>;
+}
+
+// 처리 정지 요청. 요청한 적이 있으면 접어도 제목과 최근 상태가 남고, 없으면 펼쳤을 때만 보여요
+// 운영자가 확인해서 처리하고, 처리 중인 요청이 있으면 새로 보낼 수 없어요
+export function SuspendPanel({ requests, open, onClose, onToggle }) {
+  const { refresh } = requests;
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [doneRef, moveFocus] = useFocusMove();
+
+  // 그사이 처리됐을 수 있어서 펼칠 때마다 다시 불러와요. 이미 본 안내는 접을 때 지워요
+  useEffect(() => {
+    if (!open) return undefined;
+    refresh();
+    return () => {
+      setError("");
+      setDone("");
+    };
+  }, [open, refresh]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -299,13 +336,14 @@ export function SuspendPanel({ onClose }) {
         ? await requestSuspension(text)
         : { id: Date.now(), content: text, status: "RECEIVED", createdAt: "2026.12.19", dueAt: "2026.12.29" };
       requests.setData((prev) => [created, ...prev]);
+      refresh(); // 보내기 전에 시작한 조회가 늦게 끝나 새 요청을 지우지 않게 해요
       setContent("");
       setDone("처리 정지 요청을 접수했어요.");
       moveFocus();
     } catch (e) {
       setError(e.message);
       if (e.code === "SUSPENSION_REQUEST_IN_PROGRESS") {
-        requests.reload(); // 다른 탭에서 보낸 요청을 보여줘요
+        refresh(); // 다른 탭에서 보낸 요청을 보여줘요
         moveFocus();
       }
     } finally {
@@ -313,11 +351,17 @@ export function SuspendPanel({ onClose }) {
     }
   };
 
+  const latest = requests.data?.[0];
+  if (!open && !latest) return null;
+
   return (
     <Panel
       title="처리 정지 요청"
+      tag={latest && <SuspensionTag status={latest.status} />}
       desc="요청한 즉시 멈추지는 않아요. 접수일부터 10일 안에 처리하고, 결과는 여기에서 볼 수 있어요."
+      open={open}
       onClose={onClose}
+      onToggle={latest && onToggle}
     >
       <ActionError message={error} />
       <p ref={doneRef} tabIndex={-1} className="mp-row-sub mp-panel-status" role="status">
@@ -327,6 +371,7 @@ export function SuspendPanel({ onClose }) {
         <LoadView {...requests} />
       ) : (
         <>
+          {requests.error && <PartialError message="최신 상태를 불러오지 못했어요." reload={refresh} />}
           {requests.data.some((r) => r.status === "RECEIVED") ? (
             <p className="mp-row-sub">
               처리 중인 요청이 있어요. 결과가 나온 뒤 다시 요청할 수 있어요.
@@ -355,9 +400,7 @@ export function SuspendPanel({ onClose }) {
                 <div className="mp-grow">
                   <p className="mp-row-title">
                     {r.createdAt} 요청
-                    <span className={`mp-tag mp-tone-${SUSPENSION_STATUS[r.status]?.tone ?? "gray"}`}>
-                      {SUSPENSION_STATUS[r.status]?.label ?? r.status}
-                    </span>
+                    <SuspensionTag status={r.status} />
                   </p>
                   <p className="mp-row-sub mp-pre">{r.content}</p>
                   {r.status === "RECEIVED" && <p className="mp-row-sub">처리 기한 {r.dueAt}</p>}

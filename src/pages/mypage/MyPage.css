@@ -794,6 +794,12 @@ html:has(.mp-root) {
   outline: none;
 }
 
+/* 접힌 카드: 제목과 상태 배지만 남아요 */
+.mp-panel-collapsed .mp-card-head {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .mp-panel-status {
   outline: none;
 }
