@@ -14,6 +14,9 @@ const ACTIONS = [
 ];
 // 처리가 정지된 동안에는 처리 정지 요청 대신 보여줘요
 const RESUME_ACTION = { title: "처리 정지 풀기", desc: "멈춘 맞춤 판정과 알림을 다시 시작해요", button: "정지 풀기", danger: false };
+// 정지 중인지 아직 모를 때. 눌러서 펼치면 불러오는 중이거나 실패했다는 안내가 보여요
+const CHECKING_ACTION = { title: "처리 정지", desc: "처리 정지 상태를 확인하고 있어요", button: "확인 중…", danger: false };
+const CHECK_FAILED_ACTION = { title: "처리 정지", desc: "처리 정지 상태를 불러오지 못했어요", button: "다시 확인", danger: false };
 
 // 철회하면 서버가 바로 지우는 것이 있는 동의 (benefit-server DocumentReviewWithdrawalHandler)
 const WITHDRAW_WARNING = {
@@ -50,7 +53,13 @@ function PrivacySection({ go }) {
   const [suspensionsChecked, setSuspensionsChecked] = useState(false);
   if (!suspensionsChecked && suspensions.status !== "loading") setSuspensionsChecked(true);
   const suspended = suspensions.data?.some((r) => r.suspended) ?? false;
-  const actions = ACTIONS.map((a) => (a.key === "suspend" && suspended ? { ...a, ...RESUME_ACTION } : a));
+  const suspendAction =
+    suspensions.status === "loading"
+      ? CHECKING_ACTION
+      : suspensions.status === "error"
+        ? CHECK_FAILED_ACTION
+        : suspended && RESUME_ACTION;
+  const actions = ACTIONS.map((a) => (a.key === "suspend" ? { ...a, ...suspendAction } : a));
   const consentsReady = consents.status === "ready" && suspensionsChecked;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");

@@ -17,6 +17,8 @@ import { privacyOverview } from "../mockData.js";
 const POLL_MS = 2000;
 const MAX_POLLS = 15; // 30초가 지나면 자동 확인을 멈추고 직접 확인하게 해요
 const MAX_CONTENT = 1000;
+const RESUME_WARNING =
+  "맞춤 판정과 새 맞춤 정책 알림이 바로 다시 시작돼요. 다시 멈추려면 새로 요청하고 처리를 기다려야 해요. 처리 정지를 풀까요?";
 
 // 위쪽 버튼으로 펼치면 제목으로 포커스를 옮겨서, 화면이 좁아도 내용이 바로 보이게 해요.
 // onToggle을 주면 닫아도 사라지지 않고 제목과 tag만 남아요
@@ -357,7 +359,7 @@ export function SuspendPanel({ requests, suspended, open, onClose, onToggle }) {
   };
 
   const resume = async () => {
-    if (busy) return;
+    if (busy || !window.confirm(RESUME_WARNING)) return;
     setError("");
     setBusy(true);
     try {
@@ -370,11 +372,13 @@ export function SuspendPanel({ requests, suspended, open, onClose, onToggle }) {
       moveFocus();
     } catch (e) {
       setError(e.message);
+      refresh(); // 응답만 못 받고 서버에서는 풀렸을 수 있어요
     } finally {
       setBusy(false);
     }
   };
 
+  const waiting = requests.data?.some((r) => r.status === "RECEIVED");
   const latest = requests.data?.[0];
   if (!open && !latest) return null;
 
@@ -401,12 +405,17 @@ export function SuspendPanel({ requests, suspended, open, onClose, onToggle }) {
         <>
           {requests.error && <PartialError message="최신 상태를 불러오지 못했어요." reload={refresh} />}
           {suspended ? (
-            <div className="mp-inline-actions">
-              <button type="button" className="mp-btn mp-btn-primary" aria-disabled={busy} onClick={resume}>
-                처리 정지 풀기
-              </button>
-            </div>
-          ) : requests.data.some((r) => r.status === "RECEIVED") ? (
+            <>
+              {waiting && (
+                <p className="mp-row-sub">접수한 요청이 있어요. 지금 풀어도 그 요청이 처리되면 다시 멈출 수 있어요.</p>
+              )}
+              <div className="mp-inline-actions">
+                <button type="button" className="mp-btn mp-btn-primary" aria-disabled={busy} onClick={resume}>
+                  처리 정지 풀기
+                </button>
+              </div>
+            </>
+          ) : waiting ? (
             <p className="mp-row-sub">
               처리 중인 요청이 있어요. 결과가 나온 뒤 다시 요청할 수 있어요.
             </p>
