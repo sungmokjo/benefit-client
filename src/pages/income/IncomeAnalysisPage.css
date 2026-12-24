@@ -56,13 +56,18 @@ body:has(.income-page) { margin: 0; }
 .ia-segment button { flex: 1; height: 44px; border-radius: 9px; color: var(--muted); font-size: 16px; font-weight: 500; }
 .ia-segment button.on { background: #fff !important; color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(30, 33, 36, .1); }
 .ia-input { display: flex; align-items: center; gap: 12px; height: 56px; margin-top: 12px; padding: 0 17px; border: 1px solid var(--line-input); border-radius: 8px; background: #fff; }
-.ia-input:focus-within { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+/* 투명 outline은 색이 강제되는 고대비 모드에서만 보입니다. */
+.ia-input:focus-within { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); outline: 2px solid transparent; }
 .ia-input input, .ia-input select { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 17px; height: 100%; color: var(--ink); }
+/* 포커스 표시는 바깥 칸(:focus-within)이 하므로, 공통 :focus-visible 테두리가 안쪽에 겹치지 않게 지웁니다. */
+.income-page .ia-input :is(input, select):focus-visible { outline: 0; }
 .ia-input span { color: var(--muted); font-size: 16px; font-weight: 500; }
 .ia-hint { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 15px; line-height: 22px; color: var(--muted); }
 .ia-hint svg { margin-top: 3px; }
 .ia-hint-error { color: var(--bad); font-weight: 600; }
 .ia-input:has([aria-invalid='true']) { border-color: var(--bad); }
+.ia-input:has([aria-invalid='true']):focus-within { box-shadow: inset 0 0 0 1px var(--bad); }
+.ia-submit { display: grid; gap: 12px; }
 .ia-btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; height: 60px; border-radius: 8px; background: var(--primary) !important; color: #fff !important; font-size: 18px; font-weight: 700; }
 .ia-btn-primary:hover { background: var(--primary-dark) !important; }
 .ia-btn-primary:disabled { opacity: .45; cursor: not-allowed; }

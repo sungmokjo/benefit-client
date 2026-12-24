@@ -20,7 +20,7 @@ function errorMessage(error, request) {
   if (error.status === 400) {
     return request
       ? '입력한 값으로 비교할 수 없어요. 가구원 수와 월소득을 확인한 뒤 다시 계산해 주세요.'
-      : '저장된 내 정보로 비교할 수 없어요. 위에서 값을 확인하고 다시 계산해 주세요.';
+      : '저장된 내 정보로 비교할 수 없어요. 위에서 값을 입력하고 계산해 주세요.';
   }
   return '정책별 조건을 비교하지 못했어요. 잠시 후 다시 시도해 주세요.';
 }
@@ -62,7 +62,7 @@ function ComparisonRows({ row }) {
 }
 
 // 로그인한 사람의 관심 정책 소득 조건 비교. 판정은 서버 결과만 씁니다.
-// request: '다시 계산'으로 요청한 값(누르기 전에는 null), kosafBracket: 학자금 지원구간('' = 미선택)
+// request: 계산 버튼으로 요청한 값(누르기 전에는 null), kosafBracket: 학자금 지원구간('' = 미선택)
 function PolicyComparison({ request, kosafBracket }) {
   const [attempt, setAttempt] = useState(0);
   // 마지막으로 끝난 비교 { request, kosafBracket, attempt, items, isTruncated, isAllUnavailable } 또는 { ..., error }
@@ -124,7 +124,7 @@ function PolicyComparison({ request, kosafBracket }) {
                 {kosafBracket
                   ? '소득은 저장된 내 정보, 지원구간은 고른 값 기준이에요.'
                   : '저장된 내 정보 기준이에요.'}
-                {' '}위 계산값과 다를 수 있어요.
+                {' '}위에서 계산하면 입력한 값으로 다시 비교해요.
               </p>
             )}
             {outcome.isTruncated && (
