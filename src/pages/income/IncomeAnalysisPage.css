@@ -67,6 +67,7 @@ body:has(.income-page) { margin: 0; }
 .ia-hint-error { color: var(--bad); font-weight: 600; }
 .ia-input:has([aria-invalid='true']) { border-color: var(--bad); }
 .ia-input:has([aria-invalid='true']):focus-within { box-shadow: inset 0 0 0 1px var(--bad); }
+.ia-submit { display: grid; gap: 12px; }
 .ia-btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; height: 60px; border-radius: 8px; background: var(--primary) !important; color: #fff !important; font-size: 18px; font-weight: 700; }
 .ia-btn-primary:hover { background: var(--primary-dark) !important; }
 .ia-btn-primary:disabled { opacity: .45; cursor: not-allowed; }

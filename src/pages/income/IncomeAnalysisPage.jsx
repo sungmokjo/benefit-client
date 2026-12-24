@@ -79,6 +79,13 @@ function IncomeScreen({ isLoggedIn }) {
   const incomeMissing = mode === 'direct' ? incomeText === '' : range === null;
   const showIncomeError = incomeMissing && editedModes[mode];
   const canCalculate = size !== null && !incomeMissing;
+  // 계산 버튼이 비활성인 이유를 버튼 위에 알려 줍니다.
+  const submitGuide =
+    size === null
+      ? incomeMissing
+        ? mode === 'direct' ? '가구원 수를 선택하고 월소득을 입력해 주세요.' : '가구원 수와 월소득 구간을 선택해 주세요.'
+        : '가구원 수를 선택해 주세요.'
+      : mode === 'direct' ? '월소득을 입력해 주세요.' : '월소득 구간을 선택해 주세요.';
 
   // 계산을 요청한 값 { size, min, max, year }. 같은 값으로 다시 눌러도 새 객체라 다시 계산합니다.
   const [request, setRequest] = useState(null);
@@ -154,7 +161,8 @@ function IncomeScreen({ isLoggedIn }) {
   const hasFailed = !isCalculating && outcome?.status === 'error';
   // 계산 중에는 이전 비율을 이전 입력값과 함께 보여 줍니다. 새 입력과 섞이면 틀린 결과로 보입니다.
   const applied = outcome?.status === 'ready' ? outcome.request : request;
-  // 계산 전에는 선택한 연도의 기준중위소득 표를 보여 줍니다.
+  // 기준중위소득 표는 선택한 연도를 바로 따라가고, 결과 카드는 계산한 연도를 유지합니다.
+  const selectedYear = table.years.find((y) => y.year === year);
   const shownYear = applied?.year ?? year;
   const appliedYear = table.years.find((y) => y.year === shownYear);
   const otherYear = table.years.find((y) => y.year !== shownYear);
@@ -284,10 +292,18 @@ function IncomeScreen({ isLoggedIn }) {
                   </div>
                 </fieldset>
 
-                <button type="submit" className="ia-btn-primary" disabled={!canCalculate}>
-                  <CalculatorIcon />
-                  {request ? '다시 계산' : '계산하기'}
-                </button>
+                <div className="ia-submit">
+                  {!canCalculate && (
+                    <p className="ia-hint" id="ia-submit-msg">
+                      <InfoIcon />
+                      {submitGuide}
+                    </p>
+                  )}
+                  <button type="submit" className="ia-btn-primary" disabled={!canCalculate} aria-describedby={canCalculate ? undefined : 'ia-submit-msg'}>
+                    <CalculatorIcon />
+                    {request ? '다시 계산' : '계산하기'}
+                  </button>
+                </div>
               </form>
 
               {/* 결과 */}
@@ -374,7 +390,7 @@ function IncomeScreen({ isLoggedIn }) {
             {/* 기준중위소득 표 */}
             <section className="ia-card ia-section">
               <div className="ia-section-head">
-                <h2 className="ia-section-title">{shownYear}년 기준중위소득</h2>
+                <h2 className="ia-section-title">{year}년 기준중위소득</h2>
                 <p className="ia-section-desc">보건복지부 고시 · 월 기준(원)</p>
               </div>
               <div className="ia-table-wrap">
@@ -392,8 +408,8 @@ function IncomeScreen({ isLoggedIn }) {
                       <tr key={rate}>
                         <th scope="row">{rate}%</th>
                         {table.sizes.map((n) => {
-                          const amount = appliedYear.amounts.get(n);
-                          return <td key={n}>{won(rate === 50 ? halfIncomeOf(shownYear, n, amount) : amount)}</td>;
+                          const amount = selectedYear.amounts.get(n);
+                          return <td key={n}>{won(rate === 50 ? halfIncomeOf(year, n, amount) : amount)}</td>;
                         })}
                       </tr>
                     ))}
