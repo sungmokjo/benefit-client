@@ -98,7 +98,11 @@ function PrivacySection({ go }) {
       {open === "view" && <ViewPanel onClose={close} go={go} />}
       {open === "export" && <ExportPanel onClose={close} job={exportJob} setJob={setExportJob} />}
       {open === "delete" && <DeletePanel onClose={close} />}
-      {open === "suspend" && <SuspendPanel onClose={close} />}
+      <SuspendPanel
+        open={open === "suspend"}
+        onClose={close}
+        onToggle={() => setOpen(open === "suspend" ? null : "suspend")}
+      />
 
       <ActionError message={error} />
       {consents.status !== "ready" && <LoadView {...consents} />}

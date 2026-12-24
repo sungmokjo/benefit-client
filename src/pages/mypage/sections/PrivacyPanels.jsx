@@ -18,22 +18,43 @@ const POLL_MS = 2000;
 const MAX_POLLS = 15; // 30초가 지나면 자동 확인을 멈추고 직접 확인하게 해요
 const MAX_CONTENT = 1000;
 
-// 펼치면 제목으로 포커스를 옮겨서, 화면이 좁아도 내용이 바로 보이게 해요
-function Panel({ title, desc, onClose, children }) {
+// 위쪽 버튼으로 펼치면 제목으로 포커스를 옮겨서, 화면이 좁아도 내용이 바로 보이게 해요.
+// onToggle을 주면 닫아도 사라지지 않고 제목과 tag만 남아요
+function Panel({ title, tag, desc, open = true, onClose, onToggle, children }) {
   const ref = useRef(null);
-  useEffect(() => ref.current?.focus(), []);
+  useEffect(() => {
+    // 카드 안의 펼치기를 눌렀으면 포커스를 그 버튼에 그대로 둬요
+    if (open && !ref.current.contains(document.activeElement)) ref.current.focus();
+  }, [open]);
+  const action = !onToggle ? "닫기" : open ? "접기" : "펼치기";
   return (
-    <div ref={ref} tabIndex={-1} role="region" aria-label={title} className="mp-panel">
+    <div
+      ref={ref}
+      tabIndex={-1}
+      role="region"
+      aria-label={title}
+      className={`mp-panel ${open ? "" : "mp-panel-collapsed"}`}
+    >
       <Card
-        title={title}
+        title={
+          <>
+            {title}
+            {!open && tag}
+          </>
+        }
         extra={
-          <button type="button" className="mp-link-muted" onClick={onClose}>
-            닫기
+          <button
+            type="button"
+            className="mp-link-muted mp-nowrap"
+            aria-label={`${title} ${action}`}
+            onClick={onToggle ?? onClose}
+          >
+            {action}
           </button>
         }
       >
-        {desc && <p className="mp-row-sub">{desc}</p>}
-        {children}
+        {open && desc && <p className="mp-row-sub">{desc}</p>}
+        {open && children}
       </Card>
     </div>
   );
@@ -275,10 +296,34 @@ const SUSPENSION_STATUS = {
   REJECTED: { label: "거절", tone: "gray" },
 };
 
-// 처리 정지 요청. 운영자가 확인해서 처리하고, 처리 중인 요청이 있으면 새로 보낼 수 없어요
-export function SuspendPanel({ onClose }) {
+function SuspensionTag({ status }) {
+  const { label, tone } = SUSPENSION_STATUS[status] ?? { label: status, tone: "gray" };
+  return <span className={`mp-tag mp-tone-${tone}`}>{label}</span>;
+}
+
+// 처리 정지 요청. 요청한 적이 있으면 접어도 제목과 최근 상태가 남고, 없으면 펼쳤을 때만 보여요
+export function SuspendPanel({ open, onClose, onToggle }) {
   const requests = useLoad(loadSuspensions, suspensionRequests);
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState(""); // 접었다 펼쳐도 쓰던 글이 남게 여기에 둬요
+  const latest = requests.data?.[0];
+  if (!open && !latest) return null;
+
+  return (
+    <Panel
+      title="처리 정지 요청"
+      tag={latest && <SuspensionTag status={latest.status} />}
+      desc="요청한 즉시 멈추지는 않아요. 접수일부터 10일 안에 처리하고, 결과는 여기에서 볼 수 있어요."
+      open={open}
+      onClose={onClose}
+      onToggle={latest && onToggle}
+    >
+      <SuspendBody requests={requests} content={content} setContent={setContent} />
+    </Panel>
+  );
+}
+
+// 운영자가 확인해서 처리하고, 처리 중인 요청이 있으면 새로 보낼 수 없어요
+function SuspendBody({ requests, content, setContent }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
@@ -314,11 +359,7 @@ export function SuspendPanel({ onClose }) {
   };
 
   return (
-    <Panel
-      title="처리 정지 요청"
-      desc="요청한 즉시 멈추지는 않아요. 접수일부터 10일 안에 처리하고, 결과는 여기에서 볼 수 있어요."
-      onClose={onClose}
-    >
+    <>
       <ActionError message={error} />
       <p ref={doneRef} tabIndex={-1} className="mp-row-sub mp-panel-status" role="status">
         {done}
@@ -355,9 +396,7 @@ export function SuspendPanel({ onClose }) {
                 <div className="mp-grow">
                   <p className="mp-row-title">
                     {r.createdAt} 요청
-                    <span className={`mp-tag mp-tone-${SUSPENSION_STATUS[r.status]?.tone ?? "gray"}`}>
-                      {SUSPENSION_STATUS[r.status]?.label ?? r.status}
-                    </span>
+                    <SuspensionTag status={r.status} />
                   </p>
                   <p className="mp-row-sub mp-pre">{r.content}</p>
                   {r.status === "RECEIVED" && <p className="mp-row-sub">처리 기한 {r.dueAt}</p>}
@@ -368,6 +407,6 @@ export function SuspendPanel({ onClose }) {
           </ul>
         </>
       )}
-    </Panel>
+    </>
   );
 }
