@@ -1,4 +1,5 @@
 // 분류 결과 요약(Figma U10)의 묶음입니다. statuses는 서버 판정 상태(API-028 counts의 이름)예요.
+// PARTIAL은 어느 묶음에도 넣지 않고 총개수에만 포함돼요.
 // '곧 모집해요'는 모집 예정 정책이 모두 나오는 /missed로 가요. /application-schedule에는 관심 정책의 일정만 나와요.
 
 const groups = [
@@ -8,7 +9,7 @@ const groups = [
     action: '목록 보기', to: '/benefits', primary: true,
   },
   {
-    key: 'more', tone: 'warn', title: '정보를 조금 더 알려주세요', statuses: ['NEEDS_INFO', 'PARTIAL'],
+    key: 'more', tone: 'warn', title: '정보를 조금 더 알려주세요', statuses: ['NEEDS_INFO'],
     desc: '입력하지 않았거나 더 확인해야 하는 조건이 있어서 아직 판단하지 못했어요.',
     action: '내 상황 보완하기', to: '/situation',
   },
