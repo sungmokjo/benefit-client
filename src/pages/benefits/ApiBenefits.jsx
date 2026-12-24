@@ -13,7 +13,7 @@ import {
 
 const VISIBLE_STEP = 20;
 const ALL = 'ALL';
-const tabs = [[ALL, '전체'], ['LIKELY', '바로 신청 가능'], ['NEEDS_INFO', '정보 더 필요'], ['UPCOMING', '모집 예정'], ['NOTICE_CHECK', '공고 확인 필요']];
+const tabs = [[ALL, '전체'], ['LIKELY', '바로 신청 가능'], ['NEEDS_INFO', '정보 더 필요'], ['NOTICE_CHECK', '공고 확인 필요'], ['UPCOMING', '모집 예정']];
 const sorts = ['마감 가까운 순', '이름순'];
 const RETRY_JUDGEMENT_PATH = '/situation?step=7';
 
@@ -385,9 +385,9 @@ function Benefits() {
             <button type="button" className="sl-btn" onClick={() => { policyList.reload(); listTitleRef.current?.focus(); }}>다시 시도</button>
           </div>
         )}
-        {isTruncated && (
+        {isTruncated && (!summary.counts || matchedCount > shownCount) && (
           <p className="bp-limit">
-            {matchedCount > shownCount ? `정책 ${matchedCount.toLocaleString('ko-KR')}개 중 ${shownCount.toLocaleString('ko-KR')}개까지만 보여요.` : `정책이 많아서 ${MAX_POLICIES}개까지만 보여요.`}
+            {summary.counts ? `정책 ${matchedCount.toLocaleString('ko-KR')}개 중 ${shownCount.toLocaleString('ko-KR')}개까지만 보여요.` : `정책이 많아서 ${MAX_POLICIES}개까지만 보여요.`}
           </p>
         )}
         {policies && <PolicyList policies={policies} savedById={savedById} onToggleSave={toggleSave} onAsk={openQuestions} />}
