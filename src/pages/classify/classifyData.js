@@ -8,9 +8,14 @@ const groups = [
     action: '목록 보기', to: '/benefits', primary: true,
   },
   {
-    key: 'more', tone: 'warn', title: '정보를 조금 더 알려주세요', statuses: ['NEEDS_INFO', 'PARTIAL', 'DUPLICATE_CHECK'],
+    key: 'more', tone: 'warn', title: '정보를 조금 더 알려주세요', statuses: ['NEEDS_INFO', 'PARTIAL'],
     desc: '입력하지 않았거나 더 확인해야 하는 조건이 있어서 아직 판단하지 못했어요.',
     action: '내 상황 보완하기', to: '/situation',
+  },
+  {
+    key: 'notice', tone: 'warn', title: '공고 확인 필요', statuses: ['NOTICE_CHECK', 'DUPLICATE_CHECK'],
+    desc: '공고 내용이나 중복 수혜 제한을 직접 확인해야 하는 정책이에요.',
+    action: '목록 보기', to: '/benefits',
   },
   {
     key: 'soon', tone: 'info', title: '곧 모집해요', statuses: ['UPCOMING'],
