@@ -9,7 +9,7 @@ import { directionParticle, groupCounts, totalCount } from './classifyData.js';
 import './ClassifyResultPage.css';
 
 // Figma "U10 분류 결과 요약" (02 사용자 — 약관·상황 입력·분류 결과)
-// 상황 입력을 마치면 오는 화면. 판정이 끝날 때까지 기다렸다가 정책을 세 묶음으로 나눠 보여줘요.
+// 상황 입력을 마치면 오는 화면. 판정이 끝날 때까지 기다렸다가 정책을 네 묶음으로 나눠 보여줘요.
 
 const POLL_MS = 2000;
 
