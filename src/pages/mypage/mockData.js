@@ -15,6 +15,7 @@ export const STATUS = {
   // 서버 MatchStatus
   LIKELY: { label: "신청 가능성 높음", tone: "green" },
   NEEDS_INFO: { label: "추가 정보 확인 필요", tone: "orange" },
+  NOTICE_CHECK: { label: "공고 확인 필요", tone: "orange" },
   DUPLICATE_CHECK: { label: "중복 확인 필요", tone: "orange" },
   PARTIAL: { label: "일부 조건 불일치", tone: "orange" },
   UPCOMING: { label: "모집 예정", tone: "blue" },
