@@ -12,6 +12,11 @@ const ACTIONS = [
   { key: "delete", icon: "eraser", tone: "gray", title: "항목별 삭제", desc: "소득·재산 같은 항목만 골라 지워요", button: "삭제할 항목 선택" },
   { key: "suspend", icon: "ban", tone: "gray", title: "처리 정지 요청", desc: "판정에 내 정보를 쓰지 않도록 요청해요", button: "요청하기", danger: true },
 ];
+// 처리가 정지된 동안에는 처리 정지 요청 대신 보여줘요
+const RESUME_ACTION = { title: "처리 정지 풀기", desc: "멈춘 맞춤 판정과 알림을 다시 시작해요", button: "정지 풀기", danger: false };
+// 정지 중인지 아직 모를 때. 눌러서 펼치면 불러오는 중이거나 실패했다는 안내가 보여요
+const CHECKING_ACTION = { title: "처리 정지", desc: "처리 정지 상태를 확인하고 있어요", button: "확인 중…", danger: false };
+const CHECK_FAILED_ACTION = { title: "처리 정지", desc: "처리 정지 상태를 불러오지 못했어요", button: "다시 확인", danger: false };
 
 // 철회하면 서버가 바로 지우는 것이 있는 동의 (benefit-server DocumentReviewWithdrawalHandler)
 const WITHDRAW_WARNING = {
@@ -47,6 +52,14 @@ function PrivacySection({ go }) {
   // 처리 정지 카드가 뒤늦게 끼어들면 동의 토글을 잘못 누를 수 있어서, 첫 조회가 끝난 뒤에 동의를 보여줘요
   const [suspensionsChecked, setSuspensionsChecked] = useState(false);
   if (!suspensionsChecked && suspensions.status !== "loading") setSuspensionsChecked(true);
+  const suspended = suspensions.data?.some((r) => r.suspended) ?? false;
+  const suspendAction =
+    suspensions.status === "loading"
+      ? CHECKING_ACTION
+      : suspensions.status === "error"
+        ? CHECK_FAILED_ACTION
+        : suspended && RESUME_ACTION;
+  const actions = ACTIONS.map((a) => (a.key === "suspend" ? { ...a, ...suspendAction } : a));
   const consentsReady = consents.status === "ready" && suspensionsChecked;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -80,8 +93,8 @@ function PrivacySection({ go }) {
       <PageHeader title="개인정보 관리" crumb="개인정보 관리" desc="내 정보를 열람·내보내기·삭제하고 동의를 관리해요." />
 
       <div className="mp-stat-grid">
-        {ACTIONS.map((a) => (
-          <div key={a.title} className="mp-card mp-action-card">
+        {actions.map((a) => (
+          <div key={a.key} className="mp-card mp-action-card">
             <IconBubble name={a.icon} tone={a.tone} size={38} />
             <p className="mp-action-title">{a.title}</p>
             <p className="mp-row-sub mp-grow">{a.desc}</p>
@@ -105,6 +118,7 @@ function PrivacySection({ go }) {
       {open === "delete" && <DeletePanel onClose={close} />}
       <SuspendPanel
         requests={suspensions}
+        suspended={suspended}
         open={open === "suspend"}
         onClose={close}
         onToggle={() => setOpen(open === "suspend" ? null : "suspend")}

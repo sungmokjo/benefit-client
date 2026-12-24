@@ -9,6 +9,7 @@ import {
   loadPrivacy,
   requestExport,
   requestSuspension,
+  resumeProcessing,
   useLoad,
 } from "../api.js";
 import { privacyOverview } from "../mockData.js";
@@ -16,6 +17,8 @@ import { privacyOverview } from "../mockData.js";
 const POLL_MS = 2000;
 const MAX_POLLS = 15; // 30초가 지나면 자동 확인을 멈추고 직접 확인하게 해요
 const MAX_CONTENT = 1000;
+const RESUME_WARNING =
+  "맞춤 판정과 새 맞춤 정책 알림이 바로 다시 시작돼요. 다시 멈추려면 새로 요청하고 처리를 기다려야 해요. 처리 정지를 풀까요?";
 
 // 위쪽 버튼으로 펼치면 제목으로 포커스를 옮겨서, 화면이 좁아도 내용이 바로 보이게 해요.
 // onToggle을 주면 닫아도 사라지지 않고 제목과 tag만 남아요
@@ -296,14 +299,18 @@ const SUSPENSION_STATUS = {
   REJECTED: { label: "거절", tone: "gray" },
 };
 
-function SuspensionTag({ status }) {
-  const { label, tone } = SUSPENSION_STATUS[status] ?? { label: status, tone: "gray" };
+function SuspensionTag({ request }) {
+  const { label, tone } = request.suspended
+    ? { label: "정지 중", tone: "orange" }
+    : request.resumedAt
+      ? { label: "정지 풀림", tone: "gray" }
+      : (SUSPENSION_STATUS[request.status] ?? { label: request.status, tone: "gray" });
   return <span className={`mp-tag mp-tone-${tone}`}>{label}</span>;
 }
 
 // 처리 정지 요청. 요청한 적이 있으면 접어도 제목과 최근 상태가 남고, 없으면 펼쳤을 때만 보여요
-// 운영자가 확인해서 처리하고, 처리 중인 요청이 있으면 새로 보낼 수 없어요
-export function SuspendPanel({ requests, open, onClose, onToggle }) {
+// 운영자가 확인해서 처리하고, 처리 중인 요청이 있으면 새로 보낼 수 없어요. 정지된 뒤에는 회원이 바로 풀 수 있어요
+export function SuspendPanel({ requests, suspended, open, onClose, onToggle }) {
   const { refresh } = requests;
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
@@ -351,14 +358,39 @@ export function SuspendPanel({ requests, open, onClose, onToggle }) {
     }
   };
 
+  const resume = async () => {
+    if (busy || !window.confirm(RESUME_WARNING)) return;
+    setError("");
+    setBusy(true);
+    try {
+      const next = USE_API
+        ? await resumeProcessing()
+        : requests.data.map((r) => (r.suspended ? { ...r, suspended: false, resumedAt: "2026.12.19" } : r));
+      requests.setData(() => next);
+      refresh(); // 풀기 전에 시작한 조회가 늦게 끝나 다시 정지 중으로 보이지 않게 해요
+      setDone("처리 정지를 풀었어요. 맞춤 판정과 새 맞춤 정책 알림을 다시 시작해요.");
+      moveFocus();
+    } catch (e) {
+      setError(e.message);
+      refresh(); // 응답만 못 받고 서버에서는 풀렸을 수 있어요
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const waiting = requests.data?.some((r) => r.status === "RECEIVED");
   const latest = requests.data?.[0];
   if (!open && !latest) return null;
 
   return (
     <Panel
-      title="처리 정지 요청"
-      tag={latest && <SuspensionTag status={latest.status} />}
-      desc="요청한 즉시 멈추지는 않아요. 접수일부터 10일 안에 처리하고, 결과는 여기에서 볼 수 있어요."
+      title={suspended ? "처리 정지 풀기" : "처리 정지 요청"}
+      tag={latest && <SuspensionTag request={requests.data.find((r) => r.suspended) ?? latest} />}
+      desc={
+        suspended
+          ? "지금은 맞춤 판정과 새 맞춤 정책 알림이 멈춰 있어요. 풀면 바로 저장한 상황 정보로 다시 판정해요."
+          : "요청한 즉시 멈추지는 않아요. 접수일부터 10일 안에 처리하고, 결과는 여기에서 볼 수 있어요."
+      }
       open={open}
       onClose={onClose}
       onToggle={latest && onToggle}
@@ -372,7 +404,18 @@ export function SuspendPanel({ requests, open, onClose, onToggle }) {
       ) : (
         <>
           {requests.error && <PartialError message="최신 상태를 불러오지 못했어요." reload={refresh} />}
-          {requests.data.some((r) => r.status === "RECEIVED") ? (
+          {suspended ? (
+            <>
+              {waiting && (
+                <p className="mp-row-sub">접수한 요청이 있어요. 지금 풀어도 그 요청이 처리되면 다시 멈출 수 있어요.</p>
+              )}
+              <div className="mp-inline-actions">
+                <button type="button" className="mp-btn mp-btn-primary" aria-disabled={busy} onClick={resume}>
+                  처리 정지 풀기
+                </button>
+              </div>
+            </>
+          ) : waiting ? (
             <p className="mp-row-sub">
               처리 중인 요청이 있어요. 결과가 나온 뒤 다시 요청할 수 있어요.
             </p>
@@ -400,11 +443,12 @@ export function SuspendPanel({ requests, open, onClose, onToggle }) {
                 <div className="mp-grow">
                   <p className="mp-row-title">
                     {r.createdAt} 요청
-                    <SuspensionTag status={r.status} />
+                    <SuspensionTag request={r} />
                   </p>
                   <p className="mp-row-sub mp-pre">{r.content}</p>
                   {r.status === "RECEIVED" && <p className="mp-row-sub">처리 기한 {r.dueAt}</p>}
                   {r.result && <p className="mp-row-sub mp-pre">결과: {r.result}</p>}
+                  {r.resumedAt && <p className="mp-row-sub">정지를 푼 날 {r.resumedAt}</p>}
                 </div>
               </li>
             ))}

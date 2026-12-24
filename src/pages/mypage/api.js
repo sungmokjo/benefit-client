@@ -430,6 +430,9 @@ function toSuspension(item) {
     result: item.resultMessage,
     createdAt: formatDate(item.createdAt),
     dueAt: formatDate(item.dueAt),
+    // 처리 완료인데 다시 켠 시각이 null이면 지금 정지 중이에요. 이 값을 안 주는 서버라면 정지 중으로 보지 않아요
+    suspended: item.status === "COMPLETED" && item.resumedAt === null,
+    resumedAt: item.resumedAt ? formatDate(item.resumedAt) : null,
   };
 }
 
@@ -441,6 +444,12 @@ export async function loadSuspensions(signal) {
 export async function requestSuspension(content) {
   const { data } = await request("/me/privacy/suspension-requests", { method: "POST", body: { content } });
   return toSuspension(data);
+}
+
+// 정지를 바로 풀어요. 운영자 확인을 기다리지 않고, 바뀐 요청 내역 전체를 돌려줘요
+export async function resumeProcessing() {
+  const { data } = await request("/me/privacy/suspension-requests/resume", { method: "POST" });
+  return data.map(toSuspension);
 }
 
 // 상황 입력 화면의 단계 번호(?step=). 서버와 단계 순서가 달라서 단계 이름으로 찾아요
