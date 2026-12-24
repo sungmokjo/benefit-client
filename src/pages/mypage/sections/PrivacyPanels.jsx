@@ -1,18 +1,17 @@
 // M07 개인정보 관리의 버튼 4개를 누르면 카드 아래에 펼쳐지는 내용 (PRF-02)
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Card, LoadView, ActionError } from "../components/ui.jsx";
+import { Card, LoadView, ActionError, PartialError } from "../components/ui.jsx";
 import {
   USE_API,
   deletePrivacyItem,
   downloadExport,
   getExport,
   loadPrivacy,
-  loadSuspensions,
   requestExport,
   requestSuspension,
   useLoad,
 } from "../api.js";
-import { privacyOverview, suspensionRequests } from "../mockData.js";
+import { privacyOverview } from "../mockData.js";
 
 const POLL_MS = 2000;
 const MAX_POLLS = 15; // 30초가 지나면 자동 확인을 멈추고 직접 확인하게 해요
@@ -47,6 +46,7 @@ function Panel({ title, tag, desc, open = true, onClose, onToggle, children }) {
             type="button"
             className="mp-link-muted mp-nowrap"
             aria-label={`${title} ${action}`}
+            aria-expanded={onToggle ? open : undefined}
             onClick={onToggle ?? onClose}
           >
             {action}
@@ -302,32 +302,24 @@ function SuspensionTag({ status }) {
 }
 
 // 처리 정지 요청. 요청한 적이 있으면 접어도 제목과 최근 상태가 남고, 없으면 펼쳤을 때만 보여요
-export function SuspendPanel({ open, onClose, onToggle }) {
-  const requests = useLoad(loadSuspensions, suspensionRequests);
-  const [content, setContent] = useState(""); // 접었다 펼쳐도 쓰던 글이 남게 여기에 둬요
-  const latest = requests.data?.[0];
-  if (!open && !latest) return null;
-
-  return (
-    <Panel
-      title="처리 정지 요청"
-      tag={latest && <SuspensionTag status={latest.status} />}
-      desc="요청한 즉시 멈추지는 않아요. 접수일부터 10일 안에 처리하고, 결과는 여기에서 볼 수 있어요."
-      open={open}
-      onClose={onClose}
-      onToggle={latest && onToggle}
-    >
-      <SuspendBody requests={requests} content={content} setContent={setContent} />
-    </Panel>
-  );
-}
-
 // 운영자가 확인해서 처리하고, 처리 중인 요청이 있으면 새로 보낼 수 없어요
-function SuspendBody({ requests, content, setContent }) {
+export function SuspendPanel({ requests, open, onClose, onToggle }) {
+  const { refresh } = requests;
+  const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [doneRef, moveFocus] = useFocusMove();
+
+  // 그사이 처리됐을 수 있어서 펼칠 때마다 다시 불러와요. 이미 본 안내는 접을 때 지워요
+  useEffect(() => {
+    if (!open) return undefined;
+    refresh();
+    return () => {
+      setError("");
+      setDone("");
+    };
+  }, [open, refresh]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -344,13 +336,14 @@ function SuspendBody({ requests, content, setContent }) {
         ? await requestSuspension(text)
         : { id: Date.now(), content: text, status: "RECEIVED", createdAt: "2026.12.19", dueAt: "2026.12.29" };
       requests.setData((prev) => [created, ...prev]);
+      refresh(); // 보내기 전에 시작한 조회가 늦게 끝나 새 요청을 지우지 않게 해요
       setContent("");
       setDone("처리 정지 요청을 접수했어요.");
       moveFocus();
     } catch (e) {
       setError(e.message);
       if (e.code === "SUSPENSION_REQUEST_IN_PROGRESS") {
-        requests.reload(); // 다른 탭에서 보낸 요청을 보여줘요
+        refresh(); // 다른 탭에서 보낸 요청을 보여줘요
         moveFocus();
       }
     } finally {
@@ -358,8 +351,18 @@ function SuspendBody({ requests, content, setContent }) {
     }
   };
 
+  const latest = requests.data?.[0];
+  if (!open && !latest) return null;
+
   return (
-    <>
+    <Panel
+      title="처리 정지 요청"
+      tag={latest && <SuspensionTag status={latest.status} />}
+      desc="요청한 즉시 멈추지는 않아요. 접수일부터 10일 안에 처리하고, 결과는 여기에서 볼 수 있어요."
+      open={open}
+      onClose={onClose}
+      onToggle={latest && onToggle}
+    >
       <ActionError message={error} />
       <p ref={doneRef} tabIndex={-1} className="mp-row-sub mp-panel-status" role="status">
         {done}
@@ -368,6 +371,7 @@ function SuspendBody({ requests, content, setContent }) {
         <LoadView {...requests} />
       ) : (
         <>
+          {requests.error && <PartialError message="최신 상태를 불러오지 못했어요." reload={refresh} />}
           {requests.data.some((r) => r.status === "RECEIVED") ? (
             <p className="mp-row-sub">
               처리 중인 요청이 있어요. 결과가 나온 뒤 다시 요청할 수 있어요.
@@ -407,6 +411,6 @@ function SuspendBody({ requests, content, setContent }) {
           </ul>
         </>
       )}
-    </>
+    </Panel>
   );
 }

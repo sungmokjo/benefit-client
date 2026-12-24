@@ -800,11 +800,6 @@ html:has(.mp-root) {
   border-bottom: 0;
 }
 
-.mp-panel-collapsed .mp-tag {
-  margin-left: 8px;
-  vertical-align: middle;
-}
-
 .mp-panel-status {
   outline: none;
 }

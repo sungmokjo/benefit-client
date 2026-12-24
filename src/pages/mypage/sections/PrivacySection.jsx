@@ -2,9 +2,9 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader, Card, Toggle, IconBubble, LoadView, ActionError } from "../components/ui.jsx";
-import { USE_API, loadConsents, saveConsent, useLoad } from "../api.js";
+import { USE_API, loadConsents, loadSuspensions, saveConsent, useLoad } from "../api.js";
 import { DeletePanel, ExportPanel, SuspendPanel, ViewPanel } from "./PrivacyPanels.jsx";
-import { consents as mockConsents, privacyLogs } from "../mockData.js";
+import { consents as mockConsents, privacyLogs, suspensionRequests } from "../mockData.js";
 
 const ACTIONS = [
   { key: "view", icon: "eye", tone: "gray", title: "내 정보 열람", desc: "어떤 정보를 왜, 언제까지 보관하는지 확인해요", button: "열람하기" },
@@ -43,6 +43,11 @@ function TermDetail({ term }) {
 
 function PrivacySection({ go }) {
   const consents = useLoad(loadConsents, mockConsents);
+  const suspensions = useLoad(loadSuspensions, suspensionRequests);
+  // 처리 정지 카드가 뒤늦게 끼어들면 동의 토글을 잘못 누를 수 있어서, 첫 조회가 끝난 뒤에 동의를 보여줘요
+  const [suspensionsChecked, setSuspensionsChecked] = useState(false);
+  if (!suspensionsChecked && suspensions.status !== "loading") setSuspensionsChecked(true);
+  const consentsReady = consents.status === "ready" && suspensionsChecked;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(null); // 펼친 버튼의 key
@@ -99,14 +104,15 @@ function PrivacySection({ go }) {
       {open === "export" && <ExportPanel onClose={close} job={exportJob} setJob={setExportJob} />}
       {open === "delete" && <DeletePanel onClose={close} />}
       <SuspendPanel
+        requests={suspensions}
         open={open === "suspend"}
         onClose={close}
         onToggle={() => setOpen(open === "suspend" ? null : "suspend")}
       />
 
       <ActionError message={error} />
-      {consents.status !== "ready" && <LoadView {...consents} />}
-      {consents.status === "ready" && (
+      {!consentsReady && <LoadView {...consents} status={consents.status === "error" ? "error" : "loading"} />}
+      {consentsReady && (
         <Card title="동의 관리">
           {/* 필수 약관에 다시 동의하기 전에는 서버가 선택 동의 변경도 거절해요 */}
           {consents.data.some((c) => c.required && c.outdated) && (
