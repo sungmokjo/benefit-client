@@ -7,9 +7,6 @@ import { STATUS_LABEL, calculateRatio, halfIncomeOf, isApiConfigured, loadMedian
 import { INCOME_RANGES, SCHOLARSHIP_LEVELS, POLICIES } from './mockData.js';
 import PolicyComparison, { LoginNotice } from './PolicyComparison.jsx';
 
-const DEFAULT_SIZE = 4;
-const DEFAULT_INCOME = 3200000;
-
 // 진행 막대의 최대값(%). 피그마 시안의 눈금(30·50·60·100%) 위치에 맞춘 값입니다.
 const BAR_MAX = 125;
 const BAR_TICKS = [30, 50, 60, 100];
@@ -67,25 +64,24 @@ function IncomeScreen({ isLoggedIn }) {
   const [tableAttempt, setTableAttempt] = useState(0);
 
   // 입력 중인 값 (왼쪽 '내 정보' 카드)
-  const [size, setSize] = useState(DEFAULT_SIZE);
+  const [size, setSize] = useState(null);
   const [mode, setMode] = useState('direct'); // 'direct' | 'range'
-  const [incomeText, setIncomeText] = useState(won(DEFAULT_INCOME));
-  const [rangeIndex, setRangeIndex] = useState(3);
+  const [incomeText, setIncomeText] = useState('');
+  const [rangeIndex, setRangeIndex] = useState(null);
+  // 한 번도 건드리지 않은 입력칸에는 빈 값이어도 에러를 띄우지 않습니다.
+  const [editedModes, setEditedModes] = useState({ direct: false, range: false });
   const [year, setYear] = useState(null);
   const [scholarshipLevel, setScholarshipLevel] = useState('');
 
-  const range = INCOME_RANGES[rangeIndex];
-  const openRange = range.max == null;
-  // 직접 입력이 비어 있으면 0원으로 계산하지 않고 계산 버튼을 막습니다.
-  const incomeMissing = mode === 'direct' && incomeText === '';
-  const directIncome = Number(incomeText.replace(/[^\d]/g, ''));
-  const draftIncome =
-    mode === 'direct' ? { min: directIncome, max: directIncome } : { min: range.min, max: range.max };
+  const range = rangeIndex === null ? null : INCOME_RANGES[rangeIndex];
+  const openRange = range !== null && range.max === null;
+  // 월소득이 비어 있으면 0원으로 계산하지 않고 계산 버튼을 막습니다.
+  const incomeMissing = mode === 'direct' ? incomeText === '' : range === null;
+  const showIncomeError = incomeMissing && editedModes[mode];
+  const canCalculate = size !== null && !incomeMissing;
 
   // 계산을 요청한 값 { size, min, max, year }. 같은 값으로 다시 눌러도 새 객체라 다시 계산합니다.
   const [request, setRequest] = useState(null);
-  // '다시 계산'을 누르기 전의 화면 기본값은 정책 비교에 보내지 않고, 저장된 내 정보로 비교합니다.
-  const [isSubmitted, setIsSubmitted] = useState(false);
   // 마지막으로 끝난 계산 { request, status: 'ready' | 'error', ... }
   const [outcome, setOutcome] = useState(null);
   const titleRef = useRef(null);
@@ -99,14 +95,11 @@ function IncomeScreen({ isLoggedIn }) {
       try {
         const { years, sizes } = await loadMedianIncome(signal);
         if (signal.aborted) return;
-        const defaultSize = sizes.includes(DEFAULT_SIZE) ? DEFAULT_SIZE : sizes[0];
         // 다음 해 기준이 먼저 고시돼도 기본은 지금 적용 중인 올해입니다. years는 최신순입니다.
         const thisYear = new Date().getFullYear();
         const defaultYear = (years.find((y) => y.year <= thisYear) ?? years[years.length - 1]).year;
         setTable({ status: 'ready', years, sizes });
-        setSize(defaultSize);
         setYear(defaultYear);
-        setRequest({ size: defaultSize, min: DEFAULT_INCOME, max: DEFAULT_INCOME, year: defaultYear });
       } catch {
         if (signal.aborted) return;
         setTable({ status: 'error', years: [], sizes: [] });
@@ -138,9 +131,11 @@ function IncomeScreen({ isLoggedIn }) {
 
   const recalc = (e) => {
     e.preventDefault();
-    if (incomeMissing) return;
+    if (!canCalculate) return;
+    const directIncome = Number(incomeText.replace(/[^\d]/g, ''));
+    const draftIncome =
+      mode === 'direct' ? { min: directIncome, max: directIncome } : { min: range.min, max: range.max };
     setRequest({ size, ...draftIncome, year });
-    setIsSubmitted(true);
   };
 
   // 누른 '다시 시도' 버튼이 사라지므로 키보드 포커스를 남아 있는 곳으로 옮깁니다.
@@ -155,13 +150,15 @@ function IncomeScreen({ isLoggedIn }) {
     resultRef.current?.focus();
   };
 
-  const isCalculating = outcome?.request !== request;
+  const isCalculating = request !== null && outcome?.request !== request;
   const hasFailed = !isCalculating && outcome?.status === 'error';
   // 계산 중에는 이전 비율을 이전 입력값과 함께 보여 줍니다. 새 입력과 섞이면 틀린 결과로 보입니다.
   const applied = outcome?.status === 'ready' ? outcome.request : request;
-  const appliedYear = table.years.find((y) => y.year === applied?.year);
-  const otherYear = table.years.find((y) => y.year !== applied?.year);
-  const median = appliedYear?.amounts.get(applied.size);
+  // 계산 전에는 선택한 연도의 기준중위소득 표를 보여 줍니다.
+  const shownYear = applied?.year ?? year;
+  const appliedYear = table.years.find((y) => y.year === shownYear);
+  const otherYear = table.years.find((y) => y.year !== shownYear);
+  const median = appliedYear?.amounts.get(applied?.size);
   const otherMedian = otherYear?.amounts.get(applied?.size);
   const result = outcome?.status === 'ready'
     ? {
@@ -183,7 +180,15 @@ function IncomeScreen({ isLoggedIn }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const onIncomeChange = (e) => setIncomeText(withCommas(readAmount(e, 10)));
+  const onIncomeChange = (e) => {
+    setIncomeText(withCommas(readAmount(e, 10)));
+    setEditedModes((prev) => ({ ...prev, direct: true }));
+  };
+
+  const handleRangeChange = (e) => {
+    setRangeIndex(e.target.value === '' ? null : Number(e.target.value));
+    setEditedModes((prev) => ({ ...prev, range: true }));
+  };
 
   return (
     <SiteLayout>
@@ -240,22 +245,23 @@ function IncomeScreen({ isLoggedIn }) {
                   </div>
                   {mode === 'direct' ? (
                     <label className="ia-input">
-                      <input inputMode="numeric" value={incomeText} onChange={onIncomeChange} aria-label="가구 월소득" aria-invalid={incomeMissing} aria-describedby="ia-income-msg" />
+                      <input inputMode="numeric" value={incomeText} onChange={onIncomeChange} aria-label="가구 월소득" aria-invalid={showIncomeError} aria-describedby="ia-income-msg" />
                       <span>원</span>
                     </label>
                   ) : (
                     <label className="ia-input">
-                      <select value={rangeIndex} onChange={(e) => setRangeIndex(Number(e.target.value))} aria-label="가구 월소득 구간">
+                      <select value={rangeIndex ?? ''} onChange={handleRangeChange} aria-label="가구 월소득 구간" aria-invalid={showIncomeError} aria-describedby="ia-income-msg">
+                        <option value="">선택 안 함</option>
                         {INCOME_RANGES.map((r, i) => (
                           <option key={r.label} value={i}>{r.label}</option>
                         ))}
                       </select>
                     </label>
                   )}
-                  {incomeMissing ? (
+                  {showIncomeError ? (
                     <p className="ia-hint ia-hint-error" id="ia-income-msg" role="alert">
                       <InfoIcon />
-                      월소득을 입력해 주세요. 소득이 없으면 0을 입력해요.
+                      {mode === 'direct' ? '월소득을 입력해 주세요. 소득이 없으면 0을 입력해요.' : '월소득 구간을 선택해 주세요.'}
                     </p>
                   ) : (
                     <p className="ia-hint" id="ia-income-msg">
@@ -278,9 +284,9 @@ function IncomeScreen({ isLoggedIn }) {
                   </div>
                 </fieldset>
 
-                <button type="submit" className="ia-btn-primary" disabled={incomeMissing}>
+                <button type="submit" className="ia-btn-primary" disabled={!canCalculate}>
                   <CalculatorIcon />
-                  다시 계산
+                  {request ? '다시 계산' : '계산하기'}
                 </button>
               </form>
 
@@ -288,7 +294,7 @@ function IncomeScreen({ isLoggedIn }) {
               <section className="ia-card ia-result" aria-label="계산 결과" aria-live="polite" aria-busy={isCalculating} ref={resultRef} tabIndex={-1}>
                 <div className="ia-result-head">
                   <span>기준중위소득 대비</span>
-                  <span className="ia-basis">{applied.year}년 기준</span>
+                  <span className="ia-basis">{shownYear}년 기준</span>
                   {isCalculating && <span className="ia-calculating">계산 중</span>}
                 </div>
                 {result && (
@@ -316,7 +322,8 @@ function IncomeScreen({ isLoggedIn }) {
                     </div>
                   </>
                 )}
-                {!result && !hasFailed && <p className="ia-state">비율을 계산하고 있어요.</p>}
+                {!request && <p className="ia-state">가구원 수와 월소득을 입력하고 계산해 주세요.</p>}
+                {request && !result && !hasFailed && <p className="ia-state">비율을 계산하고 있어요.</p>}
                 {hasFailed && (
                   <div className="ia-state">
                     {outcome.isInputError ? (
@@ -367,7 +374,7 @@ function IncomeScreen({ isLoggedIn }) {
             {/* 기준중위소득 표 */}
             <section className="ia-card ia-section">
               <div className="ia-section-head">
-                <h2 className="ia-section-title">{applied.year}년 기준중위소득</h2>
+                <h2 className="ia-section-title">{shownYear}년 기준중위소득</h2>
                 <p className="ia-section-desc">보건복지부 고시 · 월 기준(원)</p>
               </div>
               <div className="ia-table-wrap">
@@ -386,7 +393,7 @@ function IncomeScreen({ isLoggedIn }) {
                         <th scope="row">{rate}%</th>
                         {table.sizes.map((n) => {
                           const amount = appliedYear.amounts.get(n);
-                          return <td key={n}>{won(rate === 50 ? halfIncomeOf(applied.year, n, amount) : amount)}</td>;
+                          return <td key={n}>{won(rate === 50 ? halfIncomeOf(shownYear, n, amount) : amount)}</td>;
                         })}
                       </tr>
                     ))}
@@ -403,7 +410,7 @@ function IncomeScreen({ isLoggedIn }) {
                   {isApiConfigured ? '관심 정책을 최대 20개까지 비교해요. 정책마다 보는 소득 기준이 달라요' : '정책마다 보는 소득 기준이 달라요'}
                 </p>
               </div>
-              {isApiConfigured && isLoggedIn && <PolicyComparison request={isSubmitted ? request : null} kosafBracket={scholarshipLevel} />}
+              {isApiConfigured && isLoggedIn && <PolicyComparison request={request} kosafBracket={scholarshipLevel} />}
               {isApiConfigured && !isLoggedIn && <LoginNotice />}
               {!isApiConfigured && (
                 <div className="ia-table-wrap">

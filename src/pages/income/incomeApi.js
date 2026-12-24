@@ -144,7 +144,7 @@ function toComparisonBody({ size, min, max, year }) {
 }
 
 // 관심 정책의 소득 조건을 비교합니다. 소득은 본문으로만 보냅니다.
-// request는 '다시 계산'으로 보낸 { size, min, max, year }이고, null이면 값을 생략해 저장된 내 정보로 비교합니다.
+// request는 계산 버튼으로 보낸 { size, min, max, year }이고, null이면 값을 생략해 저장된 내 정보로 비교합니다.
 // isStale()이 true가 되면(더 새로운 요청이 있으면) 이어지는 요청을 보내지 않습니다.
 export async function comparePolicies(request, kosafBracket, isStale) {
   const path = '/me/income/policy-comparison';
