@@ -18,10 +18,10 @@ const RESUME_ACTION = { title: "처리 정지 풀기", desc: "멈춘 맞춤 판�
 const CHECKING_ACTION = { title: "처리 정지", desc: "처리 정지 상태를 확인하고 있어요", button: "확인 중…", danger: false };
 const CHECK_FAILED_ACTION = { title: "처리 정지", desc: "처리 정지 상태를 불러오지 못했어요", button: "다시 확인", danger: false };
 
-// 철회하면 서버가 바로 지우는 것이 있는 동의 (benefit-server DocumentReviewWithdrawalHandler)
+// 철회하면 서버가 바로 지우는 것이 있는 동의 (benefit-server SensitiveAnswerWithdrawalHandler, DocumentReviewWithdrawalHandler)
 const WITHDRAW_WARNING = {
   SENSITIVE:
-    "동의를 철회하면 건강 정보가 담긴 서류의 검토 결과가 바로 삭제되고 되돌릴 수 없어요. 내 상황 정보에 입력한 장애 등의 항목은 지워지지 않아요. 철회할까요?",
+    "동의를 철회하면 내 상황 정보에 입력한 장애·국가보훈·다문화·북한이탈 답과 건강 정보가 담긴 서류의 검토 결과가 바로 삭제되고 되돌릴 수 없어요. 철회할까요?",
   DOCUMENT_UPLOAD: "동의를 철회하면 지금까지 받은 서류 검토 결과가 모두 바로 삭제되고 되돌릴 수 없어요. 철회할까요?",
 };
 
