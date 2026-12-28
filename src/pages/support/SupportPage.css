@@ -7,6 +7,8 @@
 .cs-search { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; margin-bottom: 24px; border: 2px solid var(--sl-navy); border-radius: 2px; color: var(--sl-sub); }
 .cs-search:focus-within { outline: 2px solid var(--sl-primary); outline-offset: 1px; }
 .cs-search input { flex: 1; height: 100%; border: 0; font: inherit; font-size: 16px; outline: none; color: var(--sl-text); }
+/* 포커스 표시는 바깥 칸이 하므로, 공통 :focus-visible 테두리가 안쪽에 겹치지 않게 지웁니다. */
+.cs-search input:focus-visible { outline: 0; }
 
 .cs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; }
 
